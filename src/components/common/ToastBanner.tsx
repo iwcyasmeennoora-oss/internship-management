@@ -23,10 +23,10 @@ export const ToastBanner: React.FC<ToastBannerProps> = ({ toasts, onDismiss }) =
       {toasts.map((toast) => {
         const styles =
           toast.type === 'success'
-            ? 'bg-white border-[#127A5A]/30 text-[#0F1728]'
+            ? 'bg-white border-[#168568]/30 text-[#17233B]'
             : toast.type === 'error'
-              ? 'bg-white border-[#C23B3B]/30 text-[#8F2B2B]'
-              : 'bg-white border-[#E2E6EE] text-[#0F1728]';
+              ? 'bg-white border-[#C44F55]/30 text-[#9B373D]'
+              : 'bg-white border-[#E8E8E5] text-[#17233B]';
 
         const Icon =
           toast.type === 'success'
@@ -37,23 +37,23 @@ export const ToastBanner: React.FC<ToastBannerProps> = ({ toasts, onDismiss }) =
 
         const iconColor =
           toast.type === 'success'
-            ? 'text-[#127A5A]'
+            ? 'text-[#168568]'
             : toast.type === 'error'
-              ? 'text-[#C23B3B]'
-              : 'text-[#2554C7]';
+              ? 'text-[#C44F55]'
+              : 'text-[#3157C8]';
 
         return (
           <div
             key={toast.id}
             role="status"
-            className={`rounded-xl border shadow-[0_12px_28px_-6px_rgba(15,23,40,0.12)] px-4 py-3 flex items-start gap-3 text-xs ${styles}`}
+            className={`rounded-xl border shadow-[0_14px_30px_-6px_rgba(16,28,54,0.14)] px-4 py-3 flex items-start gap-3 text-xs ${styles}`}
           >
             <Icon className={`w-4 h-4 shrink-0 mt-0.5 ${iconColor}`} aria-hidden="true" />
             <p className="flex-1 leading-relaxed font-medium">{toast.message}</p>
             <button
               type="button"
               onClick={() => onDismiss(toast.id)}
-              className="p-0.5 text-[#667085] hover:text-[#0F1728] cursor-pointer"
+              className="p-0.5 text-[#68738A] hover:text-[#17233B] cursor-pointer"
               aria-label="Dismiss notification"
             >
               <X className="w-3.5 h-3.5" />

@@ -44,7 +44,7 @@ export const PortalLayout: React.FC<PortalLayoutProps> = ({
   const unreadCount = notifications.filter((item) => !item.read).length;
 
   return (
-    <div className="min-h-screen flex bg-[#F7F8FA] text-[#0F1728]">
+    <div className="min-h-screen flex bg-[#F5F4F0] text-[#17233B]">
       <Sidebar
         workspaceMode={workspaceMode}
         onSwitchWorkspace={onSwitchWorkspace}
@@ -81,13 +81,13 @@ export const PortalLayout: React.FC<PortalLayoutProps> = ({
           {workspaceMode === 'intern' && isAccountDeactivated && (
             <div
               role="alert"
-              className="mb-6 rounded-xl border border-[#C23B3B]/25 bg-[#C23B3B]/[0.06] px-4 py-3 text-xs sm:text-sm text-[#8F2B2B] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+              className="mb-6 rounded-xl border border-[#C44F55]/30 bg-white px-4 py-3 text-xs sm:text-sm text-[#9B373D] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-[0_1px_2px_rgba(16,28,54,0.03)]"
             >
               <div className="flex items-start gap-2.5">
-                <AlertTriangle className="w-4 h-4 text-[#C23B3B] shrink-0 mt-0.5" aria-hidden="true" />
+                <AlertTriangle className="w-4 h-4 text-[#C44F55] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <span className="font-semibold text-[#0F1728]">Account Deactivated by Admin (Demo Mode):</span>{' '}
-                  <span>
+                  <span className="font-semibold text-[#17233B]">Account Deactivated by Admin (Demo Mode):</span>{' '}
+                  <span className="font-support">
                     Profile updates, clock-in/out, daily report submission, weekly pack actions, and document acknowledgements are disabled. Server-side session revocation and RBAC enforcement are required before production.
                   </span>
                 </div>
@@ -95,7 +95,7 @@ export const PortalLayout: React.FC<PortalLayoutProps> = ({
               <button
                 type="button"
                 onClick={() => onSwitchWorkspace('admin')}
-                className="self-start sm:self-center shrink-0 px-3.5 py-1.5 rounded-lg bg-[#C23B3B] hover:bg-[#A63131] text-white text-xs font-medium cursor-pointer whitespace-nowrap transition-colors"
+                className="self-start sm:self-center shrink-0 px-3.5 py-1.5 rounded-lg bg-[#C44F55] hover:bg-[#AD4147] text-white text-xs font-medium cursor-pointer whitespace-nowrap transition-colors"
               >
                 Open Admin Portal
               </button>

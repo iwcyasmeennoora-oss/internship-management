@@ -18,6 +18,7 @@ import {
 import { usePortalState } from '../../context/PortalStateContext';
 import { AdminSectionId, WorkspaceMode } from '../../types/admin';
 import { InternProfile, PortalNotificationItem, PortalSectionId } from '../../types/portal';
+import { UserAvatar } from '../common/UserAvatar';
 import { ADMIN_NAV_ITEMS, getAdminNavItemById } from './adminNavigationConfig';
 import { getNavItemById, PORTAL_NAV_ITEMS } from './navigationConfig';
 
@@ -75,7 +76,6 @@ export const TopNav: React.FC<TopNavProps> = ({
   const [searchOpen, setSearchOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [avatarError, setAvatarError] = useState(false);
 
   const searchRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
@@ -268,12 +268,12 @@ export const TopNav: React.FC<TopNavProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-md border-b border-[#E2E6EE] px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4">
+    <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-md border-b border-[#E8E8E5] px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4">
       <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileSidebar}
-          className="lg:hidden w-9 h-9 flex items-center justify-center rounded-lg border border-[#E2E6EE] text-[#0F1728] hover:bg-[#F7F8FA] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2554C7]"
+          className="lg:hidden w-9 h-9 flex items-center justify-center rounded-lg text-[#17233B] hover:bg-[#F5F4F0] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3157C8]"
           aria-label="Open navigation menu"
         >
           <Menu className="w-5 h-5" />
@@ -282,7 +282,7 @@ export const TopNav: React.FC<TopNavProps> = ({
         <button
           type="button"
           onClick={onToggleDesktopSidebar}
-          className="hidden lg:flex w-9 h-9 items-center justify-center rounded-lg border border-[#E2E6EE] text-[#667085] hover:text-[#0F1728] hover:bg-[#F7F8FA] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2554C7]"
+          className="hidden lg:flex w-9 h-9 items-center justify-center rounded-lg text-[#68738A] hover:text-[#17233B] hover:bg-[#F5F4F0] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3157C8]"
           aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
@@ -295,16 +295,16 @@ export const TopNav: React.FC<TopNavProps> = ({
 
         <div className="hidden sm:flex items-center gap-2 text-sm min-w-0">
           <span
-            className={`text-xs font-semibold tracking-tight ${
-              workspaceMode === 'admin' ? 'text-[#6D54CF]' : 'text-[#2554C7]'
+            className={`text-xs font-semibold tracking-tight whitespace-nowrap ${
+              workspaceMode === 'admin' ? 'text-[#8B78D8]' : 'text-[#3157C8]'
             }`}
           >
             {workspaceMode === 'admin' ? 'Admin' : 'Intern'}
           </span>
-          <span className="text-[#CBD3E1]" aria-hidden="true">·</span>
-          <span className="font-display font-semibold text-[#0F1728] truncate">{activeTitle}</span>
-          <span className="text-[#CBD3E1] hidden md:inline" aria-hidden="true">/</span>
-          <span className="text-xs text-[#667085] hidden md:inline truncate">
+          <span className="text-[#D2D4CE]" aria-hidden="true">·</span>
+          <span className="font-display font-semibold text-[#17233B] truncate">{activeTitle}</span>
+          <span className="text-[#D2D4CE] hidden md:inline" aria-hidden="true">/</span>
+          <span className="font-support text-xs text-[#68738A] hidden md:inline truncate">
             {activeSubtitle}
           </span>
         </div>
@@ -315,7 +315,7 @@ export const TopNav: React.FC<TopNavProps> = ({
         <div ref={searchRef} className="relative">
           <div className="relative flex items-center">
             <Search
-              className="w-4 h-4 text-[#667085] absolute left-2.5 sm:left-3 pointer-events-none"
+              className="w-4 h-4 text-[#68738A] absolute left-2.5 sm:left-3 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -340,7 +340,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                   : 'Search tasks, reports, docs...'
               }
               aria-label="Search portal content"
-              className="w-[132px] min-[390px]:w-[158px] sm:w-64 md:w-72 h-9 pl-8 sm:pl-9 pr-7 sm:pr-8 text-xs sm:text-sm bg-[#F7F8FA] border border-[#E2E6EE] rounded-lg text-[#0F1728] placeholder:text-[#667085] focus:outline-none focus:bg-white focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-all"
+              className="w-[132px] min-[390px]:w-[158px] sm:w-64 md:w-72 h-9 pl-8 sm:pl-9 pr-7 sm:pr-8 text-xs sm:text-sm bg-[#F5F4F0]/90 border border-[#E8E8E5] rounded-lg text-[#17233B] placeholder:text-[#68738A] focus:outline-none focus:bg-white focus:border-[#3157C8] focus:ring-2 focus:ring-[#3157C8]/12 transition-all"
             />
             {searchQuery && (
               <button
@@ -349,7 +349,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                   setSearchQuery('');
                   setSearchOpen(false);
                 }}
-                className="absolute right-2 p-1 text-[#667085] hover:text-[#0F1728] cursor-pointer"
+                className="absolute right-2 p-1 text-[#68738A] hover:text-[#17233B] cursor-pointer"
                 aria-label="Clear search"
               >
                 <X className="w-3.5 h-3.5" />
@@ -358,41 +358,41 @@ export const TopNav: React.FC<TopNavProps> = ({
           </div>
 
           {searchOpen && searchQuery.trim().length > 0 && (
-            <div className="fixed inset-x-3 top-[68px] sm:inset-x-auto sm:top-auto sm:absolute sm:right-0 sm:mt-2 sm:w-96 bg-white rounded-xl border border-[#E2E6EE] shadow-[0_12px_32px_-8px_rgba(15,23,40,0.12)] py-2 z-50">
-              <div className="px-3.5 py-1.5 border-b border-[#EEF1F6] flex items-center justify-between">
-                <span className="text-xs font-medium text-[#667085]">
+            <div className="fixed inset-x-3 top-[68px] sm:inset-x-auto sm:top-auto sm:absolute sm:right-0 sm:mt-2 sm:w-96 bg-white rounded-xl border border-[#E8E8E5] shadow-[0_16px_36px_-8px_rgba(16,28,54,0.14)] py-2 z-50">
+              <div className="px-3.5 py-1.5 border-b border-[#EFEFE9] flex items-center justify-between">
+                <span className="text-xs font-medium text-[#68738A]">
                   Results for &ldquo;{searchQuery.trim()}&rdquo;
                 </span>
-                <span className="text-xs font-mono tabular-nums text-[#667085]">
+                <span className="text-xs font-mono tabular-nums text-[#68738A]">
                   {searchResults.length}
                 </span>
               </div>
               {searchResults.length > 0 ? (
-                <ul className="max-h-72 overflow-y-auto divide-y divide-[#EEF1F6]">
+                <ul className="max-h-72 overflow-y-auto divide-y divide-[#EFEFE9]">
                   {searchResults.map((entry) => (
                     <li key={entry.id}>
                       <button
                         type="button"
                         onClick={() => handleSelectSearchResult(entry)}
-                        className="w-full px-3.5 py-2.5 text-left hover:bg-[#F7F8FA] transition-colors flex items-center justify-between gap-3 cursor-pointer"
+                        className="w-full px-3.5 py-2.5 text-left hover:bg-[#FAF9F6] transition-colors flex items-center justify-between gap-3 cursor-pointer"
                       >
                         <div className="min-w-0">
-                          <p className="text-sm font-medium text-[#0F1728] truncate">
+                          <p className="text-sm font-medium text-[#17233B] truncate">
                             {entry.title}
                           </p>
-                          <p className="text-xs text-[#667085] truncate mt-0.5">
+                          <p className="font-support text-xs text-[#68738A] truncate mt-0.5">
                             {entry.context}
                           </p>
                         </div>
-                        <ArrowRight className="w-3.5 h-3.5 text-[#667085] shrink-0" />
+                        <ArrowRight className="w-3.5 h-3.5 text-[#68738A] shrink-0" />
                       </button>
                     </li>
                   ))}
                 </ul>
               ) : (
                 <div className="px-4 py-6 text-center">
-                  <p className="text-sm font-medium text-[#0F1728]">No matching records</p>
-                  <p className="text-xs text-[#667085] mt-1">
+                  <p className="text-sm font-medium text-[#17233B]">No matching records</p>
+                  <p className="font-support text-xs text-[#68738A] mt-1">
                     Try another keyword or switch workspace mode.
                   </p>
                 </div>
@@ -411,22 +411,22 @@ export const TopNav: React.FC<TopNavProps> = ({
             }}
             aria-expanded={notificationsOpen}
             aria-label={`Notifications (${unreadCount} unread)`}
-            className="relative w-9 h-9 flex items-center justify-center rounded-lg border border-[#E2E6EE] bg-white text-[#0F1728] hover:bg-[#F7F8FA] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2554C7]"
+            className="relative w-9 h-9 flex items-center justify-center rounded-lg border border-[#E8E8E5] bg-white text-[#17233B] hover:bg-[#F5F4F0] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3157C8]"
           >
-            <Bell className="w-[17px] h-[17px] text-[#344054]" />
+            <Bell className="w-[17px] h-[17px] text-[#17233B]" />
             {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-md bg-[#2554C7] text-white text-[10px] font-mono tabular-nums font-semibold flex items-center justify-center ring-2 ring-white">
+              <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-md bg-[#3157C8] text-white text-[10px] font-mono tabular-nums font-semibold flex items-center justify-center ring-2 ring-white">
                 {unreadCount}
               </span>
             )}
           </button>
 
           {notificationsOpen && (
-            <div className="fixed inset-x-3 top-[68px] sm:inset-x-auto sm:top-auto sm:absolute sm:right-0 sm:mt-2 sm:w-96 bg-white rounded-xl border border-[#E2E6EE] shadow-[0_12px_32px_-8px_rgba(15,23,40,0.12)] z-50 overflow-hidden">
-              <div className="px-4 py-3 border-b border-[#EEF1F6] flex items-center justify-between gap-2">
+            <div className="fixed inset-x-3 top-[68px] sm:inset-x-auto sm:top-auto sm:absolute sm:right-0 sm:mt-2 sm:w-96 bg-white rounded-xl border border-[#E8E8E5] shadow-[0_16px_36px_-8px_rgba(16,28,54,0.14)] z-50 overflow-hidden">
+              <div className="px-4 py-3 border-b border-[#EFEFE9] flex items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-sm font-semibold text-[#0F1728]">Notifications</h2>
-                  <p className="text-xs text-[#667085] tabular-nums">
+                  <h2 className="text-sm font-semibold text-[#17233B]">Notifications</h2>
+                  <p className="text-xs text-[#68738A] tabular-nums">
                     {unreadCount} unread updates
                   </p>
                 </div>
@@ -434,7 +434,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                   <button
                     type="button"
                     onClick={onMarkAllNotificationsRead}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#2554C7] hover:text-[#1D44A6] cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#3157C8] hover:text-[#2646A8] cursor-pointer whitespace-nowrap"
                   >
                     <Check className="w-3.5 h-3.5" />
                     Mark all read
@@ -442,7 +442,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                 )}
               </div>
 
-              <div className="max-h-80 overflow-y-auto divide-y divide-[#EEF1F6]">
+              <div className="max-h-80 overflow-y-auto divide-y divide-[#EFEFE9]">
                 {notifications.map((notif) => (
                   <button
                     key={notif.id}
@@ -456,31 +456,31 @@ export const TopNav: React.FC<TopNavProps> = ({
                       }
                       setNotificationsOpen(false);
                     }}
-                    className={`w-full px-4 py-3 text-left transition-colors hover:bg-[#F7F8FA] cursor-pointer ${
-                      !notif.read ? 'bg-[#2554C7]/[0.03]' : 'bg-white'
+                    className={`w-full px-4 py-3 text-left transition-colors hover:bg-[#FAF9F6] cursor-pointer ${
+                      !notif.read ? 'bg-[#3157C8]/[0.035]' : 'bg-white'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <p className={`text-sm ${!notif.read ? 'font-semibold text-[#0F1728]' : 'font-medium text-[#344054]'}`}>
+                      <p className={`text-sm ${!notif.read ? 'font-semibold text-[#17233B]' : 'font-medium text-[#374258]'}`}>
                         {notif.title}
                       </p>
                       {!notif.read && (
-                        <span className="text-[11px] font-semibold text-[#2554C7] shrink-0">
+                        <span className="text-[11px] font-semibold text-[#3157C8] shrink-0">
                           New
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-[#667085] mt-1 line-clamp-2 leading-relaxed">
+                    <p className="font-support text-xs text-[#68738A] mt-1 line-clamp-2 leading-relaxed">
                       {notif.message}
                     </p>
-                    <p className="text-[11px] text-[#8A94A6] mt-1.5">
+                    <p className="text-[11px] text-[#7D879C] mt-1.5">
                       {notif.category} · {notif.timeAgo}
                     </p>
                   </button>
                 ))}
               </div>
 
-              <div className="px-4 py-2.5 bg-[#F7F8FA] border-t border-[#E2E6EE]">
+              <div className="px-4 py-2.5 bg-[#FAF9F6] border-t border-[#E8E8E5]">
                 <button
                   type="button"
                   onClick={() => {
@@ -491,7 +491,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                     }
                     setNotificationsOpen(false);
                   }}
-                  className="w-full text-center text-xs font-semibold text-[#2554C7] hover:text-[#1D44A6] py-1 cursor-pointer"
+                  className="w-full text-center text-xs font-semibold text-[#3157C8] hover:text-[#2646A8] py-1 cursor-pointer"
                 >
                   {workspaceMode === 'admin' ? 'Open Admin Audit Logs' : 'Open Notification Center'}
                 </button>
@@ -509,45 +509,46 @@ export const TopNav: React.FC<TopNavProps> = ({
               setNotificationsOpen(false);
             }}
             aria-expanded={profileOpen}
-            className="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 rounded-lg border border-[#E2E6EE] bg-white hover:bg-[#F7F8FA] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2554C7]"
+            className="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 rounded-lg border border-[#E8E8E5] bg-white hover:bg-[#F5F4F0] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3157C8]"
           >
             {workspaceMode === 'admin' ? (
-              <div className="w-7 h-7 rounded-md bg-[#6D54CF] text-white text-xs font-semibold flex items-center justify-center shrink-0">
-                ER
-              </div>
-            ) : !avatarError ? (
-              <img
-                src={internProfile.avatarUrl}
-                alt={internProfile.fullName}
-                referrerPolicy="no-referrer"
-                onError={() => setAvatarError(true)}
-                className="w-7 h-7 rounded-md object-cover shrink-0 bg-[#F3F5F9]"
+              <UserAvatar
+                name="Elena Rostova"
+                sizeClass="w-7 h-7"
+                roundedClass="rounded-md"
+                fallbackBgClass="bg-[#8B78D8]"
+                textSizeClass="text-[11px]"
               />
             ) : (
-              <div className="w-7 h-7 rounded-md bg-[#0F1B38] text-white text-xs font-semibold flex items-center justify-center shrink-0">
-                DM
-              </div>
+              <UserAvatar
+                src={internProfile.avatarUrl}
+                name={internProfile.fullName}
+                sizeClass="w-7 h-7"
+                roundedClass="rounded-md"
+                fallbackBgClass="bg-[#101C36]"
+                textSizeClass="text-[11px]"
+              />
             )}
             <div className="hidden md:block text-left leading-tight">
-              <div className="text-xs font-semibold text-[#0F1728] whitespace-nowrap">
+              <div className="text-xs font-semibold text-[#17233B] whitespace-nowrap">
                 {workspaceMode === 'admin' ? 'Elena Rostova' : internProfile.fullName}
               </div>
-              <div className="text-[11px] text-[#667085] whitespace-nowrap tabular-nums">
+              <div className="text-[11px] text-[#68738A] whitespace-nowrap tabular-nums">
                 {workspaceMode === 'admin'
                   ? 'Program Admin · Demo'
                   : `Intern · Wk ${internProfile.currentWeek}`}
               </div>
             </div>
-            <ChevronDown className="w-3.5 h-3.5 text-[#667085] hidden sm:block shrink-0" />
+            <ChevronDown className="w-3.5 h-3.5 text-[#68738A] hidden sm:block shrink-0" />
           </button>
 
           {profileOpen && (
-            <div className="fixed right-3 top-[68px] sm:top-auto sm:absolute sm:right-0 sm:mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-white rounded-xl border border-[#E2E6EE] shadow-[0_12px_32px_-8px_rgba(15,23,40,0.12)] py-2 z-50">
-              <div className="px-4 py-2.5 border-b border-[#EEF1F6]">
-                <p className="text-sm font-semibold text-[#0F1728]">
+            <div className="fixed right-3 top-[68px] sm:top-auto sm:absolute sm:right-0 sm:mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-white rounded-xl border border-[#E8E8E5] shadow-[0_16px_36px_-8px_rgba(16,28,54,0.14)] py-2 z-50">
+              <div className="px-4 py-2.5 border-b border-[#EFEFE9]">
+                <p className="text-sm font-semibold text-[#17233B]">
                   {workspaceMode === 'admin' ? 'Elena Rostova' : internProfile.fullName}
                 </p>
-                <p className="text-xs text-[#667085] mt-0.5">
+                <p className="font-support text-xs text-[#68738A] mt-0.5">
                   {workspaceMode === 'admin'
                     ? 'Program Operations Lead (Demo)'
                     : internProfile.roleTitle}
@@ -562,9 +563,9 @@ export const TopNav: React.FC<TopNavProps> = ({
                       onSelectInternSection('profile');
                       setProfileOpen(false);
                     }}
-                    className="w-full px-4 py-2 text-left text-sm text-[#0F1728] hover:bg-[#F7F8FA] flex items-center gap-2.5 cursor-pointer"
+                    className="w-full px-4 py-2 text-left text-sm text-[#17233B] hover:bg-[#FAF9F6] flex items-center gap-2.5 cursor-pointer"
                   >
-                    <User className="w-4 h-4 text-[#667085]" />
+                    <User className="w-4 h-4 text-[#68738A]" />
                     <span>My Profile</span>
                   </button>
                   <button
@@ -573,9 +574,9 @@ export const TopNav: React.FC<TopNavProps> = ({
                       onSelectInternSection('submissions');
                       setProfileOpen(false);
                     }}
-                    className="w-full px-4 py-2 text-left text-sm text-[#0F1728] hover:bg-[#F7F8FA] flex items-center gap-2.5 cursor-pointer"
+                    className="w-full px-4 py-2 text-left text-sm text-[#17233B] hover:bg-[#FAF9F6] flex items-center gap-2.5 cursor-pointer"
                   >
-                    <FileCheck2 className="w-4 h-4 text-[#667085]" />
+                    <FileCheck2 className="w-4 h-4 text-[#68738A]" />
                     <span>My Submissions</span>
                   </button>
                   <button
@@ -584,9 +585,9 @@ export const TopNav: React.FC<TopNavProps> = ({
                       onSelectInternSection('performance');
                       setProfileOpen(false);
                     }}
-                    className="w-full px-4 py-2 text-left text-sm text-[#0F1728] hover:bg-[#F7F8FA] flex items-center gap-2.5 cursor-pointer"
+                    className="w-full px-4 py-2 text-left text-sm text-[#17233B] hover:bg-[#FAF9F6] flex items-center gap-2.5 cursor-pointer"
                   >
-                    <Award className="w-4 h-4 text-[#667085]" />
+                    <Award className="w-4 h-4 text-[#68738A]" />
                     <span>Performance Summary</span>
                   </button>
                   <button
@@ -595,9 +596,9 @@ export const TopNav: React.FC<TopNavProps> = ({
                       onSelectInternSection('settings');
                       setProfileOpen(false);
                     }}
-                    className="w-full px-4 py-2 text-left text-sm text-[#0F1728] hover:bg-[#F7F8FA] flex items-center gap-2.5 cursor-pointer"
+                    className="w-full px-4 py-2 text-left text-sm text-[#17233B] hover:bg-[#FAF9F6] flex items-center gap-2.5 cursor-pointer"
                   >
-                    <Settings className="w-4 h-4 text-[#667085]" />
+                    <Settings className="w-4 h-4 text-[#68738A]" />
                     <span>Workspace Settings</span>
                   </button>
                 </div>
@@ -609,9 +610,9 @@ export const TopNav: React.FC<TopNavProps> = ({
                       onSelectAdminSection('admin-dashboard');
                       setProfileOpen(false);
                     }}
-                    className="w-full px-4 py-2 text-left text-sm text-[#0F1728] hover:bg-[#F7F8FA] flex items-center gap-2.5 cursor-pointer"
+                    className="w-full px-4 py-2 text-left text-sm text-[#17233B] hover:bg-[#FAF9F6] flex items-center gap-2.5 cursor-pointer"
                   >
-                    <Shield className="w-4 h-4 text-[#6D54CF]" />
+                    <Shield className="w-4 h-4 text-[#8B78D8]" />
                     <span>Admin Dashboard</span>
                   </button>
                   <button
@@ -620,9 +621,9 @@ export const TopNav: React.FC<TopNavProps> = ({
                       onSelectAdminSection('admin-audit-logs');
                       setProfileOpen(false);
                     }}
-                    className="w-full px-4 py-2 text-left text-sm text-[#0F1728] hover:bg-[#F7F8FA] flex items-center gap-2.5 cursor-pointer"
+                    className="w-full px-4 py-2 text-left text-sm text-[#17233B] hover:bg-[#FAF9F6] flex items-center gap-2.5 cursor-pointer"
                   >
-                    <FileCheck2 className="w-4 h-4 text-[#667085]" />
+                    <FileCheck2 className="w-4 h-4 text-[#68738A]" />
                     <span>Audit Logs</span>
                   </button>
                   <button
@@ -631,26 +632,26 @@ export const TopNav: React.FC<TopNavProps> = ({
                       onSelectAdminSection('admin-settings');
                       setProfileOpen(false);
                     }}
-                    className="w-full px-4 py-2 text-left text-sm text-[#0F1728] hover:bg-[#F7F8FA] flex items-center gap-2.5 cursor-pointer"
+                    className="w-full px-4 py-2 text-left text-sm text-[#17233B] hover:bg-[#FAF9F6] flex items-center gap-2.5 cursor-pointer"
                   >
-                    <Settings className="w-4 h-4 text-[#667085]" />
+                    <Settings className="w-4 h-4 text-[#68738A]" />
                     <span>Admin Settings</span>
                   </button>
                 </div>
               )}
 
-              <div className="px-3 py-2 border-t border-[#EEF1F6]">
+              <div className="px-3 py-2 border-t border-[#EFEFE9]">
                 <button
                   type="button"
                   onClick={() => {
                     onSwitchWorkspace(workspaceMode === 'intern' ? 'admin' : 'intern');
                     setProfileOpen(false);
                   }}
-                  className="w-full py-1.5 px-3 rounded-lg bg-[#F3F5F9] hover:bg-[#E7EBF3] text-xs font-semibold text-[#0F1728] transition-colors cursor-pointer text-center"
+                  className="w-full py-1.5 px-3 rounded-lg bg-[#F5F4F0] hover:bg-[#EAE8E1] text-xs font-semibold text-[#17233B] transition-colors cursor-pointer text-center"
                 >
                   Demo Preview: {workspaceMode === 'intern' ? 'Admin Portal' : 'Intern Portal'}
                 </button>
-                <p className="mt-1.5 text-[10px] text-[#667085] text-center">
+                <p className="mt-1.5 text-[10px] text-[#68738A] text-center">
                   Client-side switcher only (No RBAC)
                 </p>
               </div>

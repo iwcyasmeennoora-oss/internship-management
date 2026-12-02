@@ -357,12 +357,12 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
 
       {/* Assigned Weekly Task Packs Selector */}
       {internAssignedTaskPacks.length > 0 && (
-        <section className="bg-white rounded-xl border border-[#E2E6EE] p-4 shadow-[0_1px_2px_rgba(15,23,40,0.03)] flex flex-wrap items-center justify-between gap-3">
+        <section className="bg-white rounded-xl border border-[#E8E8E5] p-4 shadow-[0_1px_2px_rgba(16,28,54,0.03)] flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="text-xs font-semibold text-[#0F1728]">
+            <div className="text-xs font-semibold text-[#17233B]">
               Assigned Weekly Task Packs ({internAssignedTaskPacks.length})
             </div>
-            <p className="text-[11px] text-[#667085]">
+            <p className="font-support text-[11px] text-[#68738A]">
               Switch between published packs assigned to your cohort or intern profile
             </p>
           </div>
@@ -380,8 +380,8 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                   }}
                   className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
                     isCurrent
-                      ? 'bg-[#0F1B38] border-[#0F1B38] text-white'
-                      : 'bg-[#F7F8FA] border-[#E2E6EE] text-[#0F1728] hover:bg-[#EEF1F6]'
+                      ? 'bg-[#101C36] border-[#101C36] text-white'
+                      : 'bg-[#FAF9F6] border-[#E8E8E5] text-[#17233B] hover:bg-[#F5F4F0]'
                   }`}
                 >
                   Week {String(pack.weekNumber).padStart(2, '0')} · {pack.title.split('—')[0].trim()}
@@ -393,11 +393,11 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
       )}
 
       {/* Current Week Overview with Dual Progress Distinction */}
-      <section className="bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)]">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4 border-b border-[#EEF1F6]">
+      <section className="bg-white rounded-xl border border-[#E8E8E5] p-5 sm:p-6 shadow-[0_1px_2px_rgba(16,28,54,0.03)]">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4 border-b border-[#EFEFE9]">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="text-xs font-medium text-[#2554C7]">
+              <span className="text-xs font-medium text-[#3157C8]">
                 Weekly Pack Overview · Week {String(activeWeekNum).padStart(2, '0')}
               </span>
               {activeAdminSubmission && (
@@ -407,22 +407,22 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                 />
               )}
             </div>
-            <h2 className="font-display text-lg font-semibold text-[#0F1728] mt-1">{activePackTitle}</h2>
-            <p className="text-xs text-[#667085] mt-1 tabular-nums">
+            <h2 className="font-display text-lg font-semibold text-[#17233B] mt-1">{activePackTitle}</h2>
+            <p className="font-support text-xs text-[#68738A] mt-1 tabular-nums">
               {activeDateRange} · {mandatoryTasks.length} mandatory task
               {mandatoryTasks.length === 1 ? '' : 's'} ·{' '}
               {packTasks.length - mandatoryTasks.length} optional task
               {packTasks.length - mandatoryTasks.length === 1 ? '' : 's'}
             </p>
             {activePack?.rubric && (
-              <p className="text-[11px] text-[#667085] mt-1">
-                <strong className="text-[#0F1728]">Rubric:</strong> {activePack.rubric}
+              <p className="text-[11px] text-[#68738A] mt-1">
+                <strong className="text-[#17233B]">Rubric:</strong> {activePack.rubric}
               </p>
             )}
           </div>
-          <div className="text-xs text-[#667085] md:text-right tabular-nums shrink-0">
+          <div className="text-xs text-[#68738A] md:text-right tabular-nums shrink-0">
             <div>Friday Demo Deadline</div>
-            <div className="font-mono font-semibold text-[#0F1728] mt-0.5">
+            <div className="font-mono font-semibold text-[#17233B] mt-0.5">
               {activePack ? `${formatDisplayDate(activePack.endDate)} · 03:00 PM` : 'Dec 04, 2026 · 03:00 PM'}
             </div>
           </div>
@@ -430,43 +430,43 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
 
         <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* Intern Self-Marked Progress */}
-          <div className="rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] p-4">
+          <div className="rounded-lg bg-[#FAF9F6] border border-[#E8E8E5] p-4">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-semibold text-[#0F1728]">
+              <span className="font-semibold text-[#17233B]">
                 1. Marked Complete by Intern (Self-Reported)
               </span>
-              <span className="font-mono font-semibold text-[#2554C7] tabular-nums">
+              <span className="font-mono font-semibold text-[#3157C8] tabular-nums">
                 {internCompletedCount} / {mandatoryTasks.length} ({internPct}%)
               </span>
             </div>
-            <div className="mt-2.5 w-full h-2 bg-[#E6EAF2] rounded-full overflow-hidden">
+            <div className="mt-2.5 w-full h-2 bg-[#E8E8E5] rounded-full overflow-hidden">
               <div
-                className="h-full bg-[#2554C7] rounded-full transition-all"
+                className="h-full bg-[#3157C8] rounded-full transition-all"
                 style={{ width: `${internPct}%` }}
               />
             </div>
-            <p className="mt-2 text-[11px] text-[#667085]">
+            <p className="mt-2 text-[11px] text-[#68738A]">
               Indicates tasks you have marked ready for evaluation. Does not grant final credit.
             </p>
           </div>
 
           {/* Reviewer Accepted Progress */}
-          <div className="rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] p-4">
+          <div className="rounded-lg bg-[#FAF9F6] border border-[#E8E8E5] p-4">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-semibold text-[#0F1728]">
+              <span className="font-semibold text-[#17233B]">
                 2. Accepted by Reviewer (Verified Sign-Off)
               </span>
-              <span className="font-mono font-semibold text-[#127A5A] tabular-nums">
+              <span className="font-mono font-semibold text-[#168568] tabular-nums">
                 {reviewerAcceptedCount} / {mandatoryTasks.length} ({reviewerPct}%)
               </span>
             </div>
-            <div className="mt-2.5 w-full h-2 bg-[#E6EAF2] rounded-full overflow-hidden">
+            <div className="mt-2.5 w-full h-2 bg-[#E8E8E5] rounded-full overflow-hidden">
               <div
-                className="h-full bg-[#127A5A] rounded-full transition-all"
+                className="h-full bg-[#168568] rounded-full transition-all"
                 style={{ width: `${reviewerPct}%` }}
               />
             </div>
-            <p className="mt-2 text-[11px] text-[#667085]">
+            <p className="mt-2 text-[11px] text-[#68738A]">
               Only deliverables formally approved by your mentor count toward verified weekly completion.
             </p>
           </div>
@@ -475,7 +475,7 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
 
       {/* Filters */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap items-center p-1 bg-white rounded-lg border border-[#E2E6EE]">
+        <div className="inline-flex flex-wrap items-center p-1 bg-white rounded-lg border border-[#E8E8E5]">
           {(['All', ...DAYS_ORDER] as DayFilter[]).map((day) => (
             <button
               key={day}
@@ -483,8 +483,8 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
               onClick={() => setDayFilter(day)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                 dayFilter === day
-                  ? 'bg-[#0F1B38] text-white'
-                  : 'text-[#667085] hover:text-[#0F1728]'
+                  ? 'bg-[#101C36] text-white'
+                  : 'text-[#68738A] hover:text-[#17233B]'
               }`}
             >
               {day === 'All' ? 'Mon–Fri (All)' : day}
@@ -492,7 +492,7 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
           ))}
         </div>
 
-        <div className="inline-flex items-center p-1 bg-white rounded-lg border border-[#E2E6EE]">
+        <div className="inline-flex items-center p-1 bg-[#F5F4F0] rounded-lg border border-[#E8E8E5]">
           {(['All', 'Mandatory', 'Optional'] as RequirementFilter[]).map((req) => (
             <button
               key={req}
@@ -500,8 +500,8 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
               onClick={() => setReqFilter(req)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                 reqFilter === req
-                  ? 'bg-[#6D54CF] text-white'
-                  : 'text-[#667085] hover:text-[#0F1728]'
+                  ? 'bg-white text-[#17233B] shadow-xs'
+                  : 'text-[#68738A] hover:text-[#17233B]'
               }`}
             >
               {req}
@@ -528,26 +528,26 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                       setSelectedTaskId(task.id);
                     }
                   }}
-                  className={`bg-white rounded-xl border p-4 sm:p-5 shadow-[0_1px_2px_rgba(15,23,40,0.03)] transition-colors cursor-pointer ${
+                  className={`bg-white rounded-xl border p-4 sm:p-5 shadow-[0_1px_2px_rgba(16,28,54,0.03)] transition-colors cursor-pointer ${
                     isSelected
-                      ? 'border-[#2554C7] ring-1 ring-[#2554C7]/20'
-                      : 'border-[#E2E6EE] hover:border-[#C9D2E3]'
+                      ? 'border-[#3157C8] ring-1 ring-[#3157C8]/20'
+                      : 'border-[#E8E8E5] hover:border-[#D2D4D9]'
                   }`}
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#667085] tabular-nums">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#68738A] tabular-nums">
                     <div className="flex flex-wrap items-center gap-x-2">
-                      <span className="font-semibold text-[#0F1728]">{task.dayOfWeek}</span>
-                      <span className="text-[#CBD3E1]" aria-hidden="true">·</span>
+                      <span className="font-semibold text-[#17233B]">{task.dayOfWeek}</span>
+                      <span className="text-[#E8E8E5]" aria-hidden="true">·</span>
                       <span
                         className={
                           task.requirementLevel === 'Mandatory'
-                            ? 'font-semibold text-[#6D54CF]'
-                            : 'font-medium text-[#667085]'
+                            ? 'font-semibold text-[#8B78D8]'
+                            : 'font-medium text-[#68738A]'
                         }
                       >
                         {task.requirementLevel}
                       </span>
-                      <span className="text-[#CBD3E1]" aria-hidden="true">·</span>
+                      <span className="text-[#E8E8E5]" aria-hidden="true">·</span>
                       <span>
                         Due {task.dueDate} ({task.deadlineTime})
                       </span>
@@ -555,13 +555,14 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                     <StatusText
                       label={`Reviewer: ${task.reviewerStatus}`}
                       tone={REVIEWER_TONE[task.reviewerStatus]}
+                      variant="inline"
                     />
                   </div>
 
                   <div className="mt-2.5 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <h3 className="text-sm font-semibold text-[#0F1728]">{task.title}</h3>
-                      <p className="text-xs text-[#667085] mt-1 line-clamp-2 leading-relaxed">
+                      <h3 className="text-sm font-semibold text-[#17233B]">{task.title}</h3>
+                      <p className="font-support text-xs text-[#68738A] mt-1 line-clamp-2 leading-relaxed">
                         {task.description}
                       </p>
                     </div>
@@ -575,8 +576,8 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                       }}
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors ${
                         task.internMarkedComplete
-                          ? 'bg-[#2554C7]/[0.08] border-[#2554C7]/25 text-[#2554C7]'
-                          : 'bg-white border-[#E2E6EE] text-[#667085] hover:text-[#0F1728]'
+                          ? 'bg-[#3157C8]/[0.08] border-[#3157C8]/25 text-[#3157C8]'
+                          : 'bg-white border-[#E8E8E5] text-[#68738A] hover:text-[#17233B]'
                       }`}
                       aria-label={
                         task.internMarkedComplete
@@ -593,13 +594,13 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                     </button>
                   </div>
 
-                  <div className="mt-3 pt-3 border-t border-[#EEF1F6] flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#667085] tabular-nums">
+                  <div className="mt-3 pt-3 border-t border-[#EFEFE9] flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#68738A] tabular-nums">
                     <span>Track: {task.track}</span>
                     <span>Effort: {task.estimatedHours}h</span>
                     <span>GitHub: {task.githubUrl ? 'Attached' : 'Pending'}</span>
                     <span>Live URL: {task.liveUrl ? 'Attached' : 'Pending'}</span>
                     {task.videoRequired && (
-                      <span className="text-[#6D54CF] font-medium">Friday Video Required</span>
+                      <span className="text-[#8B78D8] font-medium">Friday Video Required</span>
                     )}
                   </div>
                 </div>
@@ -610,9 +611,9 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
           {/* Task Detail & Weekly Pack Submission Sidebar */}
           <div className="lg:col-span-5 space-y-5">
             {activeTask && (
-              <section className="bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)]">
-                <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#EEF1F6] text-xs">
-                  <span className="font-medium text-[#667085]">
+              <section className="bg-white rounded-xl border border-[#E8E8E5] p-5 sm:p-6 shadow-[0_1px_2px_rgba(16,28,54,0.03)]">
+                <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#EFEFE9] text-xs">
+                  <span className="font-medium text-[#68738A]">
                     {activeTask.dayOfWeek} · {activeTask.requirementLevel}
                   </span>
                   <StatusText
@@ -621,35 +622,35 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                   />
                 </div>
 
-                <h3 className="font-display text-base font-semibold text-[#0F1728] mt-4">
+                <h3 className="font-display text-base font-semibold text-[#17233B] mt-4">
                   {activeTask.title}
                 </h3>
-                <p className="text-sm text-[#344054] mt-2 leading-relaxed">
+                <p className="font-support text-sm text-[#4D5870] mt-2 leading-relaxed">
                   {activeTask.description}
                 </p>
 
-                <dl className="mt-4 pt-4 border-t border-[#EEF1F6] grid grid-cols-2 gap-3 text-xs">
+                <dl className="mt-4 pt-4 border-t border-[#EFEFE9] grid grid-cols-2 gap-3 text-xs">
                   <div>
-                    <dt className="text-[#667085]">Deadline</dt>
-                    <dd className="mt-1 font-mono font-medium text-[#0F1728] tabular-nums">
+                    <dt className="text-[#68738A]">Deadline</dt>
+                    <dd className="mt-1 font-mono font-medium text-[#17233B] tabular-nums">
                       {activeTask.dueDate} · {activeTask.deadlineTime}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#667085]">Intern State</dt>
-                    <dd className="mt-1 font-medium text-[#0F1728]">
+                    <dt className="text-[#68738A]">Intern State</dt>
+                    <dd className="mt-1 font-medium text-[#17233B]">
                       {activeTask.internMarkedComplete ? 'Marked Complete' : 'In Progress'}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#667085]">Reviewer State</dt>
-                    <dd className="mt-1 font-medium text-[#0F1728]">
+                    <dt className="text-[#68738A]">Reviewer State</dt>
+                    <dd className="mt-1 font-medium text-[#17233B]">
                       {activeTask.reviewerStatus}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#667085]">Estimated Hours</dt>
-                    <dd className="mt-1 font-mono font-medium text-[#0F1728] tabular-nums">
+                    <dt className="text-[#68738A]">Estimated Hours</dt>
+                    <dd className="mt-1 font-mono font-medium text-[#17233B] tabular-nums">
                       {activeTask.estimatedHours} hrs
                     </dd>
                   </div>
@@ -659,13 +660,13 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                 <form
                   onSubmit={handleSaveTaskLinks}
                   noValidate
-                  className="mt-4 pt-4 border-t border-[#EEF1F6] space-y-2.5 text-xs"
+                  className="mt-4 pt-4 border-t border-[#EFEFE9] space-y-2.5 text-xs"
                 >
-                  <div className="font-semibold text-[#0F1728]">Task Deliverable Links (Demo)</div>
+                  <div className="font-semibold text-[#17233B]">Task Deliverable Links (Demo)</div>
                   <div>
                     <label
                       htmlFor="task-gh-edit"
-                      className="text-[#667085] inline-flex items-center gap-1.5 mb-1"
+                      className="text-[#68738A] inline-flex items-center gap-1.5 mb-1"
                     >
                       <Github className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>GitHub Link</span>
@@ -681,14 +682,14 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                           setTaskLinkError(null);
                         }}
                         placeholder="https://github.com/..."
-                        className="flex-1 min-w-0 h-8 px-2.5 rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] disabled:bg-[#F7F8FA]"
+                        className="flex-1 min-w-0 h-8 px-2.5 rounded-lg border border-[#E8E8E5] bg-white text-[#17233B] focus:outline-none focus:border-[#3157C8] disabled:bg-[#FAF9F6]"
                       />
                       {activeTask.githubUrl && (
                         <a
                           href={activeTask.githubUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="h-8 px-2.5 rounded-lg border border-[#E2E6EE] inline-flex items-center text-[#2554C7] hover:bg-[#F7F8FA]"
+                          className="h-8 px-2.5 rounded-lg border border-[#E8E8E5] inline-flex items-center text-[#3157C8] hover:bg-[#FAF9F6]"
                           aria-label="Open attached GitHub URL"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
@@ -700,7 +701,7 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                   <div>
                     <label
                       htmlFor="task-live-edit"
-                      className="text-[#667085] inline-flex items-center gap-1.5 mb-1"
+                      className="text-[#68738A] inline-flex items-center gap-1.5 mb-1"
                     >
                       <Globe className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Live URL</span>
@@ -716,14 +717,14 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                           setTaskLinkError(null);
                         }}
                         placeholder="https://preview..."
-                        className="flex-1 min-w-0 h-8 px-2.5 rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] disabled:bg-[#F7F8FA]"
+                        className="flex-1 min-w-0 h-8 px-2.5 rounded-lg border border-[#E8E8E5] bg-white text-[#17233B] focus:outline-none focus:border-[#3157C8] disabled:bg-[#FAF9F6]"
                       />
                       {activeTask.liveUrl && (
                         <a
                           href={activeTask.liveUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="h-8 px-2.5 rounded-lg border border-[#E2E6EE] inline-flex items-center text-[#2554C7] hover:bg-[#F7F8FA]"
+                          className="h-8 px-2.5 rounded-lg border border-[#E8E8E5] inline-flex items-center text-[#3157C8] hover:bg-[#FAF9F6]"
                           aria-label="Open attached Live URL"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
@@ -736,9 +737,9 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                     <div>
                       <label
                         htmlFor="task-vid-edit"
-                        className="text-[#667085] inline-flex items-center gap-1.5 mb-1"
+                        className="text-[#68738A] inline-flex items-center gap-1.5 mb-1"
                       >
-                        <Video className="w-3.5 h-3.5 text-[#6D54CF]" aria-hidden="true" />
+                        <Video className="w-3.5 h-3.5 text-[#8B78D8]" aria-hidden="true" />
                         <span>Demo Video URL</span>
                       </label>
                       <input
@@ -751,17 +752,17 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                           setTaskLinkError(null);
                         }}
                         placeholder="https://video-demo.example/..."
-                        className="w-full h-8 px-2.5 rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] disabled:bg-[#F7F8FA]"
+                        className="w-full h-8 px-2.5 rounded-lg border border-[#E8E8E5] bg-white text-[#17233B] focus:outline-none focus:border-[#3157C8] disabled:bg-[#FAF9F6]"
                       />
                     </div>
                   )}
 
-                  {taskLinkError && <p className="text-[11px] text-[#B43232] font-medium">{taskLinkError}</p>}
+                  {taskLinkError && <p className="text-[11px] text-[#B54147] font-medium">{taskLinkError}</p>}
 
                   <button
                     type="submit"
                     disabled={isAccountDeactivated}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0F1B38] hover:bg-[#1A2B52] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-medium cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#101C36] hover:bg-[#19284C] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-medium cursor-pointer"
                   >
                     <Save className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Save Task Links (Demo)</span>
@@ -771,22 +772,22 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
             )}
 
             {/* Weekly Pack Deliverable & Submission Section */}
-            <section className="bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)]">
-              <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#EEF1F6]">
+            <section className="bg-white rounded-xl border border-[#E8E8E5] p-5 sm:p-6 shadow-[0_1px_2px_rgba(16,28,54,0.03)]">
+              <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#EFEFE9]">
                 <div>
-                  <h3 className="font-display text-base font-semibold text-[#0F1728]">
+                  <h3 className="font-display text-base font-semibold text-[#17233B]">
                     Week {activeWeekNum} Deliverable &amp; Submission Package
                   </h3>
-                  <p className="text-xs text-[#667085] mt-0.5">
+                  <p className="font-support text-xs text-[#68738A] mt-0.5">
                     Attach required links and submit once mandatory Monday–Friday items are complete
                   </p>
                 </div>
-                <Video className="w-4 h-4 text-[#6D54CF] shrink-0" aria-hidden="true" />
+                <Video className="w-4 h-4 text-[#8B78D8] shrink-0" aria-hidden="true" />
               </div>
 
               {internCompletedCount < mandatoryTasks.length && (
-                <div className="mt-4 rounded-lg bg-[#B46914]/[0.08] border border-[#B46914]/25 px-3 py-2.5 text-xs text-[#9C5B11] flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 text-[#B46914] shrink-0 mt-0.5" />
+                <div className="mt-4 rounded-lg bg-[#C58A36]/[0.08] border border-[#C58A36]/25 px-3 py-2.5 text-xs text-[#A87224] flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 text-[#C58A36] shrink-0 mt-0.5" />
                   <span>
                     {mandatoryTasks.length - internCompletedCount} mandatory task
                     {mandatoryTasks.length - internCompletedCount === 1 ? '' : 's'} still unmarked.
@@ -796,16 +797,17 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
               )}
 
               {activeAdminSubmission && (
-                <div className="mt-4 rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] px-3 py-2.5 text-xs space-y-1">
-                  <div className="flex items-center justify-between gap-2 font-semibold text-[#0F1728]">
+                <div className="mt-4 rounded-lg bg-[#FAF9F6] border border-[#E8E8E5] px-3 py-2.5 text-xs space-y-1">
+                  <div className="flex items-center justify-between gap-2 font-semibold text-[#17233B]">
                     <span>Submission Status ({activeAdminSubmission.version ?? 'v1.0'})</span>
                     <StatusText
                       label={activeAdminSubmission.status}
                       tone={PACK_SUB_TONE[activeAdminSubmission.status] ?? 'info'}
+                      variant="inline"
                     />
                   </div>
                   {activeAdminSubmission.feedbackHistory[0] && (
-                    <p className="text-[#667085]">
+                    <p className="text-[#68738A]">
                       Latest note: {activeAdminSubmission.feedbackHistory[0].comment}
                     </p>
                   )}
@@ -814,7 +816,7 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
 
               <form onSubmit={handleSubmitWeeklyPack} noValidate className="mt-4 space-y-3">
                 <div>
-                  <label htmlFor="fri-github" className="block text-xs font-medium text-[#0F1728] mb-1">
+                  <label htmlFor="fri-github" className="block text-xs font-medium text-[#17233B] mb-1">
                     GitHub Repository URL {requireGithub ? '*' : '(Optional)'}
                   </label>
                   <input
@@ -827,12 +829,12 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                       setFridayError(null);
                     }}
                     placeholder="https://github.com/..."
-                    className="w-full h-9 px-3 text-xs rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 disabled:bg-[#F7F8FA]"
+                    className="w-full h-9 px-3 text-xs rounded-lg border border-[#E8E8E5] bg-white text-[#17233B] focus:outline-none focus:border-[#3157C8] focus:ring-2 focus:ring-[#3157C8]/12 disabled:bg-[#FAF9F6]"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="fri-live" className="block text-xs font-medium text-[#0F1728] mb-1">
+                  <label htmlFor="fri-live" className="block text-xs font-medium text-[#17233B] mb-1">
                     Live Deployed Preview URL {requireLiveUrl ? '*' : '(Optional)'}
                   </label>
                   <input
@@ -845,13 +847,13 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                       setFridayError(null);
                     }}
                     placeholder="https://preview-sample.vireleo.example/..."
-                    className="w-full h-9 px-3 text-xs rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 disabled:bg-[#F7F8FA]"
+                    className="w-full h-9 px-3 text-xs rounded-lg border border-[#E8E8E5] bg-white text-[#17233B] focus:outline-none focus:border-[#3157C8] focus:ring-2 focus:ring-[#3157C8]/12 disabled:bg-[#FAF9F6]"
                   />
                 </div>
 
                 {(requireFridayDemo || fridayVideoUrl) && (
                   <div>
-                    <label htmlFor="fri-video" className="block text-xs font-medium text-[#0F1728] mb-1">
+                    <label htmlFor="fri-video" className="block text-xs font-medium text-[#17233B] mb-1">
                       Friday Demo Video URL {requireFridayDemo ? '*' : '(Optional)'}
                     </label>
                     <input
@@ -864,7 +866,7 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                         setFridayError(null);
                       }}
                       placeholder="https://video-demo.example/week-walkthrough"
-                      className="w-full h-9 px-3 text-xs rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 disabled:bg-[#F7F8FA]"
+                      className="w-full h-9 px-3 text-xs rounded-lg border border-[#E8E8E5] bg-white text-[#17233B] focus:outline-none focus:border-[#3157C8] focus:ring-2 focus:ring-[#3157C8]/12 disabled:bg-[#FAF9F6]"
                     />
                   </div>
                 )}
@@ -873,9 +875,9 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                   <div>
                     <label
                       htmlFor="fri-linkedin"
-                      className="text-xs font-medium text-[#0F1728] mb-1 inline-flex items-center gap-1.5"
+                      className="text-xs font-medium text-[#17233B] mb-1 inline-flex items-center gap-1.5"
                     >
-                      <Linkedin className="w-3.5 h-3.5 text-[#2554C7]" aria-hidden="true" />
+                      <Linkedin className="w-3.5 h-3.5 text-[#3157C8]" aria-hidden="true" />
                       <span>LinkedIn Share Proof URL *</span>
                     </label>
                     <input
@@ -888,13 +890,13 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                         setFridayError(null);
                       }}
                       placeholder="https://www.linkedin.com/posts/..."
-                      className="w-full h-9 px-3 text-xs rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 disabled:bg-[#F7F8FA]"
+                      className="w-full h-9 px-3 text-xs rounded-lg border border-[#E8E8E5] bg-white text-[#17233B] focus:outline-none focus:border-[#3157C8] focus:ring-2 focus:ring-[#3157C8]/12 disabled:bg-[#FAF9F6]"
                     />
                   </div>
                 )}
 
                 <div>
-                  <label htmlFor="pack-notes" className="block text-xs font-medium text-[#0F1728] mb-1">
+                  <label htmlFor="pack-notes" className="block text-xs font-medium text-[#17233B] mb-1">
                     Submission Notes (Optional)
                   </label>
                   <textarea
@@ -904,16 +906,16 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                     disabled={isAccountDeactivated}
                     onChange={(e) => setPackNotes(e.target.value)}
                     placeholder="Summarize completed deliverables or revision fixes..."
-                    className="w-full p-2.5 text-xs rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 disabled:bg-[#F7F8FA]"
+                    className="w-full p-2.5 text-xs rounded-lg border border-[#E8E8E5] bg-white text-[#17233B] focus:outline-none focus:border-[#3157C8] focus:ring-2 focus:ring-[#3157C8]/12 disabled:bg-[#FAF9F6]"
                   />
                 </div>
 
                 {fridayError && (
-                  <p className="text-[11px] text-[#B43232] font-medium">{fridayError}</p>
+                  <p className="text-[11px] text-[#B54147] font-medium">{fridayError}</p>
                 )}
 
                 {fridayDemoPrepared && (
-                  <div className="rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] px-3 py-2 text-xs text-[#0F1728]">
+                  <div className="rounded-lg bg-[#FAF9F6] border border-[#E8E8E5] px-3 py-2 text-xs text-[#17233B]">
                     Deliverable links staged in local demonstration storage.
                   </div>
                 )}
@@ -923,15 +925,15 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                     type="button"
                     onClick={handleSaveFridayDemo}
                     disabled={isAccountDeactivated}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-[#E2E6EE] bg-white hover:bg-[#F7F8FA] disabled:opacity-50 disabled:cursor-not-allowed text-[#0F1728] text-xs font-medium transition-colors cursor-pointer"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-[#E8E8E5] bg-white hover:bg-[#FAF9F6] disabled:opacity-50 disabled:cursor-not-allowed text-[#17233B] text-xs font-medium transition-colors cursor-pointer"
                   >
-                    <PlaySquare className="w-3.5 h-3.5 text-[#6D54CF]" aria-hidden="true" />
+                    <PlaySquare className="w-3.5 h-3.5 text-[#8B78D8]" aria-hidden="true" />
                     <span>Stage Links</span>
                   </button>
                   <button
                     type="submit"
                     disabled={isAccountDeactivated || isLockedSubmitted}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-lg bg-[#6D54CF] hover:bg-[#5A42B8] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-medium transition-colors cursor-pointer"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-lg bg-[#3157C8] hover:bg-[#2646A8] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-medium transition-colors cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>
@@ -949,9 +951,9 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
           </div>
         </div>
       ) : (
-        <section className="bg-white rounded-xl border border-[#E2E6EE] p-10 text-center">
-          <p className="text-sm font-semibold text-[#0F1728]">No tasks match these filters</p>
-          <p className="text-xs text-[#667085] mt-1">
+        <section className="bg-white rounded-xl border border-[#E8E8E5] p-10 text-center">
+          <p className="text-sm font-semibold text-[#17233B]">No tasks match these filters</p>
+          <p className="font-support text-xs text-[#68738A] mt-1">
             Reset the day or requirement filter to inspect Monday–Friday tasks.
           </p>
         </section>

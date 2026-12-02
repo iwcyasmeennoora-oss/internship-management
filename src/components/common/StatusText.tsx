@@ -20,33 +20,33 @@ const TONE_MAP: Record<
   { text: string; badgeBg: string; badgeBorder: string; Icon: React.ComponentType<{ className?: string }> }
 > = {
   success: {
-    text: 'text-[#127A5A]',
-    badgeBg: 'bg-[#127A5A]/[0.07]',
-    badgeBorder: 'border-[#127A5A]/22',
+    text: 'text-[#168568]',
+    badgeBg: 'bg-[#168568]/[0.08]',
+    badgeBorder: 'border-[#168568]/22',
     Icon: CheckCircle2,
   },
   info: {
-    text: 'text-[#2554C7]',
-    badgeBg: 'bg-[#2554C7]/[0.07]',
-    badgeBorder: 'border-[#2554C7]/22',
+    text: 'text-[#3157C8]',
+    badgeBg: 'bg-[#3157C8]/[0.08]',
+    badgeBorder: 'border-[#3157C8]/22',
     Icon: Clock,
   },
   warning: {
-    text: 'text-[#9C5B11]',
-    badgeBg: 'bg-[#B46914]/[0.08]',
-    badgeBorder: 'border-[#B46914]/25',
+    text: 'text-[#A87224]',
+    badgeBg: 'bg-[#C58A36]/[0.10]',
+    badgeBorder: 'border-[#C58A36]/25',
     Icon: AlertCircle,
   },
   danger: {
-    text: 'text-[#B43232]',
-    badgeBg: 'bg-[#C23B3B]/[0.07]',
-    badgeBorder: 'border-[#C23B3B]/22',
+    text: 'text-[#B54147]',
+    badgeBg: 'bg-[#C44F55]/[0.08]',
+    badgeBorder: 'border-[#C44F55]/22',
     Icon: AlertCircle,
   },
   neutral: {
-    text: 'text-[#667085]',
-    badgeBg: 'bg-[#F3F5F9]',
-    badgeBorder: 'border-[#E2E6EE]',
+    text: 'text-[#68738A]',
+    badgeBg: 'bg-[#F5F4F0]',
+    badgeBorder: 'border-[#E8E8E5]',
     Icon: MinusCircle,
   },
 };
@@ -72,7 +72,7 @@ export const StatusText: React.FC<StatusTextProps> = ({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-xs font-medium whitespace-nowrap ${text} ${badgeBg} ${badgeBorder} ${className}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border text-xs font-medium whitespace-nowrap ${text} ${badgeBg} ${badgeBorder} ${className}`}
     >
       <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
       <span>{label}</span>

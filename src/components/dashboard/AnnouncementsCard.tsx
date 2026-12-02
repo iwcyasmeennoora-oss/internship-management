@@ -17,14 +17,14 @@ export const AnnouncementsCard: React.FC<AnnouncementsCardProps> = ({ announceme
         title="Important Announcements"
         description="Cohort notices from mentors and program operations"
         action={
-          <span className="w-8 h-8 rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] flex items-center justify-center">
-            <Megaphone className="w-4 h-4 text-[#6D54CF]" aria-hidden="true" />
+          <span className="w-8 h-8 rounded-lg bg-[#F5F4F0] border border-[#E8E8E5] flex items-center justify-center">
+            <Megaphone className="w-4 h-4 text-[#8B78D8]" aria-hidden="true" />
           </span>
         }
       />
 
       {announcements.length > 0 ? (
-        <div className="divide-y divide-[#EEF1F6] flex-1">
+        <div className="divide-y divide-[#EFEFE9] flex-1">
           {announcements.map((item) => {
             const isExpanded = expandedId === item.id;
             return (
@@ -42,23 +42,23 @@ export const AnnouncementsCard: React.FC<AnnouncementsCardProps> = ({ announceme
                         label={item.priority}
                         tone={item.priority === 'Important' ? 'warning' : 'info'}
                       />
-                      <span className="text-[#CBD3E1]" aria-hidden="true">·</span>
-                      <span className="text-[#667085] tabular-nums">{item.publishedAt}</span>
-                      <span className="text-[#CBD3E1]" aria-hidden="true">·</span>
-                      <span className="text-[#667085]">{item.author}</span>
+                      <span className="text-[#D2D4CE]" aria-hidden="true">·</span>
+                      <span className="text-[#68738A] tabular-nums">{item.publishedAt}</span>
+                      <span className="text-[#D2D4CE]" aria-hidden="true">·</span>
+                      <span className="text-[#68738A]">{item.author}</span>
                     </div>
-                    <p className="text-sm font-medium text-[#0F1728] group-hover:text-[#2554C7] transition-colors leading-snug">
+                    <p className="text-sm font-medium text-[#17233B] group-hover:text-[#3157C8] transition-colors leading-snug">
                       {item.title}
                     </p>
                   </div>
                   {isExpanded ? (
-                    <ChevronUp className="w-4 h-4 text-[#667085] shrink-0 mt-1" />
+                    <ChevronUp className="w-4 h-4 text-[#68738A] shrink-0 mt-1" />
                   ) : (
-                    <ChevronDown className="w-4 h-4 text-[#667085] shrink-0 mt-1" />
+                    <ChevronDown className="w-4 h-4 text-[#68738A] shrink-0 mt-1" />
                   )}
                 </button>
 
-                <p className="mt-1.5 text-xs text-[#667085] leading-relaxed">
+                <p className="font-support mt-1.5 text-xs text-[#68738A] leading-relaxed">
                   {isExpanded ? item.fullMessage : item.excerpt}
                 </p>
               </div>
@@ -69,7 +69,7 @@ export const AnnouncementsCard: React.FC<AnnouncementsCardProps> = ({ announceme
         <div className="mt-4 flex-1 flex items-center">
           <EmptyState
             className="w-full"
-            icon={<Megaphone className="w-5 h-5 text-[#667085]" />}
+            icon={<Megaphone className="w-5 h-5 text-[#68738A]" />}
             title="No announcements"
             description="Cohort notices from mentors and program operations will appear here."
           />

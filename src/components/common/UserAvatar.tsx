@@ -21,7 +21,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   name,
   sizeClass = 'w-9 h-9',
   roundedClass = 'rounded-lg',
-  fallbackBgClass = 'bg-[#0F1B38]',
+  fallbackBgClass = 'bg-[#101C36]',
   textSizeClass = 'text-xs',
 }) => {
   const [hasError, setHasError] = useState(false);
@@ -48,7 +48,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
       alt={name}
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}
-      className={`${sizeClass} ${roundedClass} object-cover border border-[#E2E6EE] bg-[#F3F5F9] shrink-0`}
+      className={`${sizeClass} ${roundedClass} object-cover border border-[#E8E8E5] bg-[#F5F4F0] shrink-0`}
     />
   );
 };

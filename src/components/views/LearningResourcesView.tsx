@@ -85,7 +85,7 @@ export const LearningResourcesView: React.FC<LearningResourcesViewProps> = ({
       {/* Search, Track & Category Filters */}
       <div className="flex flex-col gap-3">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-          <div className="inline-flex flex-wrap items-center p-1 bg-white rounded-lg border border-[#E2E6EE]">
+          <div className="inline-flex flex-wrap items-center p-1 bg-white rounded-lg border border-[#E8E8E5]">
             {CATEGORIES.map((tab) => (
               <button
                 key={tab}
@@ -93,8 +93,8 @@ export const LearningResourcesView: React.FC<LearningResourcesViewProps> = ({
                 onClick={() => setCategoryFilter(tab)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                   categoryFilter === tab
-                    ? 'bg-[#0F1B38] text-white'
-                    : 'text-[#667085] hover:text-[#0F1728]'
+                    ? 'bg-[#101C36] text-white'
+                    : 'text-[#68738A] hover:text-[#17233B]'
                 }`}
               >
                 {tab}
@@ -107,7 +107,7 @@ export const LearningResourcesView: React.FC<LearningResourcesViewProps> = ({
               value={trackFilter}
               onChange={(e) => setTrackFilter(e.target.value as TrackFilter)}
               aria-label="Filter by learning track"
-              className="h-9 px-3 text-xs bg-white border border-[#E2E6EE] rounded-lg text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
+              className="h-9 px-3 text-xs bg-white border border-[#E8E8E5] rounded-lg text-[#17233B] focus:outline-none focus:border-[#3157C8] focus:ring-2 focus:ring-[#3157C8]/12"
             >
               {TRACKS.map((track) => (
                 <option key={track} value={track}>
@@ -118,7 +118,7 @@ export const LearningResourcesView: React.FC<LearningResourcesViewProps> = ({
 
             <div className="relative w-full sm:w-64">
               <Search
-                className="w-4 h-4 text-[#8A94A6] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-4 h-4 text-[#68738A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
               />
               <input
@@ -127,13 +127,13 @@ export const LearningResourcesView: React.FC<LearningResourcesViewProps> = ({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter guides, docs, setup..."
                 aria-label="Search learning resources"
-                className="w-full h-9 pl-9 pr-8 text-sm bg-white border border-[#E2E6EE] rounded-lg text-[#0F1728] placeholder:text-[#8A94A6] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
+                className="w-full h-9 pl-9 pr-8 text-sm bg-white border border-[#E8E8E5] rounded-lg text-[#17233B] placeholder:text-[#68738A] focus:outline-none focus:border-[#3157C8] focus:ring-2 focus:ring-[#3157C8]/12"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#667085] hover:text-[#0F1728] cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#68738A] hover:text-[#17233B] cursor-pointer"
                   aria-label="Clear resource search"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -161,37 +161,37 @@ export const LearningResourcesView: React.FC<LearningResourcesViewProps> = ({
                       setSelectedId(res.id);
                     }
                   }}
-                  className={`bg-white rounded-xl border p-5 shadow-[0_1px_2px_rgba(15,23,40,0.03)] flex flex-col justify-between cursor-pointer transition-colors ${
+                  className={`bg-white rounded-xl border p-5 flex flex-col justify-between cursor-pointer transition-all ${
                     isSelected
-                      ? 'border-[#2554C7] ring-1 ring-[#2554C7]/20'
-                      : 'border-[#E2E6EE] hover:border-[#C9D2E3]'
+                      ? 'border-[#3157C8] ring-1 ring-[#3157C8]/20 shadow-[0_6px_18px_rgba(16,28,54,0.05)]'
+                      : 'border-[#E8E8E5] hover:border-[#D5D5CF] shadow-[0_1px_2px_rgba(16,28,54,0.03)]'
                   }`}
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2 text-[11px] text-[#667085]">
-                      <span className="font-semibold text-[#6D54CF]">{res.category}</span>
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-[#68738A]">
+                      <span className="font-semibold text-[#8B78D8]">{res.category}</span>
                       <span className="font-mono tabular-nums">{res.duration}</span>
                     </div>
                     <div className="mt-2 flex items-start gap-2">
-                      <BookOpen className="w-4 h-4 text-[#2554C7] shrink-0 mt-0.5" aria-hidden="true" />
-                      <h2 className="text-sm font-semibold text-[#0F1728]">{res.title}</h2>
+                      <BookOpen className="w-4 h-4 text-[#3157C8] shrink-0 mt-0.5" aria-hidden="true" />
+                      <h2 className="text-sm font-semibold text-[#17233B]">{res.title}</h2>
                     </div>
-                    <p className="mt-2 text-xs text-[#667085] leading-relaxed line-clamp-2">
+                    <p className="font-support mt-2 text-xs text-[#68738A] leading-relaxed line-clamp-2">
                       {res.summary}
                     </p>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-[#EEF1F6]">
+                  <div className="mt-4 pt-3 border-t border-[#EFEFE9]">
                     <div className="flex items-center justify-between text-[11px] mb-1.5">
-                      <span className="text-[#667085]">{res.track}</span>
-                      <span className="font-mono font-semibold text-[#0F1728] tabular-nums">
+                      <span className="text-[#68738A]">{res.track}</span>
+                      <span className="font-mono font-semibold text-[#17233B] tabular-nums">
                         {res.progressPercent}%
                       </span>
                     </div>
-                    <div className="w-full h-1.5 bg-[#F1F4F9] rounded-full overflow-hidden">
+                    <div className="w-full h-1.5 bg-[#F0EFEA] rounded-full overflow-hidden">
                       <div
-                        className={`h-full rounded-full ${
-                          res.progressPercent === 100 ? 'bg-[#127A5A]' : 'bg-[#2554C7]'
+                        className={`h-full rounded-full transition-all duration-200 ${
+                          res.progressPercent === 100 ? 'bg-[#168568]' : 'bg-[#3157C8]'
                         }`}
                         style={{ width: `${res.progressPercent}%` }}
                       />
@@ -203,60 +203,60 @@ export const LearningResourcesView: React.FC<LearningResourcesViewProps> = ({
           </div>
 
           {selectedResource && (
-            <section className="xl:col-span-5 bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)] space-y-4">
-              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#EEF1F6] text-xs">
-                <span className="font-semibold text-[#6D54CF]">
+            <section className="xl:col-span-5 bg-white rounded-xl border border-[#E8E8E5] p-5 sm:p-6 shadow-[0_1px_2px_rgba(16,28,54,0.03)] space-y-4">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#EFEFE9] text-xs">
+                <span className="font-semibold text-[#8B78D8]">
                   {selectedResource.category}
                 </span>
-                <span className="text-[#667085] font-mono tabular-nums">
+                <span className="text-[#68738A] font-mono tabular-nums">
                   {selectedResource.format} · {selectedResource.duration}
                 </span>
               </div>
 
               <div>
-                <h2 className="font-display text-base font-semibold text-[#0F1728]">
+                <h2 className="font-display text-base font-semibold text-[#17233B] tracking-[-0.015em]">
                   {selectedResource.title}
                 </h2>
-                <p className="text-sm text-[#344054] mt-2 leading-relaxed">
+                <p className="font-support text-sm text-[#4D5870] mt-2 leading-relaxed">
                   {selectedResource.summary}
                 </p>
               </div>
 
               <div>
-                <h3 className="text-xs font-semibold text-[#667085]">Key Takeaways</h3>
+                <h3 className="text-xs font-semibold text-[#68738A]">Key Takeaways</h3>
                 <ul className="mt-2 space-y-2">
                   {selectedResource.guideHighlights.map((point, idx) => (
                     <li
                       key={`${selectedResource.id}-hl-${idx}`}
-                      className="text-xs text-[#0F1728] flex items-start gap-2"
+                      className="text-xs text-[#17233B] flex items-start gap-2"
                     >
-                      <span className="font-mono text-[#2554C7] tabular-nums">
+                      <span className="font-mono text-[#3157C8] tabular-nums">
                         {String(idx + 1).padStart(2, '0')}.
                       </span>
-                      <span className="leading-relaxed">{point}</span>
+                      <span className="font-support leading-relaxed">{point}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="pt-3 border-t border-[#EEF1F6]">
-                <div className="text-[11px] text-[#667085]">Reference Path / Link</div>
-                <div className="mt-1 font-mono text-xs text-[#0F1728] bg-[#F7F8FA] border border-[#E2E6EE] rounded-lg px-3 py-2 break-all">
+              <div className="pt-3 border-t border-[#EFEFE9]">
+                <div className="text-[11px] font-medium text-[#68738A]">Reference Path / Link</div>
+                <div className="mt-1 font-mono text-xs text-[#17233B] bg-[#FAF9F6] border border-[#E8E8E5] rounded-lg px-3 py-2 break-all">
                   {selectedResource.referencePath}
                 </div>
               </div>
 
               <div className="pt-2 flex items-center justify-between gap-3">
-                <span className="text-xs text-[#667085] tabular-nums">
-                  Progress: <strong className="font-mono text-[#0F1728]">{selectedResource.progressPercent}%</strong>
+                <span className="text-xs text-[#68738A] tabular-nums">
+                  Progress: <strong className="font-mono text-[#17233B]">{selectedResource.progressPercent}%</strong>
                 </span>
                 <button
                   type="button"
                   onClick={() => handleToggleComplete(selectedResource)}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                     selectedResource.progressPercent === 100
-                      ? 'border border-[#E2E6EE] bg-white hover:bg-[#F7F8FA] text-[#0F1728]'
-                      : 'bg-[#2554C7] hover:bg-[#1D44A6] text-white'
+                      ? 'border border-[#E8E8E5] bg-white hover:bg-[#FAF9F6] text-[#17233B]'
+                      : 'bg-[#3157C8] hover:bg-[#2646A8] text-white'
                   }`}
                 >
                   {selectedResource.progressPercent === 100 ? (
@@ -276,9 +276,9 @@ export const LearningResourcesView: React.FC<LearningResourcesViewProps> = ({
           )}
         </div>
       ) : (
-        <section className="bg-white rounded-xl border border-[#E2E6EE] p-10 text-center">
-          <p className="text-sm font-semibold text-[#0F1728]">No resources match your search</p>
-          <p className="text-xs text-[#667085] mt-1">
+        <section className="bg-white rounded-xl border border-[#E8E8E5] p-10 text-center shadow-[0_1px_2px_rgba(16,28,54,0.03)]">
+          <p className="text-sm font-semibold text-[#17233B]">No resources match your search</p>
+          <p className="font-support text-xs text-[#68738A] mt-1">
             Try clearing the search query or selecting &ldquo;All&rdquo; categories.
           </p>
           <button
@@ -288,7 +288,7 @@ export const LearningResourcesView: React.FC<LearningResourcesViewProps> = ({
               setTrackFilter('All');
               setSearchQuery('');
             }}
-            className="mt-3 px-3.5 py-2 rounded-lg border border-[#E2E6EE] text-xs font-medium text-[#0F1728] hover:bg-[#F7F8FA] cursor-pointer"
+            className="mt-3 px-3.5 py-2 rounded-lg border border-[#E8E8E5] bg-white text-xs font-medium text-[#17233B] hover:bg-[#FAF9F6] transition-colors cursor-pointer"
           >
             Reset all filters
           </button>

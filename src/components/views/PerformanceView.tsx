@@ -100,19 +100,21 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onNavigateDash
 
   // Build 6-Axis Radar SVG coordinates (always displays all 6 rubric dimensions for shape balance)
   const radarCenter = 120;
-  const radarRadius = 82;
+  const radarRadius = 78;
   const radarAxes = competencies.map((comp, idx) => {
     const angle = (Math.PI * 2 * idx) / competencies.length - Math.PI / 2;
     const ratio = comp.score / comp.maxScore;
+    const words = comp.label.split(' ');
     return {
       label: comp.label,
+      lines: words.length > 1 ? [words[0], words.slice(1).join(' ')] : [comp.label],
       score: comp.score,
       outerX: radarCenter + radarRadius * Math.cos(angle),
       outerY: radarCenter + radarRadius * Math.sin(angle),
       pointX: radarCenter + radarRadius * ratio * Math.cos(angle),
       pointY: radarCenter + radarRadius * ratio * Math.sin(angle),
-      labelX: radarCenter + (radarRadius + 22) * Math.cos(angle),
-      labelY: radarCenter + (radarRadius + 16) * Math.sin(angle),
+      labelX: radarCenter + (radarRadius + 24) * Math.cos(angle),
+      labelY: radarCenter + (radarRadius + 20) * Math.sin(angle),
     };
   });
 
@@ -135,10 +137,10 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onNavigateDash
       />
 
       {/* Interactive Filter Toolbar */}
-      <section className="bg-white rounded-xl border border-[#E2E6EE] p-4 shadow-[0_1px_2px_rgba(15,23,40,0.03)] flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <section className="bg-white rounded-xl border border-[#E8E8E5] p-4 shadow-[0_1px_2px_rgba(16,28,54,0.03)] flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#667085] mr-1">
-            <Filter className="w-3.5 h-3.5 text-[#2554C7]" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#68738A] mr-1">
+            <Filter className="w-3.5 h-3.5 text-[#3157C8]" aria-hidden="true" />
             <span>Timeframe:</span>
           </span>
           {(
@@ -154,8 +156,8 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onNavigateDash
               onClick={() => setPeriodFilter(opt.id)}
               className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
                 periodFilter === opt.id
-                  ? 'bg-[#0F1B38] border-[#0F1B38] text-white'
-                  : 'bg-white border-[#E2E6EE] text-[#667085] hover:text-[#0F1728]'
+                  ? 'bg-[#101C36] border-[#101C36] text-white'
+                  : 'bg-[#FAF9F6] border-[#E8E8E5] text-[#68738A] hover:text-[#17233B]'
               }`}
             >
               {opt.label}
@@ -164,14 +166,14 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onNavigateDash
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <label htmlFor="perf-dimension-filter" className="text-xs font-medium text-[#667085]">
+          <label htmlFor="perf-dimension-filter" className="text-xs font-medium text-[#68738A]">
             Competency Focus:
           </label>
           <select
             id="perf-dimension-filter"
             value={dimensionFilter}
             onChange={(e) => setDimensionFilter(e.target.value)}
-            className="h-9 px-3 text-xs bg-white border border-[#E2E6EE] rounded-lg text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
+            className="h-9 px-3 text-xs bg-white border border-[#E8E8E5] rounded-lg text-[#17233B] focus:outline-none focus:border-[#3157C8] focus:ring-2 focus:ring-[#3157C8]/12"
           >
             <option value="All">All 6 Dimensions</option>
             {competencies.map((comp) => (
@@ -185,7 +187,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onNavigateDash
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E2E6EE] text-xs font-medium text-[#667085] hover:text-[#0F1728] hover:bg-[#F7F8FA] cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E8E8E5] bg-white text-xs font-medium text-[#68738A] hover:text-[#17233B] hover:bg-[#FAF9F6] cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Reset</span>
@@ -196,37 +198,43 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onNavigateDash
 
       {/* Overall Performance Banner Strip */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-gradient-to-br from-[#F4F7FC] via-white to-white rounded-xl border border-[#D6E0F5] p-5 shadow-[0_1px_2px_rgba(15,23,40,0.03)]">
-          <div className="flex items-center justify-between text-xs font-medium text-[#667085]">
+        <div
+          className="rounded-xl bg-[#101C36] border border-[#1B2B50] text-white p-5 shadow-[0_1px_3px_rgba(16,28,54,0.12)]"
+          style={{
+            backgroundImage:
+              'radial-gradient(circle at 100% 0%, rgba(139, 120, 216, 0.16), transparent 60%)',
+          }}
+        >
+          <div className="flex items-center justify-between text-xs font-medium text-white/70">
             <span>Overall Performance Score</span>
-            <Award className="w-4 h-4 text-[#2554C7]" aria-hidden="true" />
+            <Award className="w-4 h-4 text-[#8B78D8]" aria-hidden="true" />
           </div>
           <div className="mt-2.5 flex items-baseline gap-2 tabular-nums">
-            <span className="text-3xl font-semibold font-mono text-[#0F1728]">{overallScore}</span>
-            <span className="text-sm text-[#8A94A6] font-mono">/ 100</span>
+            <span className="text-3xl font-semibold font-mono text-white">{overallScore}</span>
+            <span className="text-sm text-white/50 font-mono">/ 100</span>
           </div>
-          <p className="mt-2 text-xs text-[#2554C7] font-medium tabular-nums">
+          <p className="mt-2 text-xs text-white/75 font-medium tabular-nums">
             Period trend: {periodDelta} pts across selected weeks (Sample Data)
           </p>
         </div>
 
-        <div className="bg-white rounded-xl border border-[#E2E6EE] p-5 shadow-[0_1px_2px_rgba(15,23,40,0.03)]">
-          <div className="flex items-center justify-between text-xs text-[#667085]">
+        <div className="bg-white rounded-xl border border-[#E8E8E5] p-5 shadow-[0_1px_2px_rgba(16,28,54,0.03)]">
+          <div className="flex items-center justify-between text-xs text-[#68738A]">
             <span>Highest Dimension</span>
-            <TrendingUp className="w-4 h-4 text-[#127A5A]" aria-hidden="true" />
+            <TrendingUp className="w-4 h-4 text-[#168568]" aria-hidden="true" />
           </div>
-          <div className="mt-2.5 font-display text-xl font-semibold text-[#0F1728] tabular-nums">
+          <div className="mt-2.5 font-display text-xl font-semibold text-[#17233B] tabular-nums">
             {highestComp?.label} · {highestComp?.score}/100
           </div>
-          <p className="mt-2 text-xs text-[#667085]">
+          <p className="font-support mt-2 text-xs text-[#68738A]">
             {runnerUpComp
               ? `${runnerUpComp.label} follows closely at ${runnerUpComp.score}/${runnerUpComp.maxScore}`
               : 'All competency dimensions scored'}
           </p>
         </div>
 
-        <div className="bg-white rounded-xl border border-[#E2E6EE] p-5 shadow-[0_1px_2px_rgba(15,23,40,0.03)]">
-          <div className="flex items-center justify-between text-xs text-[#667085]">
+        <div className="bg-white rounded-xl border border-[#E8E8E5] p-5 shadow-[0_1px_2px_rgba(16,28,54,0.03)]">
+          <div className="flex items-center justify-between text-xs text-[#68738A]">
             <span>Primary Evaluator</span>
           </div>
           <div className="mt-2.5 flex items-center gap-3">
@@ -236,10 +244,10 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onNavigateDash
               sizeClass="w-9 h-9"
             />
             <div>
-              <div className="text-sm font-semibold text-[#0F1728]">
+              <div className="text-sm font-semibold text-[#17233B]">
                 {internProfile.mentorName}
               </div>
-              <div className="text-xs text-[#667085]">{internProfile.mentorRole}</div>
+              <div className="text-xs text-[#68738A]">{internProfile.mentorRole}</div>
             </div>
           </div>
         </div>
@@ -247,13 +255,13 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onNavigateDash
 
       {/* Charts Row: Weekly Trend & 6-Axis Radar */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-        <section className="xl:col-span-7 bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)]">
-          <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#EEF1F6]">
+        <section className="xl:col-span-7 bg-white rounded-xl border border-[#E8E8E5] p-5 sm:p-6 shadow-[0_1px_2px_rgba(16,28,54,0.03)]">
+          <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#EFEFE9]">
             <div>
-              <h2 className="font-display text-base font-semibold text-[#0F1728]">
+              <h2 className="font-display text-base font-semibold text-[#17233B]">
                 Weekly Score Progression
               </h2>
-              <p className="text-xs text-[#667085] mt-0.5 tabular-nums">
+              <p className="font-support text-xs text-[#68738A] mt-0.5 tabular-nums">
                 {periodFilter === 'all'
                   ? 'Weeks 1–6 evaluation trajectory'
                   : periodFilter === 'recent'
@@ -261,7 +269,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onNavigateDash
                   : 'Weeks 1–3 evaluation trajectory'}
               </p>
             </div>
-            <div className="text-right text-xs font-mono tabular-nums text-[#2554C7] font-semibold">
+            <div className="text-right text-xs font-mono tabular-nums text-[#3157C8] font-semibold">
               {hoveredWeek}:{' '}
               {filteredScores.find((w) => w.weekLabel === hoveredWeek)?.score.toFixed(1) ?? '—'}
             </div>
@@ -276,8 +284,8 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onNavigateDash
             >
               <defs>
                 <linearGradient id="vireleoScoreFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#2554C7" stopOpacity="0.16" />
-                  <stop offset="100%" stopColor="#2554C7" stopOpacity="0.01" />
+                  <stop offset="0%" stopColor="#3157C8" stopOpacity="0.18" />
+                  <stop offset="100%" stopColor="#3157C8" stopOpacity="0.01" />
                 </linearGradient>
               </defs>
 
@@ -293,14 +301,14 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onNavigateDash
                       x2={chartWidth - padX}
                       y1={y}
                       y2={y}
-                      stroke="#E2E6EE"
+                      stroke="#EFEFE9"
                       strokeDasharray="3 3"
                     />
                     <text
                       x={4}
                       y={y + 3}
                       fontSize="10"
-                      fill="#8A94A6"
+                      fill="#68738A"
                       className="font-mono"
                     >
                       {tick}
@@ -313,7 +321,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onNavigateDash
               {polylineStr && (
                 <polyline
                   fill="none"
-                  stroke="#2554C7"
+                  stroke="#3157C8"
                   strokeWidth="2.5"
                   strokeLinejoin="round"
                   strokeLinecap="round"
@@ -334,7 +342,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onNavigateDash
                       cx={pt.x}
                       cy={pt.y}
                       r={isActive ? 6 : 4}
-                      fill={isActive ? '#6D54CF' : '#2554C7'}
+                      fill={isActive ? '#8B78D8' : '#3157C8'}
                       stroke="#FFFFFF"
                       strokeWidth="2"
                     />
@@ -343,7 +351,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onNavigateDash
                       y={chartHeight - 2}
                       textAnchor="middle"
                       fontSize="10"
-                      fill={isActive ? '#0F1728' : '#667085'}
+                      fill={isActive ? '#17233B' : '#68738A'}
                       fontWeight={isActive ? '600' : '400'}
                     >
                       {pt.weekLabel}
@@ -356,20 +364,20 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onNavigateDash
         </section>
 
         {/* 6-Axis Radar Chart */}
-        <section className="xl:col-span-5 bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)] flex flex-col items-center">
-          <div className="w-full pb-3 border-b border-[#EEF1F6]">
-            <h2 className="font-display text-base font-semibold text-[#0F1728]">
+        <section className="xl:col-span-5 bg-white rounded-xl border border-[#E8E8E5] p-5 sm:p-6 shadow-[0_1px_2px_rgba(16,28,54,0.03)] flex flex-col items-center">
+          <div className="w-full pb-3 border-b border-[#EFEFE9]">
+            <h2 className="font-display text-base font-semibold text-[#17233B]">
               6-Dimension Competency Radar
             </h2>
-            <p className="text-xs text-[#667085] mt-0.5">
+            <p className="font-support text-xs text-[#68738A] mt-0.5">
               Click any vertex label to highlight that dimension below
             </p>
           </div>
 
           <div className="w-full flex justify-center overflow-hidden mt-2">
             <svg
-              viewBox="-20 -8 280 256"
-              className="w-full max-w-[272px] h-56"
+              viewBox="-48 -18 336 276"
+              className="w-full max-w-[310px] h-56"
               role="img"
               aria-label="Six-axis competency radar chart"
             >
@@ -387,7 +395,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onNavigateDash
                   key={scale}
                   points={ringPoints}
                   fill="none"
-                  stroke="#E2E6EE"
+                  stroke="#E8E8E5"
                   strokeWidth="1"
                 />
               );
@@ -400,16 +408,16 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onNavigateDash
                 y1={radarCenter}
                 x2={axis.outerX}
                 y2={axis.outerY}
-                stroke="#E2E6EE"
+                stroke="#E8E8E5"
                 strokeWidth="1"
               />
             ))}
 
             <polygon
               points={radarPolygon}
-              fill="#6D54CF"
-              fillOpacity="0.16"
-              stroke="#6D54CF"
+              fill="#8B78D8"
+              fillOpacity="0.18"
+              stroke="#8B78D8"
               strokeWidth="2"
             />
 
@@ -427,17 +435,21 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onNavigateDash
                     cx={axis.pointX}
                     cy={axis.pointY}
                     r={isSelected ? 5 : 3.5}
-                    fill={isSelected ? '#6D54CF' : '#2554C7'}
+                    fill={isSelected ? '#8B78D8' : '#3157C8'}
                   />
                   <text
                     x={axis.labelX}
-                    y={axis.labelY}
+                    y={axis.lines.length > 1 ? axis.labelY - 4 : axis.labelY}
                     textAnchor="middle"
                     fontSize="8.5"
-                    fill={isSelected ? '#2554C7' : '#0F1728'}
+                    fill={isSelected ? '#3157C8' : '#17233B'}
                     fontWeight={isSelected ? '700' : '500'}
                   >
-                    {axis.label.split(' ')[0]}
+                    {axis.lines.map((line, i) => (
+                      <tspan key={line} x={axis.labelX} dy={i === 0 ? 0 : 10}>
+                        {line}
+                      </tspan>
+                    ))}
                   </text>
                 </g>
               );
@@ -448,17 +460,17 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onNavigateDash
       </div>
 
       {/* Detailed Metrics Grid */}
-      <section className="bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)]">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#EEF1F6]">
+      <section className="bg-white rounded-xl border border-[#E8E8E5] p-5 sm:p-6 shadow-[0_1px_2px_rgba(16,28,54,0.03)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#EFEFE9]">
           <div>
-            <h2 className="font-display text-base font-semibold text-[#0F1728]">
+            <h2 className="font-display text-base font-semibold text-[#17233B]">
               Detailed Competency Breakdown
             </h2>
-            <p className="text-xs text-[#667085] mt-0.5">
+            <p className="font-support text-xs text-[#68738A] mt-0.5">
               Punctuality, Task Completion, Submission Quality, Technical Quality, Communication, and Consistency
             </p>
           </div>
-          <span className="text-xs text-[#667085] font-mono tabular-nums">
+          <span className="text-xs text-[#68738A] font-mono tabular-nums">
             Showing {filteredCompetencies.length} of {competencies.length} dimensions
           </span>
         </div>
@@ -467,41 +479,41 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onNavigateDash
           {filteredCompetencies.map((comp) => (
             <div
               key={comp.id}
-              className="rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] p-4"
+              className="rounded-lg bg-[#FAF9F6] border border-[#E8E8E5] p-4"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-[#0F1728]">{comp.label}</span>
+                <span className="text-sm font-semibold text-[#17233B]">{comp.label}</span>
                 <div className="flex items-center gap-2.5 text-xs tabular-nums">
-                  <span className="text-[#127A5A] font-medium">{comp.delta}</span>
-                  <span className="font-mono font-semibold text-[#0F1728]">
+                  <span className="text-[#168568] font-medium">{comp.delta}</span>
+                  <span className="font-mono font-semibold text-[#17233B]">
                     {comp.score} / {comp.maxScore}
                   </span>
                 </div>
               </div>
-              <div className="mt-2.5 w-full h-2 bg-[#E6EAF2] rounded-full overflow-hidden">
+              <div className="mt-2.5 w-full h-2 bg-[#E8E8E5] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[#6D54CF] rounded-full"
+                  className="h-full bg-[#3157C8] rounded-full"
                   style={{ width: `${(comp.score / comp.maxScore) * 100}%` }}
                 />
               </div>
-              <p className="mt-2 text-xs text-[#344054] leading-relaxed">{comp.summary}</p>
+              <p className="font-support mt-2 text-xs text-[#4D5870] leading-relaxed">{comp.summary}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* Reviewer Feedback & Improvement Suggestions */}
-      <section className="bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)]">
-        <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#EEF1F6]">
+      <section className="bg-white rounded-xl border border-[#E8E8E5] p-5 sm:p-6 shadow-[0_1px_2px_rgba(16,28,54,0.03)]">
+        <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#EFEFE9]">
           <div>
-            <h2 className="font-display text-base font-semibold text-[#0F1728]">
+            <h2 className="font-display text-base font-semibold text-[#17233B]">
               Reviewer Feedback &amp; Improvement Suggestions
             </h2>
-            <p className="text-xs text-[#667085] mt-0.5">
+            <p className="font-support text-xs text-[#68738A] mt-0.5">
               Actionable coaching notes recorded from recent mentor reviews
             </p>
           </div>
-          <Lightbulb className="w-4 h-4 text-[#6D54CF] shrink-0" aria-hidden="true" />
+          <Lightbulb className="w-4 h-4 text-[#8B78D8] shrink-0" aria-hidden="true" />
         </div>
 
         {filteredSuggestions.length > 0 ? (
@@ -509,30 +521,30 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onNavigateDash
             {filteredSuggestions.map((item) => (
               <article
                 key={item.id}
-                className="rounded-lg border border-[#E2E6EE] p-4 space-y-2.5"
+                className="rounded-lg bg-[#FAF9F6] border border-[#E8E8E5] p-4 space-y-2.5"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#667085] tabular-nums">
-                  <span className="font-semibold text-[#0F1728]">{item.focusArea}</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#68738A] tabular-nums">
+                  <span className="font-semibold text-[#17233B]">{item.focusArea}</span>
                   <span className="font-mono text-[11px]">{item.date}</span>
                 </div>
-                <p className="text-xs text-[#344054] leading-relaxed">{item.feedback}</p>
-                <div className="pt-2 border-t border-[#EEF1F6] text-xs">
-                  <span className="font-semibold text-[#2554C7]">Suggested Next Action: </span>
-                  <span className="text-[#667085]">{item.actionSuggestion}</span>
+                <p className="font-support text-xs text-[#4D5870] leading-relaxed">{item.feedback}</p>
+                <div className="pt-2 border-t border-[#EFEFE9] text-xs">
+                  <span className="font-semibold text-[#3157C8]">Suggested Next Action: </span>
+                  <span className="text-[#68738A]">{item.actionSuggestion}</span>
                 </div>
-                <div className="text-[11px] text-[#8A94A6]">{item.reviewer}</div>
+                <div className="text-[11px] text-[#68738A]">{item.reviewer}</div>
               </article>
             ))}
           </div>
         ) : (
-          <div className="mt-4 rounded-lg border border-[#E2E6EE] bg-[#F7F8FA] p-6 text-center">
-            <p className="text-xs font-semibold text-[#0F1728]">
+          <div className="mt-4 rounded-lg border border-[#E8E8E5] bg-[#FAF9F6] p-6 text-center">
+            <p className="text-xs font-semibold text-[#17233B]">
               No specific coaching notes logged under &ldquo;{dimensionFilter}&rdquo;
             </p>
             <button
               type="button"
               onClick={() => setDimensionFilter('All')}
-              className="mt-2 text-xs font-medium text-[#2554C7] hover:underline cursor-pointer"
+              className="mt-2 text-xs font-medium text-[#3157C8] hover:underline cursor-pointer"
             >
               Show all reviewer suggestions
             </button>

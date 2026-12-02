@@ -27,13 +27,13 @@ const STATUS_TONE: Record<AttendanceStatusLabel, StatusTone> = {
 };
 
 const CALENDAR_CELL_STYLE: Record<AttendanceCalendarDay['status'], string> = {
-  Present: 'bg-[#127A5A]/[0.07] border-[#127A5A]/22 text-[#127A5A]',
-  Late: 'bg-[#B46914]/[0.08] border-[#B46914]/25 text-[#9C5B11]',
-  Absent: 'bg-[#C23B3B]/[0.07] border-[#C23B3B]/22 text-[#B43232]',
-  Leave: 'bg-[#2554C7]/[0.07] border-[#2554C7]/22 text-[#2554C7]',
-  Holiday: 'bg-[#F3F5F9] border-[#E2E6EE] text-[#344054]',
-  Weekend: 'bg-[#F7F8FA] border-[#EEF1F6] text-[#8A94A6]',
-  Upcoming: 'bg-white border-[#E2E6EE] text-[#0F1728]',
+  Present: 'bg-[#168568]/[0.07] border-[#168568]/22 text-[#168568]',
+  Late: 'bg-[#C58A36]/[0.08] border-[#C58A36]/25 text-[#A87224]',
+  Absent: 'bg-[#C44F55]/[0.07] border-[#C44F55]/22 text-[#B54147]',
+  Leave: 'bg-[#3157C8]/[0.07] border-[#3157C8]/22 text-[#3157C8]',
+  Holiday: 'bg-[#F5F4F0] border-[#E8E8E5] text-[#4D5870]',
+  Weekend: 'bg-[#FAF9F6] border-[#EFEFE9] text-[#8E96A8]',
+  Upcoming: 'bg-white border-[#E8E8E5] text-[#17233B]',
 };
 
 function formatDurationSeconds(totalSeconds: number): string {
@@ -243,14 +243,14 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
 
       {/* Top Row: Clock In/Out Interface & Monthly Summary */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-        <section className="xl:col-span-5 bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)] flex flex-col justify-between">
+        <section className="xl:col-span-5 bg-white rounded-xl border border-[#E8E8E5] p-5 sm:p-6 shadow-[0_1px_2px_rgba(16,28,54,0.03)] flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#EEF1F6]">
+            <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#EFEFE9]">
               <div>
-                <h2 className="font-display text-base font-semibold text-[#0F1728]">
+                <h2 className="font-display text-base font-semibold text-[#17233B]">
                   Today&apos;s Attendance Session (Demo)
                 </h2>
-                <p className="text-xs text-[#667085] mt-0.5 tabular-nums">
+                <p className="font-support text-xs text-[#68738A] mt-0.5 tabular-nums">
                   Dec 01, 2026 · Core hours 09:00 AM – 05:00 PM
                 </p>
               </div>
@@ -272,22 +272,22 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
               />
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 bg-[#F7F8FA] rounded-lg p-4 border border-[#E2E6EE]">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 bg-[#FAF9F6] rounded-lg p-4 border border-[#E8E8E5]">
               <div>
-                <span className="text-xs text-[#667085]">Today&apos;s Working Duration</span>
-                <div className="mt-1 text-2xl font-semibold font-mono tabular-nums text-[#0F1728]">
+                <span className="text-xs text-[#68738A]">Today&apos;s Working Duration</span>
+                <div className="mt-1 text-2xl font-semibold font-mono tabular-nums text-[#17233B]">
                   {formatDurationSeconds(elapsedSeconds)}
                 </div>
               </div>
-              <div className="text-right text-xs text-[#667085] font-mono tabular-nums space-y-1">
+              <div className="text-right text-xs text-[#68738A] font-mono tabular-nums space-y-1">
                 <div>Check-In: {attendanceSession.clockInLabel ?? '—'}</div>
                 <div>Check-Out: {attendanceSession.clockOutLabel ?? '—'}</div>
               </div>
             </div>
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs font-medium text-[#667085]">Session Mode</span>
-              <div className="inline-flex items-center p-1 bg-[#F3F5F9] rounded-lg border border-[#E2E6EE]">
+              <span className="text-xs font-medium text-[#68738A]">Session Mode</span>
+              <div className="inline-flex items-center p-1 bg-[#F5F4F0] rounded-lg border border-[#E8E8E5]">
                 {(['On-Site', 'Remote'] as const).map((mode) => (
                   <button
                     key={mode}
@@ -296,8 +296,8 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
                     onClick={() => setAttendanceWorkMode(mode)}
                     className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${
                       attendanceSession.workMode === mode
-                        ? 'bg-white text-[#0F1728] shadow-xs'
-                        : 'text-[#667085] hover:text-[#0F1728]'
+                        ? 'bg-white text-[#17233B] shadow-xs'
+                        : 'text-[#68738A] hover:text-[#17233B]'
                     }`}
                   >
                     {mode}
@@ -307,12 +307,12 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
             </div>
           </div>
 
-          <div className="mt-5 pt-4 border-t border-[#EEF1F6] flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="mt-5 pt-4 border-t border-[#EFEFE9] flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <button
               type="button"
               onClick={handleClockIn}
               disabled={isAccountDeactivated || attendanceSession.clockState === 'clocked-in'}
-              className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#2554C7] hover:bg-[#1D44A6] disabled:bg-[#E2E6EE] disabled:text-[#667085] text-white text-sm font-medium transition-colors cursor-pointer disabled:cursor-not-allowed"
+              className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#3157C8] hover:bg-[#2646A8] disabled:bg-[#E8E8E5] disabled:text-[#68738A] text-white text-sm font-medium transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
               <LogIn className="w-4 h-4" aria-hidden="true" />
               <span>
@@ -325,7 +325,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
               type="button"
               onClick={handleClockOut}
               disabled={isAccountDeactivated || attendanceSession.clockState !== 'clocked-in'}
-              className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#0F1B38] hover:bg-[#1A2B52] disabled:bg-[#F3F5F9] disabled:text-[#8A94A6] text-white text-sm font-medium transition-colors cursor-pointer disabled:cursor-not-allowed"
+              className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#101C36] hover:bg-[#19284C] disabled:bg-[#F5F4F0] disabled:text-[#8E96A8] text-white text-sm font-medium transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
               <LogOut className="w-4 h-4" aria-hidden="true" />
               <span>Clock Out (Demo)</span>
@@ -334,19 +334,19 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
         </section>
 
         {/* Monthly Attendance Summary */}
-        <section className="xl:col-span-7 bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)] flex flex-col justify-between">
-          <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#EEF1F6]">
+        <section className="xl:col-span-7 bg-white rounded-xl border border-[#E8E8E5] p-5 sm:p-6 shadow-[0_1px_2px_rgba(16,28,54,0.03)] flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#EFEFE9]">
             <div>
-              <h2 className="font-display text-base font-semibold text-[#0F1728]">
+              <h2 className="font-display text-base font-semibold text-[#17233B]">
                 Monthly Attendance Summary — November 2026
               </h2>
-              <p className="text-xs text-[#667085] mt-0.5 tabular-nums">
+              <p className="font-support text-xs text-[#68738A] mt-0.5 tabular-nums">
                 18 working days scheduled · 145.2 total sample hours logged
               </p>
             </div>
             <div className="text-right tabular-nums">
-              <span className="text-xl font-semibold font-mono text-[#0F1728]">94.4%</span>
-              <div className="text-[11px] text-[#667085]">Monthly Rate</div>
+              <span className="text-xl font-semibold font-mono text-[#17233B]">94.4%</span>
+              <div className="text-[11px] text-[#68738A]">Monthly Rate</div>
             </div>
           </div>
 
@@ -362,20 +362,20 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
             ).map((stat) => (
               <div
                 key={stat.label}
-                className="rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] p-3.5"
+                className="rounded-lg bg-[#FAF9F6] border border-[#E8E8E5] p-3.5"
               >
-                <StatusText label={stat.label} tone={stat.tone} />
-                <div className="mt-2 text-xl font-semibold font-mono tabular-nums text-[#0F1728]">
+                <StatusText label={stat.label} tone={stat.tone} variant="inline" />
+                <div className="mt-2 text-xl font-semibold font-mono tabular-nums text-[#17233B]">
                   {stat.count}
                 </div>
-                <div className="text-[11px] text-[#667085]">days</div>
+                <div className="text-[11px] text-[#68738A]">days</div>
               </div>
             ))}
           </div>
 
-          <div className="mt-5 pt-4 border-t border-[#EEF1F6] flex flex-wrap items-center justify-between gap-2 text-xs text-[#667085]">
+          <div className="mt-5 pt-4 border-t border-[#EFEFE9] flex flex-wrap items-center justify-between gap-2 text-xs text-[#68738A]">
             <span className="inline-flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#2554C7]" aria-hidden="true" />
+              <Clock className="w-3.5 h-3.5 text-[#3157C8]" aria-hidden="true" />
               <span>Average daily duration: 8.1 hrs on present days</span>
             </span>
             <span>All metrics reflect demonstration records</span>
@@ -386,20 +386,20 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
       {/* Middle Row: Attendance Calendar + Leave / Correction Forms */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         {/* Attendance Calendar */}
-        <section className="xl:col-span-7 bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)]">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-[#EEF1F6]">
+        <section className="xl:col-span-7 bg-white rounded-xl border border-[#E8E8E5] p-5 sm:p-6 shadow-[0_1px_2px_rgba(16,28,54,0.03)]">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-[#EFEFE9]">
             <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-[#2554C7]" aria-hidden="true" />
-              <h2 className="font-display text-base font-semibold text-[#0F1728]">
+              <Calendar className="w-4 h-4 text-[#3157C8]" aria-hidden="true" />
+              <h2 className="font-display text-base font-semibold text-[#17233B]">
                 Attendance Calendar · November 2026
               </h2>
             </div>
-            <span className="text-xs text-[#667085]">Select a day to view status details</span>
+            <span className="text-xs text-[#68738A]">Select a day to view status details</span>
           </div>
 
           <div className="mt-4 grid grid-cols-7 gap-1.5 sm:gap-2 text-center">
             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
-              <div key={d} className="text-[11px] font-semibold text-[#667085] py-1">
+              <div key={d} className="text-[11px] font-semibold text-[#68738A] py-1">
                 {d}
               </div>
             ))}
@@ -413,7 +413,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
                   onClick={() => setSelectedDay(day)}
                   className={`min-w-0 p-1.5 sm:p-2 rounded-lg border text-left transition-all cursor-pointer min-h-[48px] sm:min-h-[54px] flex flex-col justify-between ${
                     CALENDAR_CELL_STYLE[day.status]
-                  } ${isSelected ? 'ring-2 ring-[#2554C7]' : ''}`}
+                  } ${isSelected ? 'ring-2 ring-[#3157C8]' : ''}`}
                 >
                   <span className="text-xs font-mono font-semibold tabular-nums">
                     {day.dayNumber}
@@ -426,13 +426,13 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
             })}
           </div>
 
-          <div className="mt-4 rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="mt-4 rounded-lg bg-[#FAF9F6] border border-[#E8E8E5] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div>
-              <span className="font-mono font-semibold text-[#0F1728] tabular-nums">{selectedDay.isoDate}</span>
-              <span className="text-[#CBD3E1] mx-2" aria-hidden="true">|</span>
-              <span className="text-[#667085]">{selectedDay.note ?? selectedDay.status}</span>
+              <span className="font-mono font-semibold text-[#17233B] tabular-nums">{selectedDay.isoDate}</span>
+              <span className="text-[#E8E8E5] mx-2" aria-hidden="true">|</span>
+              <span className="text-[#68738A]">{selectedDay.note ?? selectedDay.status}</span>
             </div>
-            <div className="font-mono tabular-nums font-medium text-[#0F1728]">
+            <div className="font-mono tabular-nums font-medium text-[#17233B]">
               {selectedDay.hoursLogged !== undefined
                 ? `${selectedDay.hoursLogged.toFixed(1)} hrs`
                 : selectedDay.status}
@@ -441,17 +441,17 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
         </section>
 
         {/* Leave Request & Attendance Correction Forms */}
-        <section className="xl:col-span-5 bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)]">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#EEF1F6]">
-            <h2 className="font-display text-base font-semibold text-[#0F1728]">Requests (Demo)</h2>
-            <div className="inline-flex items-center p-1 bg-[#F3F5F9] rounded-lg border border-[#E2E6EE]">
+        <section className="xl:col-span-5 bg-white rounded-xl border border-[#E8E8E5] p-5 sm:p-6 shadow-[0_1px_2px_rgba(16,28,54,0.03)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#EFEFE9]">
+            <h2 className="font-display text-base font-semibold text-[#17233B]">Requests (Demo)</h2>
+            <div className="inline-flex items-center p-1 bg-[#F5F4F0] rounded-lg border border-[#E8E8E5]">
               <button
                 type="button"
                 onClick={() => setActiveRequestTab('leave')}
                 className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                   activeRequestTab === 'leave'
-                    ? 'bg-white text-[#0F1728] shadow-xs'
-                    : 'text-[#667085] hover:text-[#0F1728]'
+                    ? 'bg-white text-[#17233B] shadow-xs'
+                    : 'text-[#68738A] hover:text-[#17233B]'
                 }`}
               >
                 Leave Request
@@ -461,8 +461,8 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
                 onClick={() => setActiveRequestTab('correction')}
                 className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                   activeRequestTab === 'correction'
-                    ? 'bg-white text-[#0F1728] shadow-xs'
-                    : 'text-[#667085] hover:text-[#0F1728]'
+                    ? 'bg-white text-[#17233B] shadow-xs'
+                    : 'text-[#68738A] hover:text-[#17233B]'
                 }`}
               >
                 Correction
@@ -475,7 +475,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
               <form onSubmit={handleLeaveSubmit} noValidate className="space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="leave-start" className="block text-xs font-medium text-[#0F1728] mb-1">
+                    <label htmlFor="leave-start" className="block text-xs font-medium text-[#17233B] mb-1">
                       Start Date
                     </label>
                     <input
@@ -486,11 +486,11 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
                         setLeaveStart(e.target.value);
                         setLeaveError(null);
                       }}
-                      className="w-full h-9 px-2.5 text-xs rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
+                      className="w-full h-9 px-2.5 text-xs rounded-lg border border-[#E8E8E5] bg-white text-[#17233B] focus:outline-none focus:border-[#3157C8] focus:ring-2 focus:ring-[#3157C8]/12"
                     />
                   </div>
                   <div>
-                    <label htmlFor="leave-end" className="block text-xs font-medium text-[#0F1728] mb-1">
+                    <label htmlFor="leave-end" className="block text-xs font-medium text-[#17233B] mb-1">
                       End Date
                     </label>
                     <input
@@ -501,20 +501,20 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
                         setLeaveEnd(e.target.value);
                         setLeaveError(null);
                       }}
-                      className="w-full h-9 px-2.5 text-xs rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
+                      className="w-full h-9 px-2.5 text-xs rounded-lg border border-[#E8E8E5] bg-white text-[#17233B] focus:outline-none focus:border-[#3157C8] focus:ring-2 focus:ring-[#3157C8]/12"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="leave-type" className="block text-xs font-medium text-[#0F1728] mb-1">
+                  <label htmlFor="leave-type" className="block text-xs font-medium text-[#17233B] mb-1">
                     Leave Category
                   </label>
                   <select
                     id="leave-type"
                     value={leaveType}
                     onChange={(e) => setLeaveType(e.target.value as LeaveRequestDemo['leaveType'])}
-                    className="w-full h-9 px-2.5 text-xs rounded-lg border border-[#E2E6EE] bg-white text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
+                    className="w-full h-9 px-2.5 text-xs rounded-lg border border-[#E8E8E5] bg-white text-[#17233B] focus:outline-none focus:border-[#3157C8] focus:ring-2 focus:ring-[#3157C8]/12"
                   >
                     <option value="Academic Exam">Academic Exam</option>
                     <option value="Medical">Medical</option>
@@ -523,7 +523,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
                 </div>
 
                 <div>
-                  <label htmlFor="leave-reason" className="block text-xs font-medium text-[#0F1728] mb-1">
+                  <label htmlFor="leave-reason" className="block text-xs font-medium text-[#17233B] mb-1">
                     Reason (min. 10 characters) *
                   </label>
                   <textarea
@@ -535,29 +535,29 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
                       setLeaveError(null);
                     }}
                     placeholder="Briefly explain leave dates for mentor review..."
-                    className="w-full p-2.5 text-xs rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
+                    className="w-full p-2.5 text-xs rounded-lg border border-[#E8E8E5] bg-white text-[#17233B] focus:outline-none focus:border-[#3157C8] focus:ring-2 focus:ring-[#3157C8]/12"
                   />
                 </div>
 
                 {leaveError && (
-                  <p className="text-[11px] text-[#B43232] font-medium">{leaveError}</p>
+                  <p className="text-[11px] text-[#B54147] font-medium">{leaveError}</p>
                 )}
 
                 <button
                   type="submit"
                   disabled={leaveSubmitting || isAccountDeactivated}
-                  className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 rounded-lg bg-[#2554C7] hover:bg-[#1D44A6] disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-medium transition-colors cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 rounded-lg bg-[#3157C8] hover:bg-[#2646A8] disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-medium transition-colors cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Preview Leave Request (Demo Only)</span>
                 </button>
               </form>
 
-              <div className="pt-3 border-t border-[#EEF1F6] space-y-2">
-                <p className="text-xs font-semibold text-[#667085]">Demo Leave Queue</p>
+              <div className="pt-3 border-t border-[#EFEFE9] space-y-2">
+                <p className="text-xs font-semibold text-[#68738A]">Demo Leave Queue</p>
                 {leaveRequests.map((req) => (
-                  <div key={req.id} className="rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] p-3 text-xs">
-                    <div className="flex justify-between font-medium text-[#0F1728] tabular-nums">
+                  <div key={req.id} className="rounded-lg bg-[#FAF9F6] border border-[#E8E8E5] p-3 text-xs">
+                    <div className="flex justify-between font-medium text-[#17233B] tabular-nums">
                       <span>
                         {req.leaveType} · {req.startDate}
                         {req.endDate !== req.startDate ? ` → ${req.endDate}` : ''}
@@ -565,17 +565,17 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
                       <span
                         className={
                           req.status === 'Approved'
-                            ? 'text-[#127A5A]'
+                            ? 'text-[#168568]'
                             : req.status === 'Rejected'
-                              ? 'text-[#B43232]'
-                              : 'text-[#2554C7]'
+                              ? 'text-[#B54147]'
+                              : 'text-[#3157C8]'
                         }
                       >
                         {req.status}
                       </span>
                     </div>
-                    <p className="text-[#344054] mt-1">{req.reason}</p>
-                    <p className="text-[11px] text-[#8A94A6] mt-1">{req.submittedLabel}</p>
+                    <p className="text-[#4D5870] mt-1">{req.reason}</p>
+                    <p className="text-[11px] text-[#68738A] mt-1">{req.submittedLabel}</p>
                   </div>
                 ))}
               </div>
@@ -584,7 +584,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
             <div className="mt-4 space-y-4">
               <form onSubmit={handleCorrectionSubmit} noValidate className="space-y-3">
                 <div>
-                  <label htmlFor="corr-date" className="block text-xs font-medium text-[#0F1728] mb-1">
+                  <label htmlFor="corr-date" className="block text-xs font-medium text-[#17233B] mb-1">
                     Attendance Date
                   </label>
                   <input
@@ -595,13 +595,13 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
                       setCorrectionDate(e.target.value);
                       setCorrectionError(null);
                     }}
-                    className="w-full h-9 px-2.5 text-xs rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
+                    className="w-full h-9 px-2.5 text-xs rounded-lg border border-[#E8E8E5] bg-white text-[#17233B] focus:outline-none focus:border-[#3157C8] focus:ring-2 focus:ring-[#3157C8]/12"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="corr-in" className="block text-xs font-medium text-[#0F1728] mb-1">
+                    <label htmlFor="corr-in" className="block text-xs font-medium text-[#17233B] mb-1">
                       Requested Check-In
                     </label>
                     <input
@@ -612,11 +612,11 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
                         setCorrectionIn(e.target.value);
                         setCorrectionError(null);
                       }}
-                      className="w-full h-9 px-2.5 text-xs rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
+                      className="w-full h-9 px-2.5 text-xs rounded-lg border border-[#E8E8E5] bg-white text-[#17233B] focus:outline-none focus:border-[#3157C8] focus:ring-2 focus:ring-[#3157C8]/12"
                     />
                   </div>
                   <div>
-                    <label htmlFor="corr-out" className="block text-xs font-medium text-[#0F1728] mb-1">
+                    <label htmlFor="corr-out" className="block text-xs font-medium text-[#17233B] mb-1">
                       Requested Check-Out
                     </label>
                     <input
@@ -627,13 +627,13 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
                         setCorrectionOut(e.target.value);
                         setCorrectionError(null);
                       }}
-                      className="w-full h-9 px-2.5 text-xs rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
+                      className="w-full h-9 px-2.5 text-xs rounded-lg border border-[#E8E8E5] bg-white text-[#17233B] focus:outline-none focus:border-[#3157C8] focus:ring-2 focus:ring-[#3157C8]/12"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="corr-reason" className="block text-xs font-medium text-[#0F1728] mb-1">
+                  <label htmlFor="corr-reason" className="block text-xs font-medium text-[#17233B] mb-1">
                     Correction Reason (min. 10 characters) *
                   </label>
                   <textarea
@@ -645,51 +645,51 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
                       setCorrectionError(null);
                     }}
                     placeholder="Explain missed badge-in or time adjustment..."
-                    className="w-full p-2.5 text-xs rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
+                    className="w-full p-2.5 text-xs rounded-lg border border-[#E8E8E5] bg-white text-[#17233B] focus:outline-none focus:border-[#3157C8] focus:ring-2 focus:ring-[#3157C8]/12"
                   />
                 </div>
 
                 {correctionError && (
-                  <p className="text-[11px] text-[#B43232] font-medium">{correctionError}</p>
+                  <p className="text-[11px] text-[#B54147] font-medium">{correctionError}</p>
                 )}
 
                 <button
                   type="submit"
                   disabled={correctionSubmitting || isAccountDeactivated}
-                  className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 rounded-lg bg-[#6D54CF] hover:bg-[#5A42B8] disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-medium transition-colors cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 rounded-lg bg-[#8B78D8] hover:bg-[#7764C6] disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-medium transition-colors cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Preview Correction Request (Demo Only)</span>
                 </button>
               </form>
 
-              <div className="pt-3 border-t border-[#EEF1F6] space-y-2">
-                <p className="text-xs font-semibold text-[#667085]">Demo Correction Queue</p>
+              <div className="pt-3 border-t border-[#EFEFE9] space-y-2">
+                <p className="text-xs font-semibold text-[#68738A]">Demo Correction Queue</p>
                 {correctionRequests.length > 0 ? (
                   correctionRequests.map((req) => (
-                    <div key={req.id} className="rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] p-3 text-xs">
-                      <div className="flex justify-between font-medium text-[#0F1728] tabular-nums">
+                    <div key={req.id} className="rounded-lg bg-[#FAF9F6] border border-[#E8E8E5] p-3 text-xs">
+                      <div className="flex justify-between font-medium text-[#17233B] tabular-nums">
                         <span>
                           {req.targetDate} ({req.requestedCheckIn}–{req.requestedCheckOut})
                         </span>
                         <span
                           className={
                             req.status === 'Approved'
-                              ? 'text-[#127A5A]'
+                              ? 'text-[#168568]'
                               : req.status === 'Rejected'
-                                ? 'text-[#B43232]'
-                                : 'text-[#6D54CF]'
+                                ? 'text-[#B54147]'
+                                : 'text-[#8B78D8]'
                           }
                         >
                           {req.status}
                         </span>
                       </div>
-                      <p className="text-[#344054] mt-1">{req.reason}</p>
-                      <p className="text-[11px] text-[#8A94A6] mt-1">{req.submittedLabel}</p>
+                      <p className="text-[#4D5870] mt-1">{req.reason}</p>
+                      <p className="text-[11px] text-[#68738A] mt-1">{req.submittedLabel}</p>
                     </div>
                   ))
                 ) : (
-                  <p className="text-xs text-[#667085]">
+                  <p className="text-xs text-[#68738A]">
                     No correction requests queued in this session.
                   </p>
                 )}
@@ -700,16 +700,16 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
       </div>
 
       {/* Attendance History Table */}
-      <section className="bg-white rounded-xl border border-[#E2E6EE] shadow-[0_1px_2px_rgba(15,23,40,0.03)] overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#EEF1F6] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <section className="bg-white rounded-xl border border-[#E8E8E5] shadow-[0_1px_2px_rgba(16,28,54,0.03)] overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#EFEFE9] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h2 className="font-display text-base font-semibold text-[#0F1728]">Attendance History Table</h2>
-            <p className="text-xs text-[#667085] mt-0.5 tabular-nums">
+            <h2 className="font-display text-base font-semibold text-[#17233B]">Attendance History Table</h2>
+            <p className="font-support text-xs text-[#68738A] mt-0.5 tabular-nums">
               Showing {filteredRecords.length} of {records.length} sample entries
             </p>
           </div>
 
-          <div className="inline-flex flex-wrap items-center p-1 bg-[#F3F5F9] rounded-lg border border-[#E2E6EE] self-start">
+          <div className="inline-flex flex-wrap items-center p-1 bg-[#F5F4F0] rounded-lg border border-[#E8E8E5] self-start">
             {(['All', 'Present', 'Late', 'Absent', 'Leave', 'Holiday'] as AttendanceFilter[]).map((tab) => (
               <button
                 key={tab}
@@ -717,8 +717,8 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
                 onClick={() => setFilter(tab)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                   filter === tab
-                    ? 'bg-white text-[#0F1728] shadow-xs'
-                    : 'text-[#667085] hover:text-[#0F1728]'
+                    ? 'bg-white text-[#17233B] shadow-xs'
+                    : 'text-[#68738A] hover:text-[#17233B]'
                 }`}
               >
                 {tab}
@@ -731,7 +731,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#E2E6EE] bg-[#F3F5F9]/75 text-xs font-semibold text-[#667085]">
+                <tr className="border-b border-[#E8E8E5] bg-[#FAF9F6] text-xs font-semibold text-[#68738A]">
                   <th className="py-3 px-5">Date</th>
                   <th className="py-3 px-4">Mode</th>
                   <th className="py-3 px-4">Check-In</th>
@@ -741,27 +741,27 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
                   <th className="py-3 px-5">Session Note</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF1F6] text-sm">
+              <tbody className="divide-y divide-[#EFEFE9] text-sm">
                 {filteredRecords.map((rec) => (
-                  <tr key={rec.id} className="hover:bg-[#F7F8FA] transition-colors">
+                  <tr key={rec.id} className="hover:bg-[#FAF9F6] transition-colors">
                     <td className="py-3 px-5 whitespace-nowrap">
-                      <div className="font-mono font-medium text-[#0F1728] text-xs tabular-nums">{rec.date}</div>
-                      <div className="text-xs text-[#667085]">{rec.dayName}</div>
+                      <div className="font-mono font-medium text-[#17233B] text-xs tabular-nums">{rec.date}</div>
+                      <div className="text-xs text-[#68738A]">{rec.dayName}</div>
                     </td>
-                    <td className="py-3 px-4 text-xs text-[#667085] whitespace-nowrap">{rec.mode}</td>
-                    <td className="py-3 px-4 font-mono text-xs tabular-nums text-[#0F1728] whitespace-nowrap">
+                    <td className="py-3 px-4 text-xs text-[#68738A] whitespace-nowrap">{rec.mode}</td>
+                    <td className="py-3 px-4 font-mono text-xs tabular-nums text-[#17233B] whitespace-nowrap">
                       {rec.checkIn}
                     </td>
-                    <td className="py-3 px-4 font-mono text-xs tabular-nums text-[#0F1728] whitespace-nowrap">
+                    <td className="py-3 px-4 font-mono text-xs tabular-nums text-[#17233B] whitespace-nowrap">
                       {rec.checkOut}
                     </td>
-                    <td className="py-3 px-4 font-mono text-xs tabular-nums text-right text-[#0F1728] font-medium whitespace-nowrap">
+                    <td className="py-3 px-4 font-mono text-xs tabular-nums text-right text-[#17233B] font-medium whitespace-nowrap">
                       {rec.hoursLogged.toFixed(1)}h
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap">
-                      <StatusText label={rec.status} tone={STATUS_TONE[rec.status]} />
+                      <StatusText label={rec.status} tone={STATUS_TONE[rec.status]} variant="inline" />
                     </td>
-                    <td className="py-3 px-5 text-xs text-[#667085] min-w-[220px]">
+                    <td className="py-3 px-5 text-xs text-[#68738A] min-w-[220px]">
                       {rec.note}
                     </td>
                   </tr>
@@ -771,8 +771,8 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
           </div>
         ) : (
           <div className="p-10 text-center">
-            <p className="text-sm font-semibold text-[#0F1728]">No attendance logs match this filter</p>
-            <p className="text-xs text-[#667085] mt-1">
+            <p className="text-sm font-semibold text-[#17233B]">No attendance logs match this filter</p>
+            <p className="font-support text-xs text-[#68738A] mt-1">
               Switch back to &ldquo;All&rdquo; to inspect all sample attendance records.
             </p>
           </div>

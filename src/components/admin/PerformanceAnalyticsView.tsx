@@ -182,7 +182,7 @@ export const PerformanceAnalyticsView: React.FC<PerformanceAnalyticsViewProps> =
           <button
             type="button"
             onClick={handleExport}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0F1B38] hover:bg-[#1A2B52] text-white text-xs sm:text-sm font-medium cursor-pointer whitespace-nowrap transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#101C36] hover:bg-[#192A4F] text-white text-xs sm:text-sm font-medium cursor-pointer whitespace-nowrap transition-colors"
           >
             <Download className="w-4 h-4" />
             <span>Export Analytics (Demo)</span>
@@ -192,14 +192,14 @@ export const PerformanceAnalyticsView: React.FC<PerformanceAnalyticsViewProps> =
 
       {/* Filters */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap max-w-full items-center p-1 bg-white rounded-lg border border-[#E2E6EE]">
+        <div className="inline-flex flex-wrap max-w-full items-center p-1 bg-white rounded-lg border border-[#E8E8E5]">
           {departmentTabs.map((dept) => (
             <button
               key={dept}
               type="button"
               onClick={() => setDeptFilter(dept)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                deptFilter === dept ? 'bg-[#0F1B38] text-white' : 'text-[#667085] hover:text-[#0F1728]'
+                deptFilter === dept ? 'bg-[#101C36] text-white' : 'text-[#68738A] hover:text-[#17233B]'
               }`}
             >
               {dept === 'All' ? 'All Departments' : dept}
@@ -207,12 +207,14 @@ export const PerformanceAnalyticsView: React.FC<PerformanceAnalyticsViewProps> =
           ))}
         </div>
 
-        <div className="inline-flex flex-wrap max-w-full items-center p-1 bg-white rounded-lg border border-[#E2E6EE]">
+        <div className="inline-flex flex-wrap max-w-full items-center p-1 bg-[#F5F4F0] rounded-lg border border-[#E8E8E5]">
           <button
             type="button"
             onClick={() => setDateWindow('full-cohort')}
             className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer transition-colors whitespace-nowrap ${
-              dateWindow === 'full-cohort' ? 'bg-[#2554C7] text-white' : 'text-[#667085] hover:text-[#0F1728]'
+              dateWindow === 'full-cohort'
+                ? 'bg-white text-[#17233B] shadow-xs'
+                : 'text-[#68738A] hover:text-[#17233B]'
             }`}
           >
             Full Cohort Term
@@ -221,7 +223,9 @@ export const PerformanceAnalyticsView: React.FC<PerformanceAnalyticsViewProps> =
             type="button"
             onClick={() => setDateWindow('last-30')}
             className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer transition-colors whitespace-nowrap ${
-              dateWindow === 'last-30' ? 'bg-[#2554C7] text-white' : 'text-[#667085] hover:text-[#0F1728]'
+              dateWindow === 'last-30'
+                ? 'bg-white text-[#17233B] shadow-xs'
+                : 'text-[#68738A] hover:text-[#17233B]'
             }`}
           >
             Last 30 Days
@@ -231,11 +235,11 @@ export const PerformanceAnalyticsView: React.FC<PerformanceAnalyticsViewProps> =
 
       {/* Department & Batch Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <section className="lg:col-span-7 bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)]">
-          <h2 className="font-display text-base font-semibold text-[#0F1728]">
+        <section className="lg:col-span-7 bg-white rounded-xl border border-[#E8E8E5] p-5 sm:p-6 shadow-[0_1px_2px_rgba(16,28,54,0.03)]">
+          <h2 className="font-display text-base font-semibold text-[#17233B]">
             Department Performance, Attendance &amp; Task Trends
           </h2>
-          <p className="text-xs text-[#667085] mt-0.5 mb-5">
+          <p className="text-xs text-[#68738A] mt-0.5 mb-5">
             {dateWindow === 'last-30' ? '30-day rolling snapshot' : 'Cohort cumulative averages'}
           </p>
 
@@ -243,59 +247,59 @@ export const PerformanceAnalyticsView: React.FC<PerformanceAnalyticsViewProps> =
             {deptAverages.map((d) => (
               <div key={d.department} className="space-y-1.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-[#0F1728]">{d.department}</span>
-                  <span className="font-mono tabular-nums text-[#667085]">
+                  <span className="font-semibold text-[#17233B]">{d.department}</span>
+                  <span className="font-mono tabular-nums text-[#68738A]">
                     Score {d.avgScore.toFixed(1)} · Att {d.avgAttendance.toFixed(1)}% · Tasks{' '}
                     {d.avgTasks.toFixed(1)}%
                   </span>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
-                  <div className="h-2 bg-[#F3F5F9] rounded-full overflow-hidden">
-                    <div className="h-full bg-[#6D54CF]" style={{ width: `${d.avgScore}%` }} />
+                  <div className="h-2 bg-[#F0EFEA] rounded-full overflow-hidden">
+                    <div className="h-full bg-[#8B78D8]" style={{ width: `${d.avgScore}%` }} />
                   </div>
-                  <div className="h-2 bg-[#F3F5F9] rounded-full overflow-hidden">
-                    <div className="h-full bg-[#2554C7]" style={{ width: `${d.avgAttendance}%` }} />
+                  <div className="h-2 bg-[#F0EFEA] rounded-full overflow-hidden">
+                    <div className="h-full bg-[#3157C8]" style={{ width: `${d.avgAttendance}%` }} />
                   </div>
-                  <div className="h-2 bg-[#F3F5F9] rounded-full overflow-hidden">
-                    <div className="h-full bg-[#127A5A]" style={{ width: `${d.avgTasks}%` }} />
+                  <div className="h-2 bg-[#F0EFEA] rounded-full overflow-hidden">
+                    <div className="h-full bg-[#168568]" style={{ width: `${d.avgTasks}%` }} />
                   </div>
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="mt-5 pt-3 border-t border-[#EEF1F6] flex flex-wrap gap-4 text-[11px] text-[#667085]">
+          <div className="mt-5 pt-3 border-t border-[#EFEFE9] flex flex-wrap gap-4 text-[11px] text-[#68738A]">
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#6D54CF]" /> Performance Score
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#8B78D8]" /> Performance Score
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#2554C7]" /> Attendance Trend
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#3157C8]" /> Attendance Trend
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#127A5A]" /> Task Completion Trend
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#168568]" /> Task Completion Trend
             </span>
           </div>
         </section>
 
-        <section className="lg:col-span-5 bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)]">
-          <h2 className="font-display text-base font-semibold text-[#0F1728]">Batch Performance</h2>
-          <p className="text-xs text-[#667085] mt-0.5 mb-5">
+        <section className="lg:col-span-5 bg-white rounded-xl border border-[#E8E8E5] p-5 sm:p-6 shadow-[0_1px_2px_rgba(16,28,54,0.03)]">
+          <h2 className="font-display text-base font-semibold text-[#17233B]">Batch Performance</h2>
+          <p className="text-xs text-[#68738A] mt-0.5 mb-5">
             Composite score comparison across active &amp; completed cohorts
           </p>
 
           <div className="space-y-4">
             {batchAverages.map((b) => (
-              <div key={b.batch} className="rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] p-3.5">
+              <div key={b.batch} className="rounded-lg bg-[#FAF9F6] border border-[#E8E8E5] p-3.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-mono font-semibold text-[#0F1728]">{b.batch}</span>
-                  <span className="font-mono font-semibold text-[#2554C7] tabular-nums">
+                  <span className="font-mono font-semibold text-[#17233B]">{b.batch}</span>
+                  <span className="font-mono font-semibold text-[#3157C8] tabular-nums">
                     {b.avgScore.toFixed(1)} / 100
                   </span>
                 </div>
-                <div className="mt-2 w-full h-1.5 bg-[#E2E6EE] rounded-full overflow-hidden">
-                  <div className="h-full bg-[#2554C7]" style={{ width: `${b.avgScore}%` }} />
+                <div className="mt-2 w-full h-1.5 bg-[#E8E8E5] rounded-full overflow-hidden">
+                  <div className="h-full bg-[#3157C8]" style={{ width: `${b.avgScore}%` }} />
                 </div>
-                <p className="mt-1.5 text-[11px] text-[#667085] tabular-nums">
+                <p className="mt-1.5 text-[11px] text-[#68738A] tabular-nums">
                   {b.count} sample intern record{b.count === 1 ? '' : 's'}
                 </p>
               </div>
@@ -305,15 +309,15 @@ export const PerformanceAnalyticsView: React.FC<PerformanceAnalyticsViewProps> =
       </div>
 
       {/* Performance by Intern Table */}
-      <section className="bg-white rounded-xl border border-[#E2E6EE] shadow-[0_1px_2px_rgba(15,23,40,0.03)] overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#EEF1F6]">
-          <h2 className="font-display text-base font-semibold text-[#0F1728]">Performance by Intern</h2>
+      <section className="bg-white rounded-xl border border-[#E8E8E5] shadow-[0_1px_2px_rgba(16,28,54,0.03)] overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#EFEFE9]">
+          <h2 className="font-display text-base font-semibold text-[#17233B]">Performance by Intern</h2>
         </div>
         {rows.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#E2E6EE] bg-[#F3F5F9]/80 text-xs font-semibold text-[#667085]">
+                <tr className="border-b border-[#E8E8E5] bg-[#FAF9F6] text-xs font-semibold text-[#68738A]">
                   <th className="py-3 px-5">Intern</th>
                   <th className="py-3 px-3 text-right">Att%</th>
                   <th className="py-3 px-3 text-right">Tasks%</th>
@@ -325,23 +329,23 @@ export const PerformanceAnalyticsView: React.FC<PerformanceAnalyticsViewProps> =
                   <th className="py-3 px-5 text-right">Overall</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF1F6] text-xs">
+              <tbody className="divide-y divide-[#EFEFE9] text-xs">
                 {rows.map((r) => (
-                  <tr key={r.id} className="hover:bg-[#F7F8FA] transition-colors">
+                  <tr key={r.id} className="hover:bg-[#FAF9F6] transition-colors">
                     <td className="py-3 px-5">
-                      <div className="font-medium text-sm text-[#0F1728]">{r.internName}</div>
-                      <div className="text-[#667085]">
+                      <div className="font-medium text-sm text-[#17233B]">{r.internName}</div>
+                      <div className="text-[#68738A]">
                         {r.department} · <span className="font-mono">{r.batch}</span>
                       </div>
                     </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[#344054]">{r.attendanceTrend.toFixed(1)}%</td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[#344054]">{r.taskCompletion.toFixed(0)}%</td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[#344054]">{r.punctuality}</td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[#344054]">{r.submissionQuality}</td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[#344054]">{r.technicalQuality}</td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[#344054]">{r.communication}</td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[#344054]">{r.consistency}</td>
-                    <td className="py-3 px-5 text-right font-mono font-semibold text-[#6D54CF] tabular-nums">
+                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[#4D5870]">{r.attendanceTrend.toFixed(1)}%</td>
+                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[#4D5870]">{r.taskCompletion.toFixed(0)}%</td>
+                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[#4D5870]">{r.punctuality}</td>
+                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[#4D5870]">{r.submissionQuality}</td>
+                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[#4D5870]">{r.technicalQuality}</td>
+                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[#4D5870]">{r.communication}</td>
+                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[#4D5870]">{r.consistency}</td>
+                    <td className="py-3 px-5 text-right font-mono font-semibold text-[#6F5CC4] tabular-nums">
                       {r.overallScore.toFixed(1)}
                     </td>
                   </tr>
@@ -350,7 +354,7 @@ export const PerformanceAnalyticsView: React.FC<PerformanceAnalyticsViewProps> =
             </table>
           </div>
         ) : (
-          <div className="p-8 text-center text-xs text-[#667085]">
+          <div className="p-8 text-center text-xs text-[#68738A]">
             No performance analytics records match &ldquo;{deptFilter}&rdquo;.
           </div>
         )}

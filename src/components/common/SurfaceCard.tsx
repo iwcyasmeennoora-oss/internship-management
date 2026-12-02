@@ -20,7 +20,7 @@ export const SurfaceCard: React.FC<SurfaceCardProps> = ({
 
   return (
     <section
-      className={`bg-white rounded-xl border border-[#E2E6EE] shadow-[0_1px_2px_rgba(15,23,40,0.03)] ${padClass} ${className}`}
+      className={`bg-white rounded-xl border border-[#E8E8E5] shadow-[0_1px_2px_rgba(16,28,54,0.03)] ${padClass} ${className}`}
     >
       {children}
     </section>
@@ -42,14 +42,16 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
 }) => {
   return (
     <div
-      className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-[#EEF1F6] ${className}`}
+      className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-[#EFEFE9] ${className}`}
     >
       <div className="min-w-0">
-        <h3 className="font-display text-[15.5px] font-semibold text-[#0F1728] tracking-[-0.015em]">
+        <h3 className="font-display text-[15.5px] font-semibold text-[#17233B] tracking-[-0.015em]">
           {title}
         </h3>
         {description && (
-          <p className="text-xs text-[#667085] mt-0.5 leading-relaxed">{description}</p>
+          <p className="font-support text-xs text-[#68738A] mt-0.5 leading-relaxed">
+            {description}
+          </p>
         )}
       </div>
       {action && <div className="shrink-0">{action}</div>}
@@ -83,27 +85,27 @@ export const KpiCard: React.FC<KpiCardProps> = ({
   iconWrapperClass,
   indicator,
   progressPercent,
-  progressColorClass = 'bg-[#2554C7]',
+  progressColorClass = 'bg-[#3157C8]',
   variant = 'standard',
   onClick,
   className = '',
 }) => {
   const isFeatured = variant === 'featured';
   const baseClass = isFeatured
-    ? 'bg-gradient-to-br from-[#F4F7FC] via-white to-white border-[#D6E0F5] text-[#0F1728] hover:border-[#B6C7EE] hover:shadow-[0_4px_14px_rgba(37,84,199,0.08)] shadow-[0_1px_2px_rgba(15,23,40,0.03)]'
-    : 'bg-white border-[#E2E6EE] text-[#0F1728] hover:border-[#C9D2E3] hover:shadow-[0_4px_14px_rgba(15,23,40,0.05)] shadow-[0_1px_2px_rgba(15,23,40,0.03)]';
+    ? 'bg-gradient-to-br from-[#FAF9F6] via-white to-[#F4F6FC] border-[#D7DFEE] text-[#17233B] hover:border-[#3157C8]/45 hover:shadow-[0_6px_18px_rgba(16,28,54,0.06)] shadow-[0_1px_2px_rgba(16,28,54,0.03)]'
+    : 'bg-white border-[#E8E8E5] text-[#17233B] hover:border-[#D5D5CF] hover:shadow-[0_6px_18px_rgba(16,28,54,0.05)] shadow-[0_1px_2px_rgba(16,28,54,0.03)]';
 
   const resolvedIconWrapper =
     iconWrapperClass ??
     (isFeatured
-      ? 'bg-[#2554C7]/[0.08] border border-[#2554C7]/20'
-      : 'bg-[#F7F8FA] border border-[#E2E6EE]');
+      ? 'bg-[#3157C8]/[0.08] border border-[#3157C8]/20'
+      : 'bg-[#F5F4F0] border border-[#E8E8E5]');
 
   const content = (
     <>
       <div>
         <div className="flex items-center justify-between gap-2.5">
-          <span className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#667085]">
+          <span className="text-[11.5px] font-semibold tracking-[0.02em] text-[#68738A]">
             {label}
           </span>
           {icon && (
@@ -118,11 +120,11 @@ export const KpiCard: React.FC<KpiCardProps> = ({
 
         <div className="mt-3.5 flex items-baseline justify-between gap-2">
           <div className="flex items-baseline gap-1.5 tabular-nums">
-            <span className="text-[30px] sm:text-[32px] leading-none font-semibold tracking-[-0.03em] font-mono text-[#0F1728]">
+            <span className="text-[30px] sm:text-[32px] leading-none font-semibold tracking-[-0.03em] font-mono text-[#17233B]">
               {value}
             </span>
             {subValue && (
-              <span className="text-xs font-mono font-medium text-[#667085]">
+              <span className="text-xs font-mono font-medium text-[#68738A]">
                 {subValue}
               </span>
             )}
@@ -135,7 +137,7 @@ export const KpiCard: React.FC<KpiCardProps> = ({
         {indicator ? (
           indicator
         ) : typeof progressPercent === 'number' ? (
-          <div className="w-full h-1.5 rounded-full overflow-hidden bg-[#F1F4F9]">
+          <div className="w-full h-1.5 rounded-full overflow-hidden bg-[#F0EFEA]">
             <div
               className={`h-full rounded-full transition-all duration-200 ${progressColorClass}`}
               style={{ width: `${Math.max(0, Math.min(100, progressPercent))}%` }}
@@ -144,7 +146,7 @@ export const KpiCard: React.FC<KpiCardProps> = ({
         ) : null}
 
         {footer && (
-          <div className="mt-2.5 text-xs tabular-nums text-[#667085]">
+          <div className="mt-2.5 font-support text-xs tabular-nums text-[#68738A]">
             {footer}
           </div>
         )}
@@ -157,7 +159,7 @@ export const KpiCard: React.FC<KpiCardProps> = ({
       <button
         type="button"
         onClick={onClick}
-        className={`w-full text-left rounded-xl border p-5 transition-all duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2554C7] flex flex-col justify-between ${baseClass} ${className}`}
+        className={`w-full text-left rounded-xl border p-5 transition-all duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3157C8] flex flex-col justify-between ${baseClass} ${className}`}
       >
         {content}
       </button>
@@ -195,7 +197,7 @@ export const ChartContainer: React.FC<ChartContainerProps> = ({
       <SectionHeader title={title} description={subtitle} action={headerAction} />
       <div className="flex-1 flex flex-col">{children}</div>
       {footer && (
-        <div className="mt-4 pt-3.5 border-t border-[#EEF1F6] flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="mt-4 pt-3.5 border-t border-[#EFEFE9] flex flex-wrap items-center justify-between gap-2 text-xs">
           {footer}
         </div>
       )}
@@ -220,22 +222,24 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 }) => {
   return (
     <div
-      className={`rounded-xl border border-dashed border-[#D8DFE9] bg-[#F7F8FA]/80 px-6 py-8 text-center flex flex-col items-center justify-center ${className}`}
+      className={`rounded-xl border border-dashed border-[#DCDCD6] bg-[#FAF9F6] px-6 py-8 text-center flex flex-col items-center justify-center ${className}`}
     >
       {icon && (
-        <div className="w-10 h-10 rounded-lg bg-white border border-[#E2E6EE] flex items-center justify-center text-[#667085] mb-3">
+        <div className="w-10 h-10 rounded-lg bg-white border border-[#E8E8E5] flex items-center justify-center text-[#68738A] mb-3">
           {icon}
         </div>
       )}
-      <p className="text-sm font-semibold text-[#0F1728]">{title}</p>
-      <p className="text-xs text-[#667085] mt-1 max-w-sm leading-relaxed">{description}</p>
+      <p className="text-sm font-semibold text-[#17233B]">{title}</p>
+      <p className="font-support text-xs text-[#68738A] mt-1 max-w-sm leading-relaxed">
+        {description}
+      </p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
 };
 
 interface ActionButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'navy' | 'secondary';
+  variant?: 'primary' | 'navy' | 'secondary' | 'violet';
   size?: 'sm' | 'md';
 }
 
@@ -251,15 +255,17 @@ export const ActionButton: React.FC<ActionButtonProps> = ({
     size === 'sm' ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-xs sm:text-sm';
   const variantClass =
     variant === 'primary'
-      ? 'bg-[#2554C7] hover:bg-[#1D44A6] text-white border border-transparent'
+      ? 'bg-[#3157C8] hover:bg-[#2646A8] text-white border border-transparent'
       : variant === 'navy'
-        ? 'bg-[#0F1B38] hover:bg-[#1A2B52] text-white border border-[#0F1B38]'
-        : 'bg-white hover:bg-[#F7F8FA] text-[#0F1728] border border-[#E2E6EE]';
+        ? 'bg-[#101C36] hover:bg-[#192A4F] text-white border border-[#101C36]'
+        : variant === 'violet'
+          ? 'bg-[#8B78D8] hover:bg-[#7764C6] text-white border border-transparent'
+          : 'bg-white hover:bg-[#F5F4F0] text-[#17233B] border border-[#E8E8E5]';
 
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2554C7] ${sizeClass} ${variantClass} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3157C8] disabled:opacity-50 disabled:cursor-not-allowed ${sizeClass} ${variantClass} ${className}`}
       {...rest}
     >
       {children}

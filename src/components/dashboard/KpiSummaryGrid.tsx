@@ -76,10 +76,10 @@ export const KpiSummaryGrid: React.FC<KpiSummaryGridProps> = ({ profile, onNavig
         label="Current Internship Week"
         value={String(profile.currentWeek).padStart(2, '0')}
         subValue={`/ ${profile.totalWeeks} weeks`}
-        icon={<Clock className="w-4 h-4 text-[#2554C7]" />}
-        iconWrapperClass="bg-[#2554C7]/[0.08] border border-[#2554C7]/20"
+        icon={<Clock className="w-4 h-4 text-[#3157C8]" />}
+        iconWrapperClass="bg-[#3157C8]/[0.08] border border-[#3157C8]/20"
         status={
-          <span className="text-xs font-mono font-semibold text-[#2554C7] tabular-nums">
+          <span className="text-xs font-mono font-semibold text-[#3157C8] tabular-nums">
             {weekPercent}% elapsed
           </span>
         }
@@ -98,10 +98,10 @@ export const KpiSummaryGrid: React.FC<KpiSummaryGridProps> = ({ profile, onNavig
                   key={wk}
                   className={`h-2 rounded-[2px] ${
                     isPast
-                      ? 'bg-[#2554C7]'
+                      ? 'bg-[#3157C8]'
                       : isCurrent
-                        ? 'bg-[#6D54CF] ring-1 ring-[#6D54CF]/35'
-                        : 'bg-[#E2E6EE]'
+                        ? 'bg-[#8B78D8] ring-1 ring-[#8B78D8]/40'
+                        : 'bg-[#E8E8E5]'
                   }`}
                 />
               );
@@ -116,8 +116,8 @@ export const KpiSummaryGrid: React.FC<KpiSummaryGridProps> = ({ profile, onNavig
       <KpiCard
         label="Attendance Summary"
         value={`${attendancePct}%`}
-        icon={<CalendarCheck className="w-4 h-4 text-[#127A5A]" />}
-        iconWrapperClass="bg-[#127A5A]/[0.08] border border-[#127A5A]/20"
+        icon={<CalendarCheck className="w-4 h-4 text-[#168568]" />}
+        iconWrapperClass="bg-[#168568]/[0.08] border border-[#168568]/20"
         status={
           <StatusText
             variant="inline"
@@ -132,13 +132,13 @@ export const KpiSummaryGrid: React.FC<KpiSummaryGridProps> = ({ profile, onNavig
           />
         }
         indicator={
-          <div className="relative w-full h-2 bg-[#F3F5F9] rounded-full overflow-hidden border border-[#E2E6EE]/80">
+          <div className="relative w-full h-2 bg-[#F5F4F0] rounded-full overflow-hidden border border-[#E8E8E5]">
             <div
-              className="h-full bg-[#127A5A] rounded-full transition-all duration-200"
+              className="h-full bg-[#168568] rounded-full transition-all duration-200"
               style={{ width: `${Math.min(100, Number(attendancePct))}%` }}
             />
             <span
-              className="absolute top-0 bottom-0 w-px bg-[#0F1728]/25"
+              className="absolute top-0 bottom-0 w-px bg-[#17233B]/30"
               style={{ left: '90%' }}
               title="90% cohort target"
               aria-hidden="true"
@@ -154,23 +154,23 @@ export const KpiSummaryGrid: React.FC<KpiSummaryGridProps> = ({ profile, onNavig
         label="Tasks Completed"
         value={totalCompleted}
         subValue={`/ ${totalAssigned} tasks`}
-        icon={<CheckCircle2 className="w-4 h-4 text-[#2554C7]" />}
-        iconWrapperClass="bg-[#2554C7]/[0.08] border border-[#2554C7]/20"
+        icon={<CheckCircle2 className="w-4 h-4 text-[#3157C8]" />}
+        iconWrapperClass="bg-[#3157C8]/[0.08] border border-[#3157C8]/20"
         status={
-          <span className="text-xs font-mono font-semibold text-[#0F1728] tabular-nums">
+          <span className="text-xs font-mono font-semibold text-[#17233B] tabular-nums">
             {completionPct}%
           </span>
         }
         indicator={
-          <div className="w-full h-2 bg-[#E2E6EE]/80 rounded-full overflow-hidden flex">
+          <div className="w-full h-2 bg-[#E8E8E5] rounded-full overflow-hidden flex">
             <div
-              className="h-full bg-[#2554C7] transition-all duration-200"
+              className="h-full bg-[#3157C8] transition-all duration-200"
               style={{ width: `${acceptedPortion}%` }}
               title="Accepted tasks"
             />
             {pendingPortion > 0 && (
               <div
-                className="h-full bg-[#6D54CF] transition-all duration-200"
+                className="h-full bg-[#8B78D8] transition-all duration-200"
                 style={{ width: `${pendingPortion}%` }}
                 title="Completed awaiting review"
               />
@@ -181,26 +181,27 @@ export const KpiSummaryGrid: React.FC<KpiSummaryGridProps> = ({ profile, onNavig
         onClick={() => onNavigate('weekly-tasks')}
       />
 
-      {/* 4. Performance Score — muted violet benchmark gauge */}
+      {/* 4. Performance Score — featured luxury benchmark card */}
       <KpiCard
+        variant="featured"
         label="Performance Score"
         value={compositeScore}
         subValue="/ 100"
-        icon={<Award className="w-4 h-4 text-[#6D54CF]" />}
-        iconWrapperClass="bg-[#6D54CF]/[0.09] border border-[#6D54CF]/20"
+        icon={<Award className="w-4 h-4 text-[#8B78D8]" />}
+        iconWrapperClass="bg-[#8B78D8]/[0.12] border border-[#8B78D8]/25"
         status={
-          <span className="text-xs font-mono font-semibold text-[#127A5A] tabular-nums">
+          <span className="text-xs font-mono font-semibold text-[#168568] tabular-nums">
             {deltaLabel}
           </span>
         }
         indicator={
-          <div className="relative w-full h-2 bg-[#F3F5F9] rounded-full overflow-hidden border border-[#E2E6EE]/80">
+          <div className="relative w-full h-2 bg-[#F5F4F0] rounded-full overflow-hidden border border-[#E8E8E5]">
             <div
-              className="h-full bg-[#6D54CF] rounded-full transition-all duration-200"
+              className="h-full bg-[#8B78D8] rounded-full transition-all duration-200"
               style={{ width: `${Math.min(100, Number(compositeScore))}%` }}
             />
             <span
-              className="absolute top-0 bottom-0 w-px bg-[#0F1728]/25"
+              className="absolute top-0 bottom-0 w-px bg-[#17233B]/30"
               style={{ left: '85%' }}
               title="85 pt distinction benchmark"
               aria-hidden="true"

@@ -250,7 +250,7 @@ export const AttendanceManagementView: React.FC<AttendanceManagementViewProps> =
           <button
             type="button"
             onClick={handleDemoExport}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0F1B38] hover:bg-[#1A2B52] text-white text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#101C36] hover:bg-[#192A4F] text-white text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap"
           >
             <Download className="w-4 h-4" />
             <span>Export CSV (Demo)</span>
@@ -262,39 +262,39 @@ export const AttendanceManagementView: React.FC<AttendanceManagementViewProps> =
 
       {/* Overview Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl border border-[#E2E6EE] p-4 shadow-[0_1px_2px_rgba(15,23,40,0.03)]">
-          <div className="text-xs text-[#667085]">Present Today</div>
-          <div className="mt-1 text-xl font-semibold font-mono tabular-nums text-[#127A5A]">
+        <div className="bg-white rounded-xl border border-[#E8E8E5] p-4 shadow-[0_1px_2px_rgba(16,28,54,0.03)]">
+          <div className="text-xs font-medium text-[#68738A]">Present Today</div>
+          <div className="mt-1 text-xl font-semibold font-mono tabular-nums text-[#168568]">
             {todaySummary.present}
           </div>
         </div>
-        <div className="bg-white rounded-xl border border-[#E2E6EE] p-4 shadow-[0_1px_2px_rgba(15,23,40,0.03)]">
-          <div className="text-xs text-[#667085]">Late Check-Ins</div>
-          <div className="mt-1 text-xl font-semibold font-mono tabular-nums text-[#9C5B11]">
+        <div className="bg-white rounded-xl border border-[#E8E8E5] p-4 shadow-[0_1px_2px_rgba(16,28,54,0.03)]">
+          <div className="text-xs font-medium text-[#68738A]">Late Check-Ins</div>
+          <div className="mt-1 text-xl font-semibold font-mono tabular-nums text-[#A87224]">
             {todaySummary.late}
           </div>
         </div>
-        <div className="bg-white rounded-xl border border-[#E2E6EE] p-4 shadow-[0_1px_2px_rgba(15,23,40,0.03)]">
-          <div className="text-xs text-[#667085]">Leave / Absent</div>
-          <div className="mt-1 text-xl font-semibold font-mono tabular-nums text-[#0F1728]">
+        <div className="bg-white rounded-xl border border-[#E8E8E5] p-4 shadow-[0_1px_2px_rgba(16,28,54,0.03)]">
+          <div className="text-xs font-medium text-[#68738A]">Leave / Absent</div>
+          <div className="mt-1 text-xl font-semibold font-mono tabular-nums text-[#17233B]">
             {todaySummary.leaveOrAbsent}
           </div>
         </div>
-        <div className="bg-white rounded-xl border border-[#E2E6EE] p-4 shadow-[0_1px_2px_rgba(15,23,40,0.03)]">
-          <div className="text-xs text-[#667085]">Pending Requests</div>
-          <div className="mt-1 text-xl font-semibold font-mono tabular-nums text-[#6D54CF]">
+        <div className="bg-white rounded-xl border border-[#E8E8E5] p-4 shadow-[0_1px_2px_rgba(16,28,54,0.03)]">
+          <div className="text-xs font-medium text-[#68738A]">Pending Requests</div>
+          <div className="mt-1 text-xl font-semibold font-mono tabular-nums text-[#8B78D8]">
             {pendingRequestsCount}
           </div>
         </div>
       </div>
 
       {/* View Mode Tabs */}
-      <div className="inline-flex flex-wrap items-center p-1 bg-white rounded-lg border border-[#E2E6EE] max-w-full">
+      <div className="inline-flex flex-wrap items-center p-1 bg-white rounded-lg border border-[#E8E8E5] max-w-full">
         <button
           type="button"
           onClick={() => setViewMode('daily')}
           className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-            viewMode === 'daily' ? 'bg-[#0F1B38] text-white' : 'text-[#667085] hover:text-[#0F1728]'
+            viewMode === 'daily' ? 'bg-[#101C36] text-white' : 'text-[#68738A] hover:text-[#17233B]'
           }`}
         >
           Daily Records
@@ -303,7 +303,7 @@ export const AttendanceManagementView: React.FC<AttendanceManagementViewProps> =
           type="button"
           onClick={() => setViewMode('monthly')}
           className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-            viewMode === 'monthly' ? 'bg-[#0F1B38] text-white' : 'text-[#667085] hover:text-[#0F1728]'
+            viewMode === 'monthly' ? 'bg-[#101C36] text-white' : 'text-[#68738A] hover:text-[#17233B]'
           }`}
         >
           Monthly Summary
@@ -312,7 +312,7 @@ export const AttendanceManagementView: React.FC<AttendanceManagementViewProps> =
           type="button"
           onClick={() => setViewMode('requests')}
           className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-            viewMode === 'requests' ? 'bg-[#6D54CF] text-white' : 'text-[#667085] hover:text-[#0F1728]'
+            viewMode === 'requests' ? 'bg-[#101C36] text-white' : 'text-[#68738A] hover:text-[#17233B]'
           }`}
         >
           Leave &amp; Corrections ({pendingRequestsCount})
@@ -322,16 +322,16 @@ export const AttendanceManagementView: React.FC<AttendanceManagementViewProps> =
       {viewMode !== 'requests' && (
         <>
           {/* Filters */}
-          <div className="bg-white rounded-xl border border-[#E2E6EE] p-4 shadow-[0_1px_2px_rgba(15,23,40,0.03)] space-y-2">
+          <div className="bg-white rounded-xl border border-[#E8E8E5] p-4 shadow-[0_1px_2px_rgba(16,28,54,0.03)] space-y-2">
             <div className="flex flex-wrap items-center gap-3">
               <div className="relative w-full sm:w-auto sm:flex-1 sm:min-w-[200px]">
-                <Search className="w-4 h-4 text-[#8A94A6] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-[#68738A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search intern name..."
-                  className="w-full h-9 pl-9 pr-3 text-xs bg-[#F7F8FA] border border-[#E2E6EE] rounded-lg text-[#0F1728] placeholder:text-[#8A94A6] focus:outline-none focus:bg-white focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
+                  className="w-full h-9 pl-9 pr-3 text-xs bg-[#FAF9F6] border border-[#E8E8E5] rounded-lg text-[#17233B] placeholder:text-[#68738A] focus:outline-none focus:bg-white focus:border-[#3157C8] focus:ring-2 focus:ring-[#3157C8]/12 transition-colors"
                 />
               </div>
 
@@ -339,7 +339,7 @@ export const AttendanceManagementView: React.FC<AttendanceManagementViewProps> =
                 aria-label="Filter by department"
                 value={deptFilter}
                 onChange={(e) => setDeptFilter(e.target.value)}
-                className="h-9 px-3 text-xs bg-white border border-[#E2E6EE] rounded-lg text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
+                className="h-9 px-3 text-xs bg-white border border-[#E8E8E5] rounded-lg text-[#17233B] focus:outline-none focus:border-[#3157C8] focus:ring-2 focus:ring-[#3157C8]/12 transition-colors"
               >
                 <option value="All">All Departments</option>
                 {adminSettings.departments.map((d) => (
@@ -353,7 +353,7 @@ export const AttendanceManagementView: React.FC<AttendanceManagementViewProps> =
                 aria-label="Filter by batch"
                 value={batchFilter}
                 onChange={(e) => setBatchFilter(e.target.value)}
-                className="h-9 px-3 text-xs bg-white border border-[#E2E6EE] rounded-lg text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
+                className="h-9 px-3 text-xs bg-white border border-[#E8E8E5] rounded-lg text-[#17233B] focus:outline-none focus:border-[#3157C8] focus:ring-2 focus:ring-[#3157C8]/12 transition-colors"
               >
                 {uniqueBatches.map((b) => (
                   <option key={b} value={b}>
@@ -362,38 +362,38 @@ export const AttendanceManagementView: React.FC<AttendanceManagementViewProps> =
                 ))}
               </select>
 
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#667085] w-full sm:w-auto">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#68738A] w-full sm:w-auto">
                 <span>From</span>
                 <input
                   type="date"
                   value={dateFrom}
                   onChange={(e) => setDateFrom(e.target.value)}
-                  className="h-9 px-2 text-xs font-mono tabular-nums border border-[#E2E6EE] bg-white rounded-lg text-[#0F1728] min-w-0 focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
+                  className="h-9 px-2 text-xs font-mono tabular-nums border border-[#E8E8E5] bg-white rounded-lg text-[#17233B] min-w-0 focus:outline-none focus:border-[#3157C8] focus:ring-2 focus:ring-[#3157C8]/12 transition-colors"
                 />
                 <span>To</span>
                 <input
                   type="date"
                   value={dateTo}
                   onChange={(e) => setDateTo(e.target.value)}
-                  className="h-9 px-2 text-xs font-mono tabular-nums border border-[#E2E6EE] bg-white rounded-lg text-[#0F1728] min-w-0 focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
+                  className="h-9 px-2 text-xs font-mono tabular-nums border border-[#E8E8E5] bg-white rounded-lg text-[#17233B] min-w-0 focus:outline-none focus:border-[#3157C8] focus:ring-2 focus:ring-[#3157C8]/12 transition-colors"
                 />
               </div>
             </div>
 
             {!dateRangeValid && (
-              <p className="text-xs text-[#B43232] font-medium">
+              <p className="text-xs text-[#B54147] font-medium">
                 Invalid date range: &ldquo;From&rdquo; date must be on or before &ldquo;To&rdquo; date.
               </p>
             )}
           </div>
 
           {viewMode === 'daily' ? (
-            <section className="bg-white rounded-xl border border-[#E2E6EE] shadow-[0_1px_2px_rgba(15,23,40,0.03)] overflow-hidden">
+            <section className="bg-white rounded-xl border border-[#E8E8E5] shadow-[0_1px_2px_rgba(16,28,54,0.03)] overflow-hidden">
               {filteredRecords.length > 0 ? (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-[#E2E6EE] bg-[#F3F5F9]/80 text-xs font-semibold text-[#667085]">
+                      <tr className="border-b border-[#E8E8E5] bg-[#FAF9F6] text-xs font-semibold text-[#68738A]">
                         <th className="py-3 px-5">Intern</th>
                         <th className="py-3 px-4">Department &amp; Batch</th>
                         <th className="py-3 px-4">Date</th>
@@ -403,30 +403,30 @@ export const AttendanceManagementView: React.FC<AttendanceManagementViewProps> =
                         <th className="py-3 px-5">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EEF1F6] text-sm">
+                    <tbody className="divide-y divide-[#EFEFE9] text-sm">
                       {filteredRecords.map((rec) => (
-                        <tr key={rec.id} className="hover:bg-[#F7F8FA] transition-colors">
-                          <td className="py-3 px-5 font-medium text-[#0F1728] whitespace-nowrap">
+                        <tr key={rec.id} className="hover:bg-[#FAF9F6] transition-colors">
+                          <td className="py-3 px-5 font-medium text-[#17233B] whitespace-nowrap">
                             {rec.internName}
                           </td>
                           <td className="py-3 px-4 text-xs">
-                            <div className="text-[#0F1728]">{rec.department}</div>
-                            <div className="text-[#667085] font-mono">{rec.batch}</div>
+                            <div className="text-[#17233B]">{rec.department}</div>
+                            <div className="text-[#68738A] font-mono">{rec.batch}</div>
                           </td>
-                          <td className="py-3 px-4 font-mono text-xs tabular-nums text-[#0F1728] whitespace-nowrap">
+                          <td className="py-3 px-4 font-mono text-xs tabular-nums text-[#17233B] whitespace-nowrap">
                             {rec.date}
                           </td>
-                          <td className="py-3 px-4 font-mono text-xs tabular-nums text-[#0F1728] whitespace-nowrap">
+                          <td className="py-3 px-4 font-mono text-xs tabular-nums text-[#17233B] whitespace-nowrap">
                             {rec.checkIn}
                           </td>
-                          <td className="py-3 px-4 font-mono text-xs tabular-nums text-[#0F1728] whitespace-nowrap">
+                          <td className="py-3 px-4 font-mono text-xs tabular-nums text-[#17233B] whitespace-nowrap">
                             {rec.checkOut}
                           </td>
-                          <td className="py-3 px-4 font-mono text-xs tabular-nums text-right text-[#0F1728]">
+                          <td className="py-3 px-4 font-mono text-xs tabular-nums text-right text-[#17233B]">
                             {rec.hours.toFixed(1)}h
                           </td>
                           <td className="py-3 px-5 whitespace-nowrap">
-                            <StatusText label={rec.status} tone={ATT_TONE[rec.status]} />
+                            <StatusText variant="inline" label={rec.status} tone={ATT_TONE[rec.status]} />
                           </td>
                         </tr>
                       ))}
@@ -434,14 +434,14 @@ export const AttendanceManagementView: React.FC<AttendanceManagementViewProps> =
                   </table>
                 </div>
               ) : (
-                <div className="p-10 text-center text-xs text-[#667085]">
+                <div className="p-10 text-center font-support text-xs text-[#68738A]">
                   No daily attendance records match the current filters.
                 </div>
               )}
             </section>
           ) : (
-            <section className="bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)]">
-              <h2 className="font-display text-base font-semibold text-[#0F1728] mb-4">
+            <section className="bg-white rounded-xl border border-[#E8E8E5] p-5 sm:p-6 shadow-[0_1px_2px_rgba(16,28,54,0.03)]">
+              <h2 className="font-display text-base font-semibold text-[#17233B] tracking-[-0.015em] mb-4">
                 Monthly Cohort Attendance Aggregation
               </h2>
               {monthlyDeptSummaries.length > 0 ? (
@@ -449,23 +449,23 @@ export const AttendanceManagementView: React.FC<AttendanceManagementViewProps> =
                   {monthlyDeptSummaries.map((dept) => (
                     <div
                       key={dept.department}
-                      className="rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] p-4"
+                      className="rounded-lg bg-[#FAF9F6] border border-[#E8E8E5] p-4"
                     >
-                      <div className="text-[#667085] font-medium">{dept.department}</div>
-                      <div className="mt-1 text-xl font-mono font-semibold text-[#0F1728] tabular-nums">
+                      <div className="text-[#68738A] font-medium">{dept.department}</div>
+                      <div className="mt-1 text-xl font-mono font-semibold text-[#17233B] tabular-nums">
                         {dept.avgRate}%
                       </div>
-                      <div className="mt-1 text-[#667085] tabular-nums">
+                      <div className="mt-1 text-[#68738A] tabular-nums">
                         {dept.count} intern{dept.count === 1 ? '' : 's'} · {dept.batchesLabel}
                       </div>
-                      <div className="mt-1 text-[11px] text-[#8A94A6] tabular-nums">
+                      <div className="mt-1 text-[11px] text-[#68738A] tabular-nums">
                         {dept.approvedLeaves} approved leave · {dept.pendingReqs} pending req
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-[#667085]">
+                <p className="font-support text-xs text-[#68738A]">
                   No cohort attendance aggregation records match the active filters.
                 </p>
               )}
@@ -479,16 +479,16 @@ export const AttendanceManagementView: React.FC<AttendanceManagementViewProps> =
           {adminAttendanceRequests.map((req) => (
             <div
               key={req.id}
-              className="bg-white rounded-xl border border-[#E2E6EE] p-5 shadow-[0_1px_2px_rgba(15,23,40,0.03)]"
+              className="bg-white rounded-xl border border-[#E8E8E5] p-5 shadow-[0_1px_2px_rgba(16,28,54,0.03)]"
             >
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-[#EEF1F6]">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-[#EFEFE9]">
                 <div>
-                  <div className="text-xs font-medium text-[#2554C7] font-mono tabular-nums">
+                  <div className="text-xs font-medium text-[#3157C8] font-mono tabular-nums">
                     {req.requestType} Request · {req.targetDate}
                   </div>
-                  <h3 className="font-display text-sm font-semibold text-[#0F1728] mt-0.5">
+                  <h3 className="font-display text-sm font-semibold text-[#17233B] mt-0.5">
                     {req.internName} ·{' '}
-                    <span className="font-sans font-normal text-[#667085]">
+                    <span className="font-sans font-normal text-[#68738A]">
                       {req.department} ({req.batch})
                     </span>
                   </h3>
@@ -506,19 +506,19 @@ export const AttendanceManagementView: React.FC<AttendanceManagementViewProps> =
               </div>
 
               <div className="mt-3 text-xs space-y-1.5">
-                <p className="text-[#0F1728] font-medium">{req.detail}</p>
-                <p className="text-[#344054]">Intern Reason: {req.reason}</p>
+                <p className="text-[#17233B] font-medium">{req.detail}</p>
+                <p className="font-support text-[#4D5870]">Intern Reason: {req.reason}</p>
                 {req.adminReason && (
-                  <p className="text-[#0F1728]">Admin Decision Note: {req.adminReason}</p>
+                  <p className="text-[#17233B]">Admin Decision Note: {req.adminReason}</p>
                 )}
               </div>
 
               {req.status === 'Pending' && (
-                <div className="mt-4 pt-3 border-t border-[#EEF1F6] flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+                <div className="mt-4 pt-3 border-t border-[#EFEFE9] flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
                   <div className="flex-1">
                     <label
                       htmlFor={`req-reason-${req.id}`}
-                      className="block text-[11px] font-medium text-[#667085] mb-1"
+                      className="block text-[11px] font-medium text-[#68738A] mb-1"
                     >
                       Admin Reason (Min 10 characters required) *
                     </label>
@@ -531,17 +531,17 @@ export const AttendanceManagementView: React.FC<AttendanceManagementViewProps> =
                         setReasonErrors((prev) => ({ ...prev, [req.id]: '' }));
                       }}
                       placeholder="Enter verification note or rejection reason..."
-                      className="w-full h-9 px-3 text-xs rounded-lg border border-[#E2E6EE] bg-white text-[#0F1728] placeholder:text-[#8A94A6] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
+                      className="w-full h-9 px-3 text-xs rounded-lg border border-[#E8E8E5] bg-white text-[#17233B] placeholder:text-[#68738A] focus:outline-none focus:border-[#3157C8] focus:ring-2 focus:ring-[#3157C8]/12 transition-colors"
                     />
                     {reasonErrors[req.id] && (
-                      <p className="text-[11px] text-[#B43232] mt-1">{reasonErrors[req.id]}</p>
+                      <p className="text-[11px] text-[#B54147] mt-1">{reasonErrors[req.id]}</p>
                     )}
                   </div>
                   <div className="flex gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={() => handleRequestDecision(req.id, req.internName, 'Approved')}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#127A5A] hover:bg-[#0E6449] text-white text-xs font-medium cursor-pointer transition-colors whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#168568] hover:bg-[#126E55] text-white text-xs font-medium cursor-pointer transition-colors whitespace-nowrap"
                     >
                       <Check className="w-3.5 h-3.5" />
                       <span>Approve</span>
@@ -549,7 +549,7 @@ export const AttendanceManagementView: React.FC<AttendanceManagementViewProps> =
                     <button
                       type="button"
                       onClick={() => handleRequestDecision(req.id, req.internName, 'Rejected')}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#C23B3B] hover:bg-[#A62E2E] text-white text-xs font-medium cursor-pointer transition-colors whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#C44F55] hover:bg-[#AA3E44] text-white text-xs font-medium cursor-pointer transition-colors whitespace-nowrap"
                     >
                       <X className="w-3.5 h-3.5" />
                       <span>Reject</span>

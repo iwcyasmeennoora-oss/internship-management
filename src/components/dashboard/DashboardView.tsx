@@ -22,7 +22,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ profile, onNavigat
   const competencies = performanceService.getInternCompetencies();
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-8">
       <PageHeader
         title="Internship Dashboard"
         subtitle="Track your cohort schedule, attendance cadence, sprint deliverables, and mentor evaluation milestones."
@@ -35,9 +35,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ profile, onNavigat
       </div>
 
       {/* Section 2: Analytics & Competency */}
-      <div className="pt-6 border-t border-[#E2E6EE]">
+      <div className="pt-6 border-t border-[#E8E8E5]">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-display text-xs font-semibold uppercase tracking-[0.08em] text-[#667085]">
+          <h2 className="font-display text-xs font-semibold tracking-[0.04em] text-[#68738A]">
             Attendance &amp; Performance Analytics
           </h2>
         </div>
@@ -59,9 +59,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ profile, onNavigat
       </div>
 
       {/* Section 3: Sprint Execution, Activities & Notices */}
-      <div className="pt-6 border-t border-[#E2E6EE]">
+      <div className="pt-6 border-t border-[#E8E8E5]">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-display text-xs font-semibold uppercase tracking-[0.08em] text-[#667085]">
+          <h2 className="font-display text-xs font-semibold tracking-[0.04em] text-[#68738A]">
             Sprint Execution &amp; Cohort Updates
           </h2>
         </div>

@@ -64,7 +64,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const renderWorkspaceSwitcher = (isCollapsed: boolean) => {
     if (isCollapsed) {
       return (
-        <div className="px-2.5 pt-3 pb-2.5 border-b border-[#E2E6EE]">
+        <div className="px-2.5 pt-3 pb-2.5 border-b border-white/[0.08]">
           <button
             type="button"
             onClick={() => onSwitchWorkspace(workspaceMode === 'intern' ? 'admin' : 'intern')}
@@ -73,12 +73,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 ? 'Demo Preview: Switch to Admin Portal (No Auth)'
                 : 'Demo Preview: Switch to Intern Portal'
             }
-            className="w-full py-2 flex items-center justify-center rounded-lg bg-white border border-[#E2E6EE] shadow-[0_1px_2px_rgba(15,23,40,0.04)] text-[#0F1728] hover:border-[#2554C7]/50 transition-colors cursor-pointer"
+            className="w-full py-2 flex items-center justify-center rounded-lg bg-white/[0.07] border border-white/[0.12] text-white hover:bg-white/[0.12] transition-colors cursor-pointer"
           >
             {workspaceMode === 'admin' ? (
-              <Shield className="w-4 h-4 text-[#6D54CF]" aria-hidden="true" />
+              <Shield className="w-4 h-4 text-[#8B78D8]" aria-hidden="true" />
             ) : (
-              <User className="w-4 h-4 text-[#2554C7]" aria-hidden="true" />
+              <User className="w-4 h-4 text-[#7EA2FF]" aria-hidden="true" />
             )}
           </button>
         </div>
@@ -86,11 +86,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }
 
     return (
-      <div className="px-3.5 pt-3.5 pb-3 border-b border-[#E2E6EE]">
+      <div className="px-3.5 pt-3.5 pb-3 border-b border-white/[0.08]">
         <div
           role="tablist"
           aria-label="Demo workspace switcher (no authentication or RBAC)"
-          className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-[#E6EAF2]/80 border border-[#DCE1EC]"
+          className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-[#0A1326] border border-white/[0.08]"
         >
           <button
             type="button"
@@ -102,13 +102,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
             }}
             className={`py-1.5 px-2 text-xs font-medium rounded-md transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
               workspaceMode === 'intern'
-                ? 'bg-white text-[#0F1728] shadow-[0_1px_2px_rgba(15,23,40,0.07)]'
-                : 'text-[#667085] hover:text-[#0F1728]'
+                ? 'bg-white text-[#101C36] shadow-[0_1px_3px_rgba(0,0,0,0.22)] font-semibold'
+                : 'text-[#A0ACBF] hover:text-white'
             }`}
           >
             <User
               className={`w-3.5 h-3.5 shrink-0 ${
-                workspaceMode === 'intern' ? 'text-[#2554C7]' : 'text-[#667085]'
+                workspaceMode === 'intern' ? 'text-[#3157C8]' : 'text-[#8C99B0]'
               }`}
               aria-hidden="true"
             />
@@ -124,20 +124,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
             }}
             className={`py-1.5 px-2 text-xs font-medium rounded-md transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
               workspaceMode === 'admin'
-                ? 'bg-white text-[#0F1728] shadow-[0_1px_2px_rgba(15,23,40,0.07)]'
-                : 'text-[#667085] hover:text-[#0F1728]'
+                ? 'bg-white text-[#101C36] shadow-[0_1px_3px_rgba(0,0,0,0.22)] font-semibold'
+                : 'text-[#A0ACBF] hover:text-white'
             }`}
           >
             <Shield
               className={`w-3.5 h-3.5 shrink-0 ${
-                workspaceMode === 'admin' ? 'text-[#6D54CF]' : 'text-[#667085]'
+                workspaceMode === 'admin' ? 'text-[#8B78D8]' : 'text-[#8C99B0]'
               }`}
               aria-hidden="true"
             />
             <span>Admin</span>
           </button>
         </div>
-        <p className="mt-2 text-[10.5px] tracking-wide text-[#667085] text-center">
+        <p className="mt-2 text-[10.5px] tracking-wide text-[#8C99B0] text-center">
           Demo Switcher · Client Preview
         </p>
       </div>
@@ -149,7 +149,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       return (
         <nav aria-label="Admin portal navigation" className="flex-1 px-2.5 py-3.5 space-y-0.5 overflow-y-auto">
           {!isCollapsed && (
-            <p className="px-2.5 pb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#667085]">
+            <p className="px-3 pb-2 text-[11px] font-semibold tracking-[0.04em] text-[#8C99B0]">
               Operations Console
             </p>
           )}
@@ -174,27 +174,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 }}
                 title={isCollapsed ? item.label : undefined}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative w-full flex items-center gap-2.5 rounded-lg transition-all duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6D54CF] ${
+                className={`relative w-full flex items-center gap-2.5 rounded-lg transition-all duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8B78D8] ${
                   isCollapsed ? 'justify-center px-2 py-2.5' : 'px-3 py-2'
                 } ${
                   isActive
-                    ? 'bg-white text-[#0F1728] border border-[#E2E6EE] shadow-[0_1px_2px_rgba(15,23,40,0.04)]'
-                    : 'text-[#475467] border border-transparent hover:bg-white/75 hover:text-[#0F1728]'
+                    ? 'bg-white/[0.12] text-white font-semibold'
+                    : 'text-[#B4BED1] hover:bg-white/[0.06] hover:text-white'
                 }`}
               >
                 <Icon
                   className={`w-[17px] h-[17px] shrink-0 transition-colors ${
-                    isActive ? 'text-[#6D54CF]' : 'text-[#667085]'
+                    isActive ? 'text-[#A897EA]' : 'text-[#8491A8]'
                   }`}
                   aria-hidden="true"
                 />
                 {!isCollapsed && (
                   <>
-                    <span className={`text-[13px] truncate flex-1 text-left ${isActive ? 'font-semibold text-[#0F1728]' : 'font-medium'}`}>
+                    <span className={`text-[13px] tracking-[-0.01em] truncate flex-1 text-left ${isActive ? 'font-semibold text-white' : 'font-medium'}`}>
                       {item.label}
                     </span>
                     {showQueueCount && (
-                      <span className="text-[11px] font-mono tabular-nums font-semibold text-[#5A42B8] bg-[#6D54CF]/[0.11] rounded-md px-1.5 py-0.5 leading-none">
+                      <span className="text-[11px] font-mono tabular-nums font-semibold text-white bg-[#8B78D8]/35 rounded px-1.5 py-0.5 leading-none">
                         {queueCount}
                       </span>
                     )}
@@ -210,7 +210,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     return (
       <nav aria-label="Intern portal navigation" className="flex-1 px-2.5 py-3.5 space-y-0.5 overflow-y-auto">
         {!isCollapsed && (
-          <p className="px-2.5 pb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#667085]">
+          <p className="px-3 pb-2 text-[11px] font-semibold tracking-[0.04em] text-[#8C99B0]">
             Intern Workspace
           </p>
         )}
@@ -229,27 +229,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
               }}
               title={isCollapsed ? item.label : undefined}
               aria-current={isActive ? 'page' : undefined}
-              className={`relative w-full flex items-center gap-2.5 rounded-lg transition-all duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2554C7] ${
+              className={`relative w-full flex items-center gap-2.5 rounded-lg transition-all duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3157C8] ${
                 isCollapsed ? 'justify-center px-2 py-2.5' : 'px-3 py-2'
               } ${
                 isActive
-                  ? 'bg-white text-[#0F1728] border border-[#E2E6EE] shadow-[0_1px_2px_rgba(15,23,40,0.04)]'
-                  : 'text-[#475467] border border-transparent hover:bg-white/75 hover:text-[#0F1728]'
+                  ? 'bg-white/[0.12] text-white font-semibold'
+                  : 'text-[#B4BED1] hover:bg-white/[0.06] hover:text-white'
               }`}
             >
               <Icon
                 className={`w-[17px] h-[17px] shrink-0 transition-colors ${
-                  isActive ? 'text-[#2554C7]' : 'text-[#667085]'
+                  isActive ? 'text-[#7CA0FF]' : 'text-[#8491A8]'
                 }`}
                 aria-hidden="true"
               />
               {!isCollapsed && (
                 <>
-                  <span className={`text-[13px] truncate flex-1 text-left ${isActive ? 'font-semibold text-[#0F1728]' : 'font-medium'}`}>
+                  <span className={`text-[13px] tracking-[-0.01em] truncate flex-1 text-left ${isActive ? 'font-semibold text-white' : 'font-medium'}`}>
                     {item.label}
                   </span>
                   {showUnreadCount && (
-                    <span className="text-[11px] font-mono tabular-nums font-semibold text-[#2554C7] bg-[#2554C7]/[0.10] rounded-md px-1.5 py-0.5 leading-none">
+                    <span className="text-[11px] font-mono tabular-nums font-semibold text-white bg-[#3157C8] rounded px-1.5 py-0.5 leading-none">
                       {unreadNotificationsCount}
                     </span>
                   )}
@@ -262,67 +262,57 @@ export const Sidebar: React.FC<SidebarProps> = ({
     );
   };
 
+  const renderFooterCard = () => (
+    <div className="p-3.5 border-t border-white/[0.08]">
+      <div className="rounded-xl bg-white/[0.05] px-3.5 py-2.5 border border-white/[0.08]">
+        <p className="text-xs font-semibold text-white truncate">
+          {workspaceMode === 'admin' ? 'Admin Workspace' : 'Fall 2026 Cohort'}
+        </p>
+        <p className="text-[11px] text-[#9AA6BE] mt-0.5 tabular-nums truncate">
+          {workspaceMode === 'admin'
+            ? 'Program Operations · Preview'
+            : 'Week 06 of 12 · Sample View'}
+        </p>
+      </div>
+    </div>
+  );
+
   return (
     <>
-      {/* Desktop Collapsible Rail */}
+      {/* Desktop Collapsible Deep Navy Rail */}
       <aside
-        className={`hidden lg:flex lg:flex-col lg:shrink-0 bg-[#F3F5F9] border-r border-[#E2E6EE] text-[#0F1728] transition-[width] duration-200 ease-out ${
-          collapsed ? 'w-[72px]' : 'w-[256px]'
+        className={`hidden lg:flex lg:flex-col lg:shrink-0 bg-[#101C36] border-r border-white/[0.08] text-white transition-[width] duration-200 ease-out ${
+          collapsed ? 'w-[72px]' : 'w-[258px]'
         }`}
       >
         <div
-          className={`h-16 flex items-center border-b border-[#E2E6EE] shrink-0 ${
+          className={`h-16 flex items-center border-b border-white/[0.08] shrink-0 ${
             collapsed ? 'justify-center px-2' : 'px-4'
           }`}
         >
-          <BrandMark collapsed={collapsed} onClick={handleLogoClick} />
+          <BrandMark collapsed={collapsed} tone="dark" onClick={handleLogoClick} />
         </div>
 
         {renderWorkspaceSwitcher(collapsed)}
         {renderNavList(collapsed)}
-
-        {!collapsed && (
-          <div className="p-3.5 border-t border-[#E2E6EE]">
-            <div className="rounded-lg bg-white px-3 py-2.5 border border-[#E2E6EE] shadow-[0_1px_2px_rgba(15,23,40,0.03)]">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold text-[#0F1728] truncate">
-                  {workspaceMode === 'admin' ? 'Admin Workspace' : 'Fall 2026 Cohort'}
-                </p>
-                <span
-                  className={`text-[10px] font-mono font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded ${
-                    workspaceMode === 'admin'
-                      ? 'bg-[#6D54CF]/[0.10] text-[#5A42B8]'
-                      : 'bg-[#2554C7]/[0.10] text-[#2554C7]'
-                  }`}
-                >
-                  Demo
-                </span>
-              </div>
-              <p className="text-[11px] text-[#667085] mt-1 tabular-nums">
-                {workspaceMode === 'admin'
-                  ? 'Program Operations'
-                  : 'Week 06 of 12 · Sample View'}
-              </p>
-            </div>
-          </div>
-        )}
+        {!collapsed && renderFooterCard()}
       </aside>
 
-      {/* Mobile & Tablet Slide-Over Drawer */}
+      {/* Mobile & Tablet Slide-Over Deep Navy Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex" role="dialog" aria-modal="true" aria-label="Portal Navigation">
           <div
-            className="fixed inset-0 bg-[#0F1728]/35 backdrop-blur-[2px] transition-opacity"
+            className="fixed inset-0 bg-[#101C36]/45 backdrop-blur-[2px] transition-opacity"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="relative z-10 w-[272px] max-w-[85vw] bg-[#F3F5F9] text-[#0F1728] border-r border-[#E2E6EE] flex flex-col h-full shadow-2xl">
-            <div className="h-16 px-4 flex items-center justify-between border-b border-[#E2E6EE]">
-              <BrandMark onClick={handleLogoClick} />
+          <aside className="relative z-10 w-[272px] max-w-[85vw] bg-[#101C36] text-white border-r border-white/[0.08] flex flex-col h-full shadow-2xl">
+            <div className="h-16 px-4 flex items-center justify-between border-b border-white/[0.08]">
+              <BrandMark tone="dark" onClick={handleLogoClick} />
               <button
                 type="button"
                 onClick={onCloseMobile}
-                className="w-9 h-9 flex items-center justify-center rounded-lg text-[#667085] hover:text-[#0F1728] hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2554C7] cursor-pointer"
+                className="w-9 h-9 flex items-center justify-center rounded-lg text-[#9AA6BE] hover:text-white hover:bg-white/[0.08] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3157C8] cursor-pointer"
                 aria-label="Close navigation menu"
               >
                 <X className="w-5 h-5" />
@@ -331,30 +321,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
             {renderWorkspaceSwitcher(false)}
             {renderNavList(false)}
-
-            <div className="p-3.5 border-t border-[#E2E6EE]">
-              <div className="rounded-lg bg-white px-3 py-2.5 border border-[#E2E6EE]">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-[#0F1728] truncate">
-                    {workspaceMode === 'admin' ? 'Admin Workspace' : 'Fall 2026 Cohort'}
-                  </p>
-                  <span
-                    className={`text-[10px] font-mono font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded ${
-                      workspaceMode === 'admin'
-                        ? 'bg-[#6D54CF]/[0.10] text-[#5A42B8]'
-                        : 'bg-[#2554C7]/[0.10] text-[#2554C7]'
-                    }`}
-                  >
-                    Demo
-                  </span>
-                </div>
-                <p className="text-[11px] text-[#667085] mt-1 tabular-nums">
-                  {workspaceMode === 'admin'
-                    ? 'Program Operations'
-                    : 'Week 06 of 12 · Sample View'}
-                </p>
-              </div>
-            </div>
+            {renderFooterCard()}
           </aside>
         </div>
       )}

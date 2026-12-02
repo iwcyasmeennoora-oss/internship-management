@@ -171,57 +171,61 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
       <DemoNoticeBanner message="Admin metrics and queues reflect local frontend demonstration records. No real permission enforcement or server sync is active in Phase 3." />
 
-        {/* Section 1: Overview Banner, Primary KPIs & Cohort Lifecycle Strip */}
+      {/* Section 1: Deep Navy Command Banner & Primary Operational KPIs */}
       <div className="space-y-5">
         <section
           aria-label="Cohort operations summary"
-          className="rounded-xl bg-white border border-[#E2E6EE] shadow-[0_1px_3px_rgba(15,23,40,0.03)] overflow-hidden bg-[radial-gradient(ellipse_at_top_left,rgba(109,84,207,0.055),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(37,84,199,0.05),transparent_55%)]"
+          className="rounded-xl bg-[#101C36] text-white border border-[#1E2E52] shadow-[0_10px_28px_-10px_rgba(16,28,54,0.32)] overflow-hidden bg-[radial-gradient(ellipse_at_top_right,rgba(49,87,200,0.28),transparent_58%),radial-gradient(ellipse_at_bottom_left,rgba(139,120,216,0.18),transparent_55%)]"
         >
           <div className="p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-            {/* Primary Context Column */}
+            {/* Primary Executive Context Column */}
             <div className="max-w-2xl min-w-0">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#667085] mb-2.5">
-                <span className="font-display font-semibold tracking-[0.06em] text-[#6D54CF]">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#B3BDD1] mb-2.5">
+                <span className="font-display font-semibold tracking-[0.06em] text-[#8EA9FF]">
                   VIRELEO OPS
                 </span>
-                <span className="text-[#CBD3E1]" aria-hidden="true">·</span>
+                <span className="text-white/25" aria-hidden="true">·</span>
                 <span>Fall 2026 Program Cycle</span>
-                <span className="text-[#CBD3E1] hidden sm:inline" aria-hidden="true">·</span>
-                <span className="hidden sm:inline text-[#2554C7] font-medium tabular-nums">
-                  {openReviewQueueTotal} open reviews
+                <span className="text-white/25 hidden sm:inline" aria-hidden="true">·</span>
+                <span className="hidden sm:inline text-[#C2B6F2] font-medium tabular-nums">
+                  {openReviewQueueTotal} open review{openReviewQueueTotal === 1 ? '' : 's'}
                 </span>
               </div>
 
-              <h2 className="font-display text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-tight text-[#0F1728]">
+              <h2 className="font-display text-[22px] sm:text-[27px] font-semibold tracking-[-0.025em] leading-tight text-white text-balance">
                 Cohort Operations Summary
               </h2>
 
-              <p className="text-sm text-[#344054] mt-2 leading-relaxed max-w-xl">
+              <p className="font-support text-sm text-[#CDD5E5] mt-2 leading-relaxed max-w-xl">
                 Monitor intern onboarding, daily attendance cadence, trial conversion eligibility, and weekly deliverable compliance.
               </p>
 
-              <div className="mt-5 pt-4 border-t border-[#EEF1F6] flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#667085] tabular-nums">
+              <div className="mt-5 pt-4 border-t border-white/[0.12] flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#B3BDD1] tabular-nums">
                 <span>
-                  <strong className="text-[#0F1728] font-mono">{clockedInToday}</strong> clocked in now
+                  <strong className="text-white font-mono">{clockedInToday}</strong> clocked in now
                 </span>
-                <span className="text-[#CBD3E1]" aria-hidden="true">|</span>
+                <span className="text-white/25" aria-hidden="true">·</span>
                 <span>
-                  <strong className="text-[#0F1728] font-mono">{pendingReports}</strong> daily reports queued
+                  <strong className="text-white font-mono">{pendingReports}</strong> daily reports queued
                 </span>
-                <span className="text-[#CBD3E1]" aria-hidden="true">|</span>
+                <span className="text-white/25" aria-hidden="true">·</span>
                 <span>
-                  <strong className="text-[#0F1728] font-mono">{awaitingTrials}</strong> trial decisions pending
+                  <strong className="text-white font-mono">{awaitingTrials}</strong> trial decisions pending
+                </span>
+                <span className="text-white/25 hidden sm:inline" aria-hidden="true">·</span>
+                <span className="hidden sm:inline">
+                  <strong className="text-[#F0C27B] font-mono">{incompletePacks}</strong> incomplete pack{incompletePacks === 1 ? '' : 's'}
                 </span>
               </div>
             </div>
 
             {/* Right Action Rail */}
-            <div className="lg:pl-7 lg:border-l lg:border-[#E2E6EE] flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end justify-between gap-3 shrink-0">
+            <div className="lg:pl-7 lg:border-l lg:border-white/[0.12] flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end justify-between gap-3 shrink-0">
               <div className="flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
                   onClick={() => onNavigate('admin-interns')}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#0F1B38] hover:bg-[#1A2B52] text-xs sm:text-sm font-medium text-white transition-colors duration-150 cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2554C7]"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-white hover:bg-[#F5F4F0] text-[#101C36] text-xs sm:text-sm font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <span>Manage Interns</span>
                   <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -229,28 +233,28 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('admin-trials')}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-white hover:bg-[#F7F8FA] border border-[#E2E6EE] text-xs sm:text-sm font-medium text-[#0F1728] transition-colors duration-150 cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2554C7]"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.16] text-white text-xs sm:text-sm font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <span>Review Trial Decisions</span>
                 </button>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 text-xs text-[#667085] pt-1">
+              <div className="flex flex-wrap items-center gap-4 text-xs text-[#C2CBE0] pt-1">
                 <button
                   type="button"
                   onClick={() => onNavigate('admin-daily-reports')}
-                  className="inline-flex items-center gap-1.5 hover:text-[#0F1728] transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <FileCheck className="w-3.5 h-3.5 text-[#B46914]" aria-hidden="true" />
+                  <FileCheck className="w-3.5 h-3.5 text-[#F0C27B]" aria-hidden="true" />
                   <span>Daily Report Reviews</span>
                 </button>
-                <span className="text-[#CBD3E1]" aria-hidden="true">·</span>
+                <span className="text-white/25" aria-hidden="true">·</span>
                 <button
                   type="button"
                   onClick={() => onNavigate('admin-weekly-submissions')}
-                  className="inline-flex items-center gap-1.5 hover:text-[#0F1728] transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <Layers className="w-3.5 h-3.5 text-[#6D54CF]" aria-hidden="true" />
+                  <Layers className="w-3.5 h-3.5 text-[#C2B6F2]" aria-hidden="true" />
                   <span>Weekly Submissions</span>
                 </button>
               </div>
@@ -268,30 +272,30 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             label="Total Cohort Enrollment"
             value={totalInterns}
             subValue="enrolled"
-            icon={<Users className="w-4 h-4 text-[#2554C7]" />}
-            iconWrapperClass="bg-[#2554C7]/[0.08] border border-[#2554C7]/20"
+            icon={<Users className="w-4 h-4 text-[#3157C8]" />}
+            iconWrapperClass="bg-[#3157C8]/[0.08] border border-[#3157C8]/20"
             status={
-              <span className="text-xs font-mono font-semibold text-[#2554C7] tabular-nums">
+              <span className="text-xs font-mono font-semibold text-[#3157C8] tabular-nums">
                 {activePercent}% active
               </span>
             }
             indicator={
-              <div className="w-full h-2 bg-[#F1F4F9] rounded-full overflow-hidden flex">
+              <div className="w-full h-1.5 bg-[#F0EFEA] rounded-full overflow-hidden flex">
                 <div
-                  className="h-full bg-[#2554C7] transition-all duration-200"
+                  className="h-full bg-[#3157C8] transition-all duration-200"
                   style={{ width: `${activePercent}%` }}
                   title={`Active: ${activeInterns}`}
                 />
                 {trialPercent > 0 && (
                   <div
-                    className="h-full bg-[#6D54CF] transition-all duration-200"
+                    className="h-full bg-[#8B78D8] transition-all duration-200"
                     style={{ width: `${trialPercent}%` }}
                     title={`In Trial: ${trialInterns}`}
                   />
                 )}
                 {completedPercent > 0 && (
                   <div
-                    className="h-full bg-[#127A5A] transition-all duration-200"
+                    className="h-full bg-[#168568] transition-all duration-200"
                     style={{ width: `${completedPercent}%` }}
                     title={`Completed: ${completedInterns}`}
                   />
@@ -307,8 +311,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             label="Today's Attendance"
             value={clockedInToday}
             subValue={`/ ${activeCohort.length} active`}
-            icon={<CalendarClock className="w-4 h-4 text-[#127A5A]" />}
-            iconWrapperClass="bg-[#127A5A]/[0.08] border border-[#127A5A]/20"
+            icon={<CalendarClock className="w-4 h-4 text-[#168568]" />}
+            iconWrapperClass="bg-[#168568]/[0.08] border border-[#168568]/20"
             status={
               <StatusText
                 variant="inline"
@@ -317,13 +321,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               />
             }
             indicator={
-              <div className="relative w-full h-2 bg-[#F1F4F9] rounded-full overflow-hidden">
+              <div className="relative w-full h-1.5 bg-[#F0EFEA] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[#127A5A] rounded-full transition-all duration-200"
+                  className="h-full bg-[#168568] rounded-full transition-all duration-200"
                   style={{ width: `${Math.min(100, attendancePresentPercent)}%` }}
                 />
                 <span
-                  className="absolute top-0 bottom-0 w-px bg-[#0F1728]/25"
+                  className="absolute top-0 bottom-0 w-px bg-[#17233B]/30"
                   style={{ left: '90%' }}
                   title="90% attendance benchmark"
                   aria-hidden="true"
@@ -334,13 +338,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             onClick={() => onNavigate('admin-attendance')}
           />
 
-          {/* 3. Pending Report Reviews — operational urgency gauge */}
+          {/* 3. Pending Report Reviews — featured operational priority KPI */}
           <KpiCard
+            variant="featured"
             label="Pending Report Reviews"
             value={pendingReports}
             subValue="queued"
-            icon={<FileCheck className="w-4 h-4 text-[#B46914]" />}
-            iconWrapperClass="bg-[#B46914]/[0.10] border border-[#B46914]/25"
+            icon={<FileCheck className="w-4 h-4 text-[#A87224]" />}
+            iconWrapperClass="bg-[#C58A36]/[0.12] border border-[#C58A36]/25"
             status={
               <StatusText
                 variant="inline"
@@ -349,22 +354,22 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               />
             }
             indicator={
-              <div className="w-full h-2 bg-[#F1F4F9] rounded-full overflow-hidden flex">
+              <div className="w-full h-1.5 bg-[#F0EFEA] rounded-full overflow-hidden flex">
                 <div
-                  className="h-full bg-[#2554C7] transition-all duration-200"
+                  className="h-full bg-[#3157C8] transition-all duration-200"
                   style={{ width: `${reportClearPercent}%` }}
                   title={`${reportClearPercent}% reviewed`}
                 />
                 {pendingReports > 0 && (
                   <div
-                    className="h-full bg-[#B46914] transition-all duration-200"
+                    className="h-full bg-[#C58A36] transition-all duration-200"
                     style={{ width: `${Math.max(0, 100 - reportClearPercent)}%` }}
                     title={`${pendingReports} awaiting review`}
                   />
                 )}
               </div>
             }
-            footer={`${pendingWeekly} weekly · ${incompletePacks} incomplete packs`}
+            footer={`${pendingWeekly} weekly · ${incompletePacks} incomplete packs (${incompletePackPercent}%)`}
             onClick={() => onNavigate('admin-daily-reports')}
           />
 
@@ -373,8 +378,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             label="Trial & Documents"
             value={awaitingTrials}
             subValue="awaiting"
-            icon={<UserCheck className="w-4 h-4 text-[#6D54CF]" />}
-            iconWrapperClass="bg-[#6D54CF]/[0.10] border border-[#6D54CF]/25"
+            icon={<UserCheck className="w-4 h-4 text-[#8B78D8]" />}
+            iconWrapperClass="bg-[#8B78D8]/[0.12] border border-[#8B78D8]/25"
             status={
               <StatusText
                 variant="inline"
@@ -383,9 +388,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               />
             }
             indicator={
-              <div className="relative w-full h-2 bg-[#F1F4F9] rounded-full overflow-hidden">
+              <div className="relative w-full h-1.5 bg-[#F0EFEA] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[#6D54CF] rounded-full transition-all duration-200"
+                  className="h-full bg-[#8B78D8] rounded-full transition-all duration-200"
                   style={{ width: `${Math.min(100, docIssuedPercent)}%` }}
                 />
               </div>
@@ -394,108 +399,21 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             onClick={() => onNavigate('admin-trials')}
           />
         </section>
-
-        {/* Unified Cohort Lifecycle & Pack Readiness Bar */}
-        <SurfaceCard padding="none" className="overflow-hidden">
-          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#EEF1F6]">
-            <div className="p-4 sm:px-5 sm:py-4 border-r lg:border-r-0 border-[#EEF1F6]">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11.5px] font-medium uppercase tracking-[0.04em] text-[#667085]">
-                  Active Interns
-                </span>
-                <span className="w-2 h-2 rounded-xs bg-[#2554C7]" aria-hidden="true" />
-              </div>
-              <div className="mt-1.5 flex items-baseline justify-between gap-2 tabular-nums">
-                <span className="text-xl font-semibold font-mono text-[#0F1728]">
-                  {activeInterns}
-                </span>
-                <span className="text-xs font-mono text-[#667085]">{activePercent}%</span>
-              </div>
-              <div className="mt-2 w-full h-1 bg-[#F1F4F9] rounded-full overflow-hidden">
-                <div className="h-full bg-[#2554C7] rounded-full" style={{ width: `${activePercent}%` }} />
-              </div>
-            </div>
-
-            <div className="p-4 sm:px-5 sm:py-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11.5px] font-medium uppercase tracking-[0.04em] text-[#667085]">
-                  Interns In Trial
-                </span>
-                <span className="w-2 h-2 rounded-xs bg-[#6D54CF]" aria-hidden="true" />
-              </div>
-              <div className="mt-1.5 flex items-baseline justify-between gap-2 tabular-nums">
-                <span className="text-xl font-semibold font-mono text-[#5A42B8]">
-                  {trialInterns}
-                </span>
-                <span className="text-xs font-mono text-[#667085]">{trialPercent}%</span>
-              </div>
-              <div className="mt-2 w-full h-1 bg-[#F1F4F9] rounded-full overflow-hidden">
-                <div className="h-full bg-[#6D54CF] rounded-full" style={{ width: `${trialPercent}%` }} />
-              </div>
-            </div>
-
-            <div className="p-4 sm:px-5 sm:py-4 border-r lg:border-r-0 border-[#EEF1F6]">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11.5px] font-medium uppercase tracking-[0.04em] text-[#667085]">
-                  Completed
-                </span>
-                <span className="w-2 h-2 rounded-xs bg-[#127A5A]" aria-hidden="true" />
-              </div>
-              <div className="mt-1.5 flex items-baseline justify-between gap-2 tabular-nums">
-                <span className="text-xl font-semibold font-mono text-[#127A5A]">
-                  {completedInterns}
-                </span>
-                <span className="text-xs font-mono text-[#667085]">
-                  {totalInterns > 0 ? Math.round((completedInterns / totalInterns) * 100) : 0}%
-                </span>
-              </div>
-              <div className="mt-2 w-full h-1 bg-[#F1F4F9] rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-[#127A5A] rounded-full"
-                  style={{
-                    width: `${totalInterns > 0 ? Math.round((completedInterns / totalInterns) * 100) : 0}%`,
-                  }}
-                />
-              </div>
-            </div>
-
-            <div className="p-4 sm:px-5 sm:py-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11.5px] font-medium uppercase tracking-[0.04em] text-[#667085]">
-                  Incomplete Packs
-                </span>
-                <span className="w-2 h-2 rounded-xs bg-[#B46914]" aria-hidden="true" />
-              </div>
-              <div className="mt-1.5 flex items-baseline justify-between gap-2 tabular-nums">
-                <span className="text-xl font-semibold font-mono text-[#9C5B11]">
-                  {incompletePacks}
-                </span>
-                <span className="text-xs font-mono text-[#667085]">{incompletePackPercent}%</span>
-              </div>
-              <div className="mt-2 w-full h-1 bg-[#F1F4F9] rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-[#B46914] rounded-full"
-                  style={{ width: `${incompletePackPercent}%` }}
-                />
-              </div>
-            </div>
-          </div>
-        </SurfaceCard>
       </div>
 
       {/* Section 2: Urgent Operations & Cohort Analytics */}
-      <div className="pt-6 border-t border-[#E2E6EE]">
+      <div className="pt-6 border-t border-[#E8E8E5]">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h2 className="font-display text-xs font-semibold uppercase tracking-[0.08em] text-[#667085]">
+          <h2 className="font-display text-xs font-semibold uppercase tracking-[0.08em] text-[#68738A]">
             Urgent Operations &amp; Cohort Analytics
           </h2>
-          <span className="text-xs font-mono font-medium text-[#0F1728] tabular-nums">
+          <span className="text-xs font-mono font-medium text-[#17233B] tabular-nums">
             {totalUrgentActions} action item{totalUrgentActions === 1 ? '' : 's'} requiring review
           </span>
         </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-          {/* Pending Reviews & Urgent Operational Queues (Left for immediate first-read focus) */}
+          {/* Pending Reviews & Urgent Operational Queues */}
           <div className="xl:col-span-5 flex flex-col">
             <SurfaceCard className="flex flex-col justify-between flex-1">
               <div>
@@ -506,8 +424,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     <span
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-mono font-semibold tabular-nums ${
                         totalUrgentActions > 0
-                          ? 'bg-[#B46914]/[0.08] border-[#B46914]/25 text-[#9C5B11]'
-                          : 'bg-[#127A5A]/[0.07] border-[#127A5A]/22 text-[#127A5A]'
+                          ? 'bg-[#C58A36]/[0.10] border-[#C58A36]/25 text-[#A87224]'
+                          : 'bg-[#168568]/[0.08] border-[#168568]/22 text-[#168568]'
                       }`}
                     >
                       <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
@@ -516,17 +434,17 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   }
                 />
 
-                <ul className="divide-y divide-[#EEF1F6] mt-1">
+                <ul className="divide-y divide-[#EFEFE9] mt-1">
                   {/* Daily Report Reviews Queue */}
                   <li className="py-2.5">
                     <button
                       type="button"
                       onClick={() => onNavigate('admin-daily-reports')}
-                      className="w-full text-left flex items-start justify-between gap-3 group cursor-pointer hover:bg-[#F7F8FA] -mx-2 px-2 py-2 rounded-lg transition-colors"
+                      className="w-full text-left flex items-start justify-between gap-3 group cursor-pointer hover:bg-[#FAF9F6] -mx-2 px-2 py-2 rounded-lg transition-colors"
                     >
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="text-sm font-semibold text-[#0F1728] group-hover:text-[#2554C7] transition-colors">
+                          <span className="text-sm font-semibold text-[#17233B] group-hover:text-[#3157C8] transition-colors">
                             Daily Report Reviews
                           </span>
                           <StatusText
@@ -535,7 +453,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                             tone={pendingReports > 0 ? 'warning' : 'success'}
                           />
                         </div>
-                        <p className="text-xs text-[#667085] mt-1 leading-relaxed">
+                        <p className="font-support text-xs text-[#68738A] mt-1 leading-relaxed">
                           {pendingReports > 0
                             ? `${pendingReports} daily log${pendingReports === 1 ? '' : 's'} submitted by interns awaiting feedback.`
                             : 'All submitted daily reports have been reviewed.'}
@@ -544,12 +462,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                       <div className="flex items-center gap-2.5 shrink-0 pt-0.5">
                         <span
                           className={`text-sm font-mono font-semibold tabular-nums ${
-                            pendingReports > 0 ? 'text-[#9C5B11]' : 'text-[#127A5A]'
+                            pendingReports > 0 ? 'text-[#A87224]' : 'text-[#168568]'
                           }`}
                         >
                           {pendingReports}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-[#2554C7] group-hover:translate-x-0.5 transition-transform">
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-[#3157C8] group-hover:translate-x-0.5 transition-transform">
                           <span>Review</span>
                           <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                         </span>
@@ -562,11 +480,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onNavigate('admin-trials')}
-                      className="w-full text-left flex items-start justify-between gap-3 group cursor-pointer hover:bg-[#F7F8FA] -mx-2 px-2 py-2 rounded-lg transition-colors"
+                      className="w-full text-left flex items-start justify-between gap-3 group cursor-pointer hover:bg-[#FAF9F6] -mx-2 px-2 py-2 rounded-lg transition-colors"
                     >
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="text-sm font-semibold text-[#0F1728] group-hover:text-[#2554C7] transition-colors">
+                          <span className="text-sm font-semibold text-[#17233B] group-hover:text-[#3157C8] transition-colors">
                             Trial Evaluation Decisions
                           </span>
                           <StatusText
@@ -575,19 +493,19 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                             tone={awaitingTrials > 0 ? 'warning' : 'success'}
                           />
                         </div>
-                        <p className="text-xs text-[#667085] mt-1 leading-relaxed">
+                        <p className="font-support text-xs text-[#68738A] mt-1 leading-relaxed">
                           Offer letters remain locked until Admin confirms trial completion.
                         </p>
                       </div>
                       <div className="flex items-center gap-2.5 shrink-0 pt-0.5">
                         <span
                           className={`text-sm font-mono font-semibold tabular-nums ${
-                            awaitingTrials > 0 ? 'text-[#9C5B11]' : 'text-[#127A5A]'
+                            awaitingTrials > 0 ? 'text-[#A87224]' : 'text-[#168568]'
                           }`}
                         >
                           {awaitingTrials}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-[#2554C7] group-hover:translate-x-0.5 transition-transform">
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-[#3157C8] group-hover:translate-x-0.5 transition-transform">
                           <span>Review</span>
                           <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                         </span>
@@ -600,11 +518,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onNavigate('admin-weekly-submissions')}
-                      className="w-full text-left flex items-start justify-between gap-3 group cursor-pointer hover:bg-[#F7F8FA] -mx-2 px-2 py-2 rounded-lg transition-colors"
+                      className="w-full text-left flex items-start justify-between gap-3 group cursor-pointer hover:bg-[#FAF9F6] -mx-2 px-2 py-2 rounded-lg transition-colors"
                     >
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="text-sm font-semibold text-[#0F1728] group-hover:text-[#2554C7] transition-colors">
+                          <span className="text-sm font-semibold text-[#17233B] group-hover:text-[#3157C8] transition-colors">
                             Incomplete Weekly Packs
                           </span>
                           <StatusText
@@ -613,7 +531,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                             tone={incompletePacks > 0 ? 'danger' : 'success'}
                           />
                         </div>
-                        <p className="text-xs text-[#667085] mt-1 leading-relaxed">
+                        <p className="font-support text-xs text-[#68738A] mt-1 leading-relaxed">
                           {incompletePacks > 0
                             ? incompletePacksList
                                 .map((w) => `Week ${w.weekNumber} (${w.internName})`)
@@ -624,12 +542,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                       <div className="flex items-center gap-2.5 shrink-0 pt-0.5">
                         <span
                           className={`text-sm font-mono font-semibold tabular-nums ${
-                            incompletePacks > 0 ? 'text-[#B43232]' : 'text-[#127A5A]'
+                            incompletePacks > 0 ? 'text-[#B54147]' : 'text-[#168568]'
                           }`}
                         >
                           {incompletePacks}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-[#2554C7] group-hover:translate-x-0.5 transition-transform">
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-[#3157C8] group-hover:translate-x-0.5 transition-transform">
                           <span>Inspect</span>
                           <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                         </span>
@@ -642,11 +560,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onNavigate('admin-attendance')}
-                      className="w-full text-left flex items-start justify-between gap-3 group cursor-pointer hover:bg-[#F7F8FA] -mx-2 px-2 py-2 rounded-lg transition-colors"
+                      className="w-full text-left flex items-start justify-between gap-3 group cursor-pointer hover:bg-[#FAF9F6] -mx-2 px-2 py-2 rounded-lg transition-colors"
                     >
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="text-sm font-semibold text-[#0F1728] group-hover:text-[#2554C7] transition-colors">
+                          <span className="text-sm font-semibold text-[#17233B] group-hover:text-[#3157C8] transition-colors">
                             Attendance &amp; Leave Requests
                           </span>
                           <StatusText
@@ -655,19 +573,19 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                             tone={pendingAttendanceRequests > 0 ? 'info' : 'success'}
                           />
                         </div>
-                        <p className="text-xs text-[#667085] mt-1 leading-relaxed">
+                        <p className="font-support text-xs text-[#68738A] mt-1 leading-relaxed">
                           Review leave applications and time-log correction requests.
                         </p>
                       </div>
                       <div className="flex items-center gap-2.5 shrink-0 pt-0.5">
                         <span
                           className={`text-sm font-mono font-semibold tabular-nums ${
-                            pendingAttendanceRequests > 0 ? 'text-[#2554C7]' : 'text-[#127A5A]'
+                            pendingAttendanceRequests > 0 ? 'text-[#3157C8]' : 'text-[#168568]'
                           }`}
                         >
                           {pendingAttendanceRequests}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-[#2554C7] group-hover:translate-x-0.5 transition-transform">
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-[#3157C8] group-hover:translate-x-0.5 transition-transform">
                           <span>Review</span>
                           <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                         </span>
@@ -677,15 +595,15 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 </ul>
               </div>
 
-              <div className="mt-3 pt-3.5 border-t border-[#EEF1F6] flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="text-[#667085] inline-flex items-center gap-1.5 tabular-nums">
-                  <FolderCog className="w-3.5 h-3.5 text-[#2554C7]" aria-hidden="true" />
+              <div className="mt-3 pt-3.5 border-t border-[#EFEFE9] flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="text-[#68738A] inline-flex items-center gap-1.5 tabular-nums">
+                  <FolderCog className="w-3.5 h-3.5 text-[#3157C8]" aria-hidden="true" />
                   <span>{issuedDocuments} official documents issued</span>
                 </span>
                 <button
                   type="button"
                   onClick={() => onNavigate('admin-documents')}
-                  className="inline-flex items-center gap-1 font-medium text-[#2554C7] hover:text-[#1D44A6] cursor-pointer"
+                  className="inline-flex items-center gap-1 font-medium text-[#3157C8] hover:text-[#2646A8] cursor-pointer"
                 >
                   <span>Documents Center</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -694,33 +612,33 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             </SurfaceCard>
           </div>
 
-          {/* Cohort Attendance & Submission Compliance Chart */}
+          {/* Cohort Attendance & Submission Compliance Responsive SVG Chart */}
           <div className="xl:col-span-7 flex flex-col">
             <ChartContainer
               title="Cohort Attendance & Deliverable Compliance"
               subtitle="Weekly average attendance % vs weekly submission completion %"
               className="flex-1"
               headerAction={
-                <div className="flex flex-wrap items-center gap-4 text-xs text-[#667085]">
+                <div className="flex flex-wrap items-center gap-4 text-xs text-[#68738A]">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-xs bg-[#2554C7]" aria-hidden="true" />
+                    <span className="w-2.5 h-2.5 rounded-[2px] bg-[#3157C8]" aria-hidden="true" />
                     Attendance %
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-xs bg-[#6D54CF]" aria-hidden="true" />
+                    <span className="w-2.5 h-2.5 rounded-[2px] bg-[#8B78D8]" aria-hidden="true" />
                     Submissions %
                   </span>
                 </div>
               }
               footer={
                 <>
-                  <span className="text-[#667085]">
+                  <span className="font-support text-[#68738A]">
                     Hover or select a week pair to inspect cohort compliance rates
                   </span>
                   <button
                     type="button"
                     onClick={() => onNavigate('admin-performance')}
-                    className="inline-flex items-center gap-1 font-medium text-[#2554C7] hover:text-[#1D44A6] cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-1 font-medium text-[#3157C8] hover:text-[#2646A8] cursor-pointer whitespace-nowrap"
                   >
                     <span>Performance analytics</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
@@ -729,111 +647,216 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               }
             >
               {/* Clean Inline Week Readout Strip */}
-              <div className="py-3 border-b border-[#EEF1F6] flex flex-wrap items-center justify-between gap-3">
+              <div className="py-3 border-b border-[#EFEFE9] flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 text-xs">
-                  <span className="font-semibold text-[#0F1728]">{selectedWeekPoint.label}</span>
-                  <span className="text-[#CBD3E1]" aria-hidden="true">·</span>
-                  <span className="text-[#667085]">Cohort Weekly Benchmark</span>
+                  <span className="font-semibold text-[#17233B]">{selectedWeekPoint.label}</span>
+                  <span className="text-[#D2D4CE]" aria-hidden="true">·</span>
+                  <span className="text-[#68738A]">Cohort Weekly Benchmark</span>
                 </div>
                 <div className="flex items-center gap-4 text-xs font-mono tabular-nums">
-                  <span className="text-[#2554C7] font-semibold">
+                  <span className="text-[#3157C8] font-semibold">
                     {selectedWeekPoint.attendance}%{' '}
-                    <span className="text-[#667085] font-normal">attendance</span>
+                    <span className="text-[#68738A] font-normal">attendance</span>
                   </span>
-                  <span className="text-[#CBD3E1]" aria-hidden="true">|</span>
-                  <span className="text-[#5A42B8] font-semibold">
+                  <span className="text-[#D2D4CE]" aria-hidden="true">|</span>
+                  <span className="text-[#6F5CC4] font-semibold">
                     {selectedWeekPoint.submissions}%{' '}
-                    <span className="text-[#667085] font-normal">submissions</span>
+                    <span className="text-[#68738A] font-normal">submissions</span>
                   </span>
                 </div>
               </div>
 
               <div className="mt-4 flex-1 flex flex-col justify-end">
-                <div className="relative h-56 flex items-end justify-between gap-2 sm:gap-4 pt-7 pb-2 pl-7 sm:pl-9 pr-1 border-b border-[#E2E6EE]">
-                  {/* Horizontal reference grid lines */}
-                  <div className="absolute inset-x-0 top-7 bottom-2 pointer-events-none flex flex-col justify-between">
-                    {[100, 75, 50, 25].map((pct) => (
-                      <div key={pct} className="w-full border-t border-dashed border-[#E2E6EE] relative">
-                        <span className="-top-2 left-0 absolute text-[10px] font-mono tabular-nums text-[#8A94A6] bg-white pr-1.5">
-                          {pct}%
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+                {(() => {
+                  const svgW = 540;
+                  const svgH = 216;
+                  const padL = 38;
+                  const padR = 16;
+                  const padT = 22;
+                  const padB = 30;
+                  const plotW = svgW - padL - padR;
+                  const plotH = svgH - padT - padB;
+                  const baseY = padT + plotH;
+                  const targetY = baseY - 0.9 * plotH;
+                  const yTicks = [100, 75, 50, 25];
+                  const slotWidth = plotW / Math.max(1, WEEKLY_COHORT_CHART.length);
+                  const singleBarW = Math.min(18, slotWidth * 0.24);
+                  const barGap = 4;
 
-                  {/* 90% Target benchmark line */}
-                  <div
-                    className="absolute left-7 sm:left-9 right-0 border-t border-[#2554C7]/35 pointer-events-none z-0"
-                    style={{ bottom: `calc(8px + ${(90 / 100) * 148}px)` }}
-                  >
-                    <span className="hidden sm:inline-block -top-4 right-0 absolute text-[10px] font-mono text-[#2554C7] bg-white px-1">
-                      Target 90%
-                    </span>
-                  </div>
-
-                  {WEEKLY_COHORT_CHART.map((wk) => {
-                    const isSelected = wk.label === selectedWeekPoint.label;
-                    return (
-                      <button
-                        key={wk.label}
-                        type="button"
-                        onMouseEnter={() => setSelectedChartWeek(wk.label)}
-                        onFocus={() => setSelectedChartWeek(wk.label)}
-                        onClick={() => setSelectedChartWeek(wk.label)}
-                        className="relative z-10 flex-1 h-full flex flex-col items-center justify-end group cursor-pointer focus:outline-none"
-                        aria-label={`${wk.label}: ${wk.attendance}% attendance, ${wk.submissions}% submissions`}
-                      >
-                        <div
-                          className={`text-[10px] font-mono tabular-nums mb-1.5 transition-opacity ${
-                            isSelected ? 'opacity-100 font-semibold text-[#0F1728]' : 'opacity-0 group-hover:opacity-100 text-[#667085]'
-                          }`}
-                        >
-                          {wk.attendance}/{wk.submissions}
-                        </div>
-                        <div className="w-full flex items-end justify-center gap-1.5 h-[148px]">
-                          <div className="w-3.5 sm:w-4.5 h-full rounded-t-[4px] bg-[#F3F5F9] flex items-end overflow-hidden">
-                            <div
-                              className={`w-full rounded-t-[4px] transition-all duration-150 ${
-                                isSelected
-                                  ? 'bg-[#2554C7]'
-                                  : 'bg-[#2554C7]/75 group-hover:bg-[#2554C7]'
-                              }`}
-                              style={{ height: `${wk.attendance}%` }}
-                              title={`${wk.label} Attendance: ${wk.attendance}%`}
+                  return (
+                    <svg
+                      viewBox={`0 0 ${svgW} ${svgH}`}
+                      className="w-full h-56 overflow-visible"
+                      role="img"
+                      aria-label="Cohort weekly attendance and submission compliance chart"
+                    >
+                      {/* Y-axis horizontal dashed gridlines */}
+                      {yTicks.map((pct) => {
+                        const y = baseY - (pct / 100) * plotH;
+                        return (
+                          <g key={pct}>
+                            <line
+                              x1={padL}
+                              x2={svgW - padR}
+                              y1={y}
+                              y2={y}
+                              stroke="#E8E8E5"
+                              strokeDasharray="3 3"
                             />
-                          </div>
-                          <div className="w-3.5 sm:w-4.5 h-full rounded-t-[4px] bg-[#F3F5F9] flex items-end overflow-hidden">
-                            <div
-                              className={`w-full rounded-t-[4px] transition-all duration-150 ${
-                                isSelected
-                                  ? 'bg-[#6D54CF]'
-                                  : 'bg-[#6D54CF]/75 group-hover:bg-[#6D54CF]'
-                              }`}
-                              style={{ height: `${wk.submissions}%` }}
-                              title={`${wk.label} Submissions: ${wk.submissions}%`}
-                            />
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
+                            <text
+                              x={padL - 8}
+                              y={y + 3.5}
+                              textAnchor="end"
+                              fontSize="10"
+                              fill="#68738A"
+                              className="font-mono tabular-nums"
+                            >
+                              {pct}%
+                            </text>
+                          </g>
+                        );
+                      })}
 
-                <div className="flex items-center justify-between gap-2 sm:gap-4 pl-7 sm:pl-9 pr-1 pt-2.5">
-                  {WEEKLY_COHORT_CHART.map((wk) => {
-                    const isSelected = wk.label === selectedWeekPoint.label;
-                    return (
-                      <div
-                        key={wk.label}
-                        className={`flex-1 text-center text-xs tabular-nums ${
-                          isSelected ? 'font-semibold text-[#0F1728]' : 'text-[#667085]'
-                        }`}
+                      {/* Baseline axis */}
+                      <line x1={padL} x2={svgW - padR} y1={baseY} y2={baseY} stroke="#E8E8E5" strokeWidth="1" />
+
+                      {/* 90% Target benchmark line */}
+                      <line
+                        x1={padL}
+                        x2={svgW - padR}
+                        y1={targetY}
+                        y2={targetY}
+                        stroke="#3157C8"
+                        strokeOpacity="0.45"
+                        strokeDasharray="4 3"
+                      />
+                      <rect x={svgW - padR - 64} y={targetY - 14} width={64} height={13} fill="#FFFFFF" />
+                      <text
+                        x={svgW - padR}
+                        y={targetY - 4}
+                        textAnchor="end"
+                        fontSize="9.5"
+                        fontWeight="600"
+                        fill="#3157C8"
+                        className="font-mono"
                       >
-                        {wk.label}
-                      </div>
-                    );
-                  })}
-                </div>
+                        Target 90%
+                      </text>
+
+                      {/* Grouped Bars */}
+                      {WEEKLY_COHORT_CHART.map((wk, idx) => {
+                        const isSelected = wk.label === selectedWeekPoint.label;
+                        const centerX = padL + slotWidth * idx + slotWidth / 2;
+                        const groupW = singleBarW * 2 + barGap;
+                        const leftBarX = centerX - groupW / 2;
+                        const rightBarX = leftBarX + singleBarW + barGap;
+
+                        const attH = (Math.max(4, Math.min(100, wk.attendance)) / 100) * plotH;
+                        const subH = (Math.max(4, Math.min(100, wk.submissions)) / 100) * plotH;
+                        const attY = baseY - attH;
+                        const subY = baseY - subH;
+
+                        return (
+                          <g
+                            key={wk.label}
+                            tabIndex={0}
+                            role="button"
+                            aria-label={`${wk.label}: ${wk.attendance}% attendance, ${wk.submissions}% submissions`}
+                            onMouseEnter={() => setSelectedChartWeek(wk.label)}
+                            onFocus={() => setSelectedChartWeek(wk.label)}
+                            onClick={() => setSelectedChartWeek(wk.label)}
+                            className="cursor-pointer focus:outline-none"
+                          >
+                            {/* Hit target */}
+                            <rect
+                              x={padL + slotWidth * idx}
+                              y={padT}
+                              width={slotWidth}
+                              height={plotH + padB}
+                              fill="transparent"
+                            />
+
+                            {/* Hover / Active Backdrop */}
+                            {isSelected && (
+                              <rect
+                                x={leftBarX - 5}
+                                y={padT}
+                                width={groupW + 10}
+                                height={plotH}
+                                rx={6}
+                                fill="#F5F4F0"
+                                fillOpacity="0.65"
+                              />
+                            )}
+
+                            {/* Background tracks */}
+                            <rect
+                              x={leftBarX}
+                              y={padT}
+                              width={singleBarW}
+                              height={plotH}
+                              rx={3.5}
+                              fill="#F5F4F0"
+                            />
+                            <rect
+                              x={rightBarX}
+                              y={padT}
+                              width={singleBarW}
+                              height={plotH}
+                              rx={3.5}
+                              fill="#F5F4F0"
+                            />
+
+                            {/* Attendance % bar */}
+                            <rect
+                              x={leftBarX}
+                              y={attY}
+                              width={singleBarW}
+                              height={attH}
+                              rx={3.5}
+                              fill={isSelected ? '#3157C8' : 'rgba(49, 87, 200, 0.78)'}
+                            />
+
+                            {/* Submissions % bar */}
+                            <rect
+                              x={rightBarX}
+                              y={subY}
+                              width={singleBarW}
+                              height={subH}
+                              rx={3.5}
+                              fill={isSelected ? '#8B78D8' : 'rgba(139, 120, 216, 0.78)'}
+                            />
+
+                            {/* Value pair readout */}
+                            <text
+                              x={centerX}
+                              y={Math.min(attY, subY) - 6}
+                              textAnchor="middle"
+                              fontSize="10"
+                              fontWeight={isSelected ? '600' : '500'}
+                              fill={isSelected ? '#17233B' : '#68738A'}
+                              className="font-mono tabular-nums"
+                            >
+                              {wk.attendance}/{wk.submissions}
+                            </text>
+
+                            {/* X-axis label */}
+                            <text
+                              x={centerX}
+                              y={baseY + 19}
+                              textAnchor="middle"
+                              fontSize="11.5"
+                              fontWeight={isSelected ? '600' : '400'}
+                              fill={isSelected ? '#17233B' : '#68738A'}
+                            >
+                              {wk.label}
+                            </text>
+                          </g>
+                        );
+                      })}
+                    </svg>
+                  );
+                })()}
               </div>
             </ChartContainer>
           </div>
@@ -841,9 +864,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       </div>
 
       {/* Section 3: Recent Audit Trail & Quick Management Actions */}
-      <div className="pt-6 border-t border-[#E2E6EE]">
+      <div className="pt-6 border-t border-[#E8E8E5]">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-display text-xs font-semibold uppercase tracking-[0.08em] text-[#667085]">
+          <h2 className="font-display text-xs font-semibold uppercase tracking-[0.08em] text-[#68738A]">
             Audit Activity &amp; Management Actions
           </h2>
         </div>
@@ -858,7 +881,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigate('admin-audit-logs')}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2554C7] hover:text-[#1D44A6] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#3157C8] hover:text-[#2646A8] cursor-pointer"
                   >
                     <ClipboardCheck className="w-3.5 h-3.5" />
                     <span>Full Audit Logs</span>
@@ -867,7 +890,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               />
 
               {auditLogs.length > 0 ? (
-                <div className="divide-y divide-[#EEF1F6]">
+                <div className="divide-y divide-[#EFEFE9]">
                   {auditLogs.slice(0, 4).map((log) => (
                     <div
                       key={log.id}
@@ -875,19 +898,19 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     >
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-medium text-[#0F1728]">{log.action}</span>
-                          <span className="text-[#CBD3E1]" aria-hidden="true">·</span>
-                          <span className="text-xs font-medium text-[#2554C7]">
+                          <span className="text-sm font-medium text-[#17233B]">{log.action}</span>
+                          <span className="text-[#D2D4CE]" aria-hidden="true">·</span>
+                          <span className="text-xs font-medium text-[#3157C8]">
                             {log.relatedRecord}
                           </span>
                         </div>
-                        <p className="text-xs text-[#667085] mt-1 leading-relaxed">
+                        <p className="font-support text-xs text-[#68738A] mt-1 leading-relaxed">
                           {log.description}
                         </p>
                       </div>
-                      <div className="text-xs text-[#667085] sm:text-right tabular-nums shrink-0">
-                        <div className="font-medium text-[#0F1728]">{log.actor}</div>
-                        <div className="font-mono text-[11px] text-[#8A94A6] mt-0.5">{log.timestamp}</div>
+                      <div className="text-xs text-[#68738A] sm:text-right tabular-nums shrink-0">
+                        <div className="font-medium text-[#17233B]">{log.actor}</div>
+                        <div className="font-mono text-[11px] text-[#68738A] mt-0.5">{log.timestamp}</div>
                       </div>
                     </div>
                   ))}
@@ -895,7 +918,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               ) : (
                 <div className="mt-4">
                   <EmptyState
-                    icon={<ClipboardCheck className="w-5 h-5 text-[#667085]" />}
+                    icon={<ClipboardCheck className="w-5 h-5 text-[#68738A]" />}
                     title="No admin activities logged"
                     description="Administrative approvals, document updates, and review actions will appear here."
                   />
@@ -912,69 +935,69 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   description="Direct jumps to high-frequency administrative consoles"
                 />
 
-                <div className="divide-y divide-[#EEF1F6] mt-1">
+                <div className="divide-y divide-[#EFEFE9] mt-1">
                   <button
                     type="button"
                     onClick={() => onNavigate('admin-interns')}
-                    className="w-full py-3 flex items-center justify-between gap-3 text-left group cursor-pointer hover:bg-[#F7F8FA] -mx-2 px-2 rounded-lg transition-colors"
+                    className="w-full py-3 flex items-center justify-between gap-3 text-left group cursor-pointer hover:bg-[#FAF9F6] -mx-2 px-2 rounded-lg transition-colors"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-[#0F1728] group-hover:text-[#2554C7] transition-colors">
+                      <p className="text-sm font-medium text-[#17233B] group-hover:text-[#3157C8] transition-colors">
                         Intern Directory &amp; Profiles
                       </p>
-                      <p className="text-xs text-[#667085] mt-0.5">
+                      <p className="font-support text-xs text-[#68738A] mt-0.5">
                         Manage cohort assignments, mentors, and statuses
                       </p>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-[#8A94A6] group-hover:text-[#2554C7] shrink-0 transition-colors" />
+                    <ArrowRight className="w-4 h-4 text-[#68738A] group-hover:text-[#3157C8] shrink-0 transition-colors" />
                   </button>
 
                   <button
                     type="button"
                     onClick={() => onNavigate('admin-task-builder')}
-                    className="w-full py-3 flex items-center justify-between gap-3 text-left group cursor-pointer hover:bg-[#F7F8FA] -mx-2 px-2 rounded-lg transition-colors"
+                    className="w-full py-3 flex items-center justify-between gap-3 text-left group cursor-pointer hover:bg-[#FAF9F6] -mx-2 px-2 rounded-lg transition-colors"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-[#0F1728] group-hover:text-[#2554C7] transition-colors">
+                      <p className="text-sm font-medium text-[#17233B] group-hover:text-[#3157C8] transition-colors">
                         Weekly Task Builder
                       </p>
-                      <p className="text-xs text-[#667085] mt-0.5">
+                      <p className="font-support text-xs text-[#68738A] mt-0.5">
                         Publish sprint checklists and mandatory deliverables
                       </p>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-[#8A94A6] group-hover:text-[#2554C7] shrink-0 transition-colors" />
+                    <ArrowRight className="w-4 h-4 text-[#68738A] group-hover:text-[#3157C8] shrink-0 transition-colors" />
                   </button>
 
                   <button
                     type="button"
                     onClick={() => onNavigate('admin-documents')}
-                    className="w-full py-3 flex items-center justify-between gap-3 text-left group cursor-pointer hover:bg-[#F7F8FA] -mx-2 px-2 rounded-lg transition-colors"
+                    className="w-full py-3 flex items-center justify-between gap-3 text-left group cursor-pointer hover:bg-[#FAF9F6] -mx-2 px-2 rounded-lg transition-colors"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-[#0F1728] group-hover:text-[#2554C7] transition-colors">
+                      <p className="text-sm font-medium text-[#17233B] group-hover:text-[#3157C8] transition-colors">
                         Documents &amp; Letters
                       </p>
-                      <p className="text-xs text-[#667085] mt-0.5">
+                      <p className="font-support text-xs text-[#68738A] mt-0.5">
                         Issue offer letters and internship certificates
                       </p>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-[#8A94A6] group-hover:text-[#2554C7] shrink-0 transition-colors" />
+                    <ArrowRight className="w-4 h-4 text-[#68738A] group-hover:text-[#3157C8] shrink-0 transition-colors" />
                   </button>
 
                   <button
                     type="button"
                     onClick={() => onNavigate('admin-performance')}
-                    className="w-full py-3 flex items-center justify-between gap-3 text-left group cursor-pointer hover:bg-[#F7F8FA] -mx-2 px-2 rounded-lg transition-colors"
+                    className="w-full py-3 flex items-center justify-between gap-3 text-left group cursor-pointer hover:bg-[#FAF9F6] -mx-2 px-2 rounded-lg transition-colors"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-[#0F1728] group-hover:text-[#2554C7] transition-colors">
+                      <p className="text-sm font-medium text-[#17233B] group-hover:text-[#3157C8] transition-colors">
                         Performance Analytics
                       </p>
-                      <p className="text-xs text-[#667085] mt-0.5">
+                      <p className="font-support text-xs text-[#68738A] mt-0.5">
                         Inspect competency rubrics and cohort velocity
                       </p>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-[#8A94A6] group-hover:text-[#2554C7] shrink-0 transition-colors" />
+                    <ArrowRight className="w-4 h-4 text-[#68738A] group-hover:text-[#3157C8] shrink-0 transition-colors" />
                   </button>
                 </div>
               </div>

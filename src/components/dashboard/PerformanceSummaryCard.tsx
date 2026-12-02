@@ -2,7 +2,6 @@ import React from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { performanceService } from '../../services/performanceService';
 import { InternProfile, PerformanceCompetency, PortalSectionId } from '../../types/portal';
-import { StatusText } from '../common/StatusText';
 import { SectionHeader, SurfaceCard } from '../common/SurfaceCard';
 import { UserAvatar } from '../common/UserAvatar';
 
@@ -33,11 +32,11 @@ export const PerformanceSummaryCard: React.FC<PerformanceSummaryCardProps> = ({
         description="Week 5 competency evaluation · Mentor reviewed"
         action={
           <div className="flex items-baseline gap-2 tabular-nums">
-            <span className="text-2xl leading-none font-semibold font-mono text-[#0F1728]">
+            <span className="text-2xl leading-none font-semibold font-mono text-[#17233B]">
               {compositeScore}
             </span>
-            <span className="text-xs font-mono text-[#667085]">/ 100</span>
-            <span className="text-xs font-mono font-semibold text-[#127A5A] ml-1">
+            <span className="text-xs font-mono text-[#68738A]">/ 100</span>
+            <span className="text-xs font-mono font-semibold text-[#168568] ml-1">
               {deltaLabel}
             </span>
           </div>
@@ -51,27 +50,27 @@ export const PerformanceSummaryCard: React.FC<PerformanceSummaryCardProps> = ({
           return (
             <div key={comp.id}>
               <div className="flex items-center justify-between gap-2 text-[13.5px]">
-                <span className="font-medium text-[#0F1728] truncate">{comp.label}</span>
-                <span className="font-mono tabular-nums text-xs font-semibold text-[#0F1728] shrink-0">
+                <span className="font-medium text-[#17233B] truncate">{comp.label}</span>
+                <span className="font-mono tabular-nums text-xs font-semibold text-[#17233B] shrink-0">
                   {comp.score}
-                  <span className="text-[#667085] font-normal"> / {comp.maxScore}</span>
+                  <span className="text-[#68738A] font-normal"> / {comp.maxScore}</span>
                 </span>
               </div>
-              <div className="mt-1.5 w-full h-2 bg-[#F3F5F9] rounded-full overflow-hidden border border-[#E2E6EE]/70">
+              <div className="mt-1.5 w-full h-2 bg-[#F5F4F0] rounded-full overflow-hidden border border-[#E8E8E5]">
                 <div
                   className={`h-full rounded-full ${
-                    isHighBand ? 'bg-[#2554C7]' : 'bg-[#6D54CF]'
+                    isHighBand ? 'bg-[#3157C8]' : 'bg-[#8B78D8]'
                   }`}
                   style={{ width: `${pct}%` }}
                 />
               </div>
-              <p className="mt-1 text-xs text-[#667085] line-clamp-1">{comp.summary}</p>
+              <p className="font-support mt-1 text-xs text-[#68738A] line-clamp-1">{comp.summary}</p>
             </div>
           );
         })}
       </div>
 
-      <div className="mt-5 pt-4 border-t border-[#EEF1F6] flex items-center justify-between gap-3">
+      <div className="mt-5 pt-4 border-t border-[#EFEFE9] flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <UserAvatar
             src={profile.mentorAvatarUrl}
@@ -80,15 +79,15 @@ export const PerformanceSummaryCard: React.FC<PerformanceSummaryCardProps> = ({
             roundedClass="rounded-lg"
           />
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-[#0F1728] truncate">{profile.mentorName}</p>
-            <p className="text-[11px] text-[#667085] truncate">{profile.mentorRole}</p>
+            <p className="text-xs font-semibold text-[#17233B] truncate">{profile.mentorName}</p>
+            <p className="font-support text-[11px] text-[#68738A] truncate">{profile.mentorRole}</p>
           </div>
         </div>
 
         <button
           type="button"
           onClick={() => onViewPerformance('performance')}
-          className="inline-flex items-center gap-1 text-xs font-medium text-[#2554C7] hover:text-[#1D44A6] cursor-pointer whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1 text-xs font-medium text-[#3157C8] hover:text-[#2646A8] cursor-pointer whitespace-nowrap shrink-0"
         >
           <span>Full breakdown</span>
           <ArrowUpRight className="w-3.5 h-3.5" />

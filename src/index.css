@@ -2,31 +2,31 @@
 
 @theme {
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-support: "DM Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-obsidian-950: #0F1728;
-  --color-navy-900: #0F1B38;
-  --color-cobalt-600: #2554C7;
-  --color-atelier-500: #6D54CF;
-  --color-canvas: #F7F8FA;
-  --color-rail: #F3F5F9;
+  --color-navy-950: #101C36;
+  --color-navy-900: #17233B;
+  --color-royal-600: #3157C8;
+  --color-violet-500: #8B78D8;
+  --color-ivory: #F5F4F0;
+  --color-ivory-soft: #FAF9F6;
   --color-surface: #FFFFFF;
-  --color-ink: #0F1728;
-  --color-body: #344054;
-  --color-muted: #667085;
-  --color-hairline: #E2E6EE;
-  --color-divider: #EEF1F6;
-  --color-success: #127A5A;
-  --color-warning: #B46914;
-  --color-danger: #C23B3B;
+  --color-ink: #17233B;
+  --color-muted: #68738A;
+  --color-border: #E8E8E5;
+  --color-divider: #EFEFE9;
+  --color-success: #168568;
+  --color-warning: #C58A36;
+  --color-danger: #C44F55;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #F7F8FA;
-    color: #0F1728;
+    background-color: #F5F4F0;
+    color: #17233B;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -34,6 +34,10 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
+  }
+
+  .font-support {
+    font-family: var(--font-support);
   }
 
   .tabular-nums {
