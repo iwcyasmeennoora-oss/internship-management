@@ -1,0 +1,6 @@
+{
+  "name": "VIRELEO — Internship Management Portal",
+  "description": "VIRELEO Internship Management Portal for tracking attendance, daily reports, weekly tasks, submissions, and performance milestones.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
