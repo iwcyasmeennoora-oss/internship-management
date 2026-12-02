@@ -31,32 +31,9 @@ import { ProfileView } from './components/views/ProfileView';
 import { SettingsView } from './components/views/SettingsView';
 import { SubmissionsView } from './components/views/SubmissionsView';
 import { WeeklyTasksView } from './components/views/WeeklyTasksView';
-import {
-  SAMPLE_ADMIN_ANNOUNCEMENTS,
-  SAMPLE_ADMIN_DOCUMENTS,
-  SAMPLE_ADMIN_INTERNS,
-  SAMPLE_ADMIN_REPORT_REVIEWS,
-  SAMPLE_ADMIN_RESOURCES,
-  SAMPLE_ADMIN_TASK_PACKS,
-  SAMPLE_ADMIN_TRIALS,
-  SAMPLE_ADMIN_WEEKLY_SUBMISSIONS,
-  SAMPLE_AUDIT_LOGS,
-} from './data/sampleAdminData';
-import { SAMPLE_INTERN_PROFILE, SAMPLE_NOTIFICATIONS } from './data/samplePortalData';
-import {
-  AdminAnnouncementRecord,
-  AdminDailyReportReviewItem,
-  AdminDocumentRecord,
-  AdminInternRecord,
-  AdminLearningResourceRecord,
-  AdminSectionId,
-  AdminTaskPack,
-  AdminTrialRecord,
-  AdminWeeklySubmissionItem,
-  AuditLogEntry,
-  WorkspaceMode,
-} from './types/admin';
-import { InternProfile, PortalNotificationItem, PortalSectionId } from './types/portal';
+import { PortalStateProvider, usePortalState } from './context/PortalStateContext';
+import { AdminSectionId, WorkspaceMode } from './types/admin';
+import { PortalSectionId } from './types/portal';
 
 const VALID_INTERN_IDS = new Set<PortalSectionId>(
   PORTAL_NAV_ITEMS.map((item) => item.id)
@@ -114,7 +91,7 @@ function parseLocationRoute(): {
   };
 }
 
-export default function App() {
+function PortalShell() {
   const initialRoute = parseLocationRoute();
 
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>(initialRoute.mode);
@@ -125,38 +102,35 @@ export default function App() {
     initialRoute.adminSection
   );
 
-  // Intern Portal Local Demo State (Phase 1 & 2)
-  const [internProfile, setInternProfile] = useState<InternProfile>(() => SAMPLE_INTERN_PROFILE);
-  const [notifications, setNotifications] = useState<PortalNotificationItem[]>(
-    () => SAMPLE_NOTIFICATIONS
-  );
-
-  // Admin Portal Local Demo State (Phase 3)
-  const [adminInterns, setAdminInterns] = useState<AdminInternRecord[]>(
-    () => SAMPLE_ADMIN_INTERNS
-  );
-  const [adminReports, setAdminReports] = useState<AdminDailyReportReviewItem[]>(
-    () => SAMPLE_ADMIN_REPORT_REVIEWS
-  );
-  const [adminTaskPacks, setAdminTaskPacks] = useState<AdminTaskPack[]>(
-    () => SAMPLE_ADMIN_TASK_PACKS
-  );
-  const [adminWeeklySubmissions, setAdminWeeklySubmissions] = useState<
-    AdminWeeklySubmissionItem[]
-  >(() => SAMPLE_ADMIN_WEEKLY_SUBMISSIONS);
-  const [adminTrials, setAdminTrials] = useState<AdminTrialRecord[]>(
-    () => SAMPLE_ADMIN_TRIALS
-  );
-  const [adminDocuments, setAdminDocuments] = useState<AdminDocumentRecord[]>(
-    () => SAMPLE_ADMIN_DOCUMENTS
-  );
-  const [adminAnnouncements, setAdminAnnouncements] = useState<AdminAnnouncementRecord[]>(
-    () => SAMPLE_ADMIN_ANNOUNCEMENTS
-  );
-  const [adminResources, setAdminResources] = useState<AdminLearningResourceRecord[]>(
-    () => SAMPLE_ADMIN_RESOURCES
-  );
-  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(() => SAMPLE_AUDIT_LOGS);
+  const {
+    showToast,
+    internProfile,
+    updateInternProfile,
+    resetInternProfile,
+    notifications,
+    markNotificationRead,
+    markAllNotificationsRead,
+    adminInterns,
+    addAdminIntern,
+    updateAdminIntern,
+    adminReports,
+    updateAdminReportReview,
+    adminTaskPacks,
+    publishAdminTaskPack,
+    adminWeeklySubmissions,
+    updateAdminWeeklySubmission,
+    adminTrials,
+    decideAdminTrial,
+    adminDocuments,
+    updateAdminDocument,
+    adminAnnouncements,
+    saveAdminAnnouncement,
+    deleteAdminAnnouncement,
+    adminResources,
+    saveAdminResource,
+    deleteAdminResource,
+    auditLogs,
+  } = usePortalState();
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -171,29 +145,6 @@ export default function App() {
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
-
-  const appendAudit = useCallback(
-    (
-      action: string,
-      relatedRecord: string,
-      description: string,
-      previousValue: string,
-      updatedValue: string
-    ) => {
-      const entry: AuditLogEntry = {
-        id: `aud-${Date.now()}`,
-        action,
-        actor: 'Elena Rostova (Admin Demo)',
-        relatedRecord,
-        timestamp: '2026-12-01 · Just now',
-        description,
-        previousValue,
-        updatedValue,
-      };
-      setAuditLogs((prev) => [entry, ...prev]);
-    },
-    []
-  );
 
   const handleSwitchWorkspace = useCallback(
     (mode: WorkspaceMode) => {
@@ -228,200 +179,10 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  // Intern handlers
-  const handleUpdateProfile = useCallback((updated: Partial<InternProfile>) => {
-    setInternProfile((prev) => ({ ...prev, ...updated }));
-  }, []);
-
-  const handleResetProfile = useCallback(() => {
-    setInternProfile(SAMPLE_INTERN_PROFILE);
-  }, []);
-
-  const handleMarkNotificationRead = useCallback((id: string) => {
-    setNotifications((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, read: true } : item))
-    );
-  }, []);
-
-  const handleMarkAllNotificationsRead = useCallback(() => {
-    setNotifications((prev) => prev.map((item) => ({ ...item, read: true })));
-  }, []);
-
-  // Admin handlers
-  const handleAddIntern = useCallback(
-    (intern: AdminInternRecord) => {
-      setAdminInterns((prev) => [intern, ...prev]);
-      appendAudit(
-        'Intern Added',
-        `Intern: ${intern.name}`,
-        `Assigned to ${intern.department} (${intern.batch}) under ${intern.supervisor}.`,
-        'None',
-        `Status: ${intern.internshipStatus}`
-      );
-    },
-    [appendAudit]
-  );
-
-  const handleUpdateIntern = useCallback(
-    (updated: AdminInternRecord) => {
-      setAdminInterns((prev) =>
-        prev.map((item) => (item.id === updated.id ? updated : item))
-      );
-      appendAudit(
-        'Intern Record Updated',
-        `Intern: ${updated.name}`,
-        `Updated assignment/account status in directory.`,
-        'Previous Assignment',
-        `${updated.department} · ${updated.accountStatus}`
-      );
-    },
-    [appendAudit]
-  );
-
-  const handleUpdateReportReview = useCallback(
-    (updated: AdminDailyReportReviewItem) => {
-      setAdminReports((prev) =>
-        prev.map((r) => (r.id === updated.id ? updated : r))
-      );
-      appendAudit(
-        `Daily Report ${updated.status}`,
-        `${updated.internName} (${updated.reportDate})`,
-        updated.reviewerFeedback || 'Updated daily report review state.',
-        'Status: Pending Review',
-        `Status: ${updated.status}`
-      );
-    },
-    [appendAudit]
-  );
-
-  const handlePublishTaskPack = useCallback(
-    (pack: AdminTaskPack) => {
-      setAdminTaskPacks((prev) => [pack, ...prev]);
-      appendAudit(
-        'Task Pack Published',
-        `Week ${pack.weekNumber}: ${pack.title}`,
-        `Published to ${pack.department} (${pack.batch}).`,
-        'Draft',
-        pack.publishedLabel
-      );
-    },
-    [appendAudit]
-  );
-
-  const handleUpdateWeeklySubmission = useCallback(
-    (updated: AdminWeeklySubmissionItem) => {
-      setAdminWeeklySubmissions((prev) =>
-        prev.map((s) => (s.id === updated.id ? updated : s))
-      );
-      appendAudit(
-        `Weekly Submission ${updated.status}`,
-        `${updated.internName} · Week ${updated.weekNumber}`,
-        updated.feedbackHistory[0]?.comment ?? 'Updated weekly submission status.',
-        'Previous Review State',
-        `Status: ${updated.status}`
-      );
-    },
-    [appendAudit]
-  );
-
-  const handleDecideTrial = useCallback(
-    (trialId: string, decision: 'Approved' | 'Not Approved', comment: string) => {
-      let targetInternId = '';
-      let targetInternName = '';
-      setAdminTrials((prev) =>
-        prev.map((t) => {
-          if (t.id !== trialId) return t;
-          targetInternId = t.internId;
-          targetInternName = t.internName;
-          return {
-            ...t,
-            evaluationStatus: decision,
-            reviewerComments: comment,
-          };
-        })
-      );
-
-      if (targetInternId) {
-        setAdminInterns((prev) =>
-          prev.map((int) =>
-            int.id === targetInternId
-              ? {
-                  ...int,
-                  trialStatus: decision,
-                  internshipStatus: decision === 'Approved' ? 'Active' : 'In Trial',
-                }
-              : int
-          )
-        );
-        setAdminDocuments((prev) =>
-          prev.map((doc) =>
-            doc.internId === targetInternId && doc.documentType === 'Offer Letter'
-              ? { ...doc, trialApproved: decision === 'Approved' }
-              : doc
-          )
-        );
-        appendAudit(
-          `Trial ${decision}`,
-          `Intern: ${targetInternName}`,
-          comment,
-          'Trial: Awaiting Decision',
-          `Trial: ${decision}`
-        );
-      }
-    },
-    [appendAudit]
-  );
-
-  const handleUpdateDocument = useCallback(
-    (updated: AdminDocumentRecord) => {
-      setAdminDocuments((prev) =>
-        prev.map((d) => (d.id === updated.id ? updated : d))
-      );
-      appendAudit(
-        `Document ${updated.status}`,
-        `${updated.documentType} · ${updated.internName}`,
-        `Ref ${updated.verificationCode} (${updated.verificationStatus}).`,
-        'Previous State',
-        `Status: ${updated.status}`
-      );
-    },
-    [appendAudit]
-  );
-
-  const handleSaveAnnouncement = useCallback(
-    (item: AdminAnnouncementRecord) => {
-      setAdminAnnouncements((prev) => {
-        const exists = prev.some((a) => a.id === item.id);
-        return exists ? prev.map((a) => (a.id === item.id ? item : a)) : [item, ...prev];
-      });
-      appendAudit(
-        'Announcement Saved',
-        item.title,
-        `Targeted to ${item.audienceType}: ${item.audienceTarget}.`,
-        'Announcement Queue',
-        `Publish ${item.publishDate}`
-      );
-    },
-    [appendAudit]
-  );
-
-  const handleDeleteAnnouncement = useCallback(
-    (id: string) => {
-      setAdminAnnouncements((prev) => prev.filter((a) => a.id !== id));
-    },
-    []
-  );
-
-  const handleSaveResource = useCallback((item: AdminLearningResourceRecord) => {
-    setAdminResources((prev) => {
-      const exists = prev.some((r) => r.id === item.id);
-      return exists ? prev.map((r) => (r.id === item.id ? item : r)) : [item, ...prev];
-    });
-  }, []);
-
-  const handleDeleteResource = useCallback((id: string) => {
-    setAdminResources((prev) => prev.filter((r) => r.id !== id));
-  }, []);
+  const handleMarkAllReadWithToast = useCallback(() => {
+    markAllNotificationsRead();
+    showToast('info', 'Marked all notifications as read.');
+  }, [markAllNotificationsRead, showToast]);
 
   const navigateInternDashboard = useCallback(() => {
     handleSelectInternSection('dashboard');
@@ -448,8 +209,8 @@ export default function App() {
         return (
           <ProfileView
             profile={internProfile}
-            onUpdateProfile={handleUpdateProfile}
-            onResetProfile={handleResetProfile}
+            onUpdateProfile={updateInternProfile}
+            onResetProfile={resetInternProfile}
             onNavigateDashboard={navigateInternDashboard}
           />
         );
@@ -469,8 +230,8 @@ export default function App() {
         return (
           <NotificationsView
             notifications={notifications}
-            onMarkRead={handleMarkNotificationRead}
-            onMarkAllRead={handleMarkAllNotificationsRead}
+            onMarkRead={markNotificationRead}
+            onMarkAllRead={handleMarkAllReadWithToast}
             onNavigate={handleSelectInternSection}
           />
         );
@@ -511,8 +272,8 @@ export default function App() {
         return (
           <InternManagementView
             interns={adminInterns}
-            onAddIntern={handleAddIntern}
-            onUpdateIntern={handleUpdateIntern}
+            onAddIntern={addAdminIntern}
+            onUpdateIntern={updateAdminIntern}
             onNavigateDashboard={navigateAdminDashboard}
           />
         );
@@ -522,7 +283,7 @@ export default function App() {
         return (
           <DailyReportReviewsView
             reports={adminReports}
-            onUpdateReport={handleUpdateReportReview}
+            onUpdateReport={updateAdminReportReview}
             onNavigateDashboard={navigateAdminDashboard}
           />
         );
@@ -531,7 +292,7 @@ export default function App() {
           <WeeklyTaskBuilderView
             interns={adminInterns}
             taskPacks={adminTaskPacks}
-            onPublishPack={handlePublishTaskPack}
+            onPublishPack={publishAdminTaskPack}
             onNavigateDashboard={navigateAdminDashboard}
           />
         );
@@ -539,7 +300,7 @@ export default function App() {
         return (
           <WeeklySubmissionReviewsView
             submissions={adminWeeklySubmissions}
-            onUpdateSubmission={handleUpdateWeeklySubmission}
+            onUpdateSubmission={updateAdminWeeklySubmission}
             onNavigateDashboard={navigateAdminDashboard}
           />
         );
@@ -547,7 +308,7 @@ export default function App() {
         return (
           <TrialManagementView
             trials={adminTrials}
-            onDecideTrial={handleDecideTrial}
+            onDecideTrial={decideAdminTrial}
             onNavigateDashboard={navigateAdminDashboard}
           />
         );
@@ -555,7 +316,7 @@ export default function App() {
         return (
           <DocumentsManagementView
             documents={adminDocuments}
-            onUpdateDocument={handleUpdateDocument}
+            onUpdateDocument={updateAdminDocument}
             onNavigateDashboard={navigateAdminDashboard}
           />
         );
@@ -565,8 +326,8 @@ export default function App() {
         return (
           <AdminAnnouncementsView
             announcements={adminAnnouncements}
-            onSaveAnnouncement={handleSaveAnnouncement}
-            onDeleteAnnouncement={handleDeleteAnnouncement}
+            onSaveAnnouncement={saveAdminAnnouncement}
+            onDeleteAnnouncement={deleteAdminAnnouncement}
             onNavigateDashboard={navigateAdminDashboard}
           />
         );
@@ -574,8 +335,8 @@ export default function App() {
         return (
           <AdminResourcesView
             resources={adminResources}
-            onSaveResource={handleSaveResource}
-            onDeleteResource={handleDeleteResource}
+            onSaveResource={saveAdminResource}
+            onDeleteResource={deleteAdminResource}
             onNavigateDashboard={navigateAdminDashboard}
           />
         );
@@ -613,11 +374,19 @@ export default function App() {
       onSelectAdminSection={handleSelectAdminSection}
       internProfile={internProfile}
       notifications={notifications}
-      onMarkNotificationRead={handleMarkNotificationRead}
-      onMarkAllNotificationsRead={handleMarkAllNotificationsRead}
+      onMarkNotificationRead={markNotificationRead}
+      onMarkAllNotificationsRead={handleMarkAllReadWithToast}
       pendingAdminCount={pendingAdminReportsCount}
     >
       {workspaceMode === 'admin' ? renderAdminSection() : renderInternSection()}
     </PortalLayout>
+  );
+}
+
+export default function App() {
+  return (
+    <PortalStateProvider>
+      <PortalShell />
+    </PortalStateProvider>
   );
 }

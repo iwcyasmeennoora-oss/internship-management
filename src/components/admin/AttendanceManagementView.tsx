@@ -1,14 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { Check, Download, Search, X } from 'lucide-react';
-import {
-  SAMPLE_ADMIN_ATTENDANCE,
-  SAMPLE_ADMIN_ATTENDANCE_REQUESTS,
-} from '../../data/sampleAdminData';
-import {
-  AdminAttendanceEntry,
-  AdminAttendanceRequest,
-  AdminDepartment,
-} from '../../types/admin';
+import { usePortalState } from '../../context/PortalStateContext';
+import { SAMPLE_ADMIN_ATTENDANCE } from '../../data/sampleAdminData';
+import { AdminAttendanceEntry } from '../../types/admin';
+import { isDateRangeValid } from '../../utils/validation';
 import { DemoNoticeBanner } from '../common/DemoNoticeBanner';
 import { StatusText, StatusTone } from '../common/StatusText';
 import { PageHeader } from '../layout/PageHeader';
@@ -16,13 +11,6 @@ import { PageHeader } from '../layout/PageHeader';
 interface AttendanceManagementViewProps {
   onNavigateDashboard: () => void;
 }
-
-const DEPARTMENTS: AdminDepartment[] = [
-  'Platform & Product Systems',
-  'Frontend Engineering',
-  'Data & Analytics',
-  'Quality & Reliability',
-];
 
 const ATT_TONE: Record<AdminAttendanceEntry['status'], StatusTone> = {
   Present: 'success',
@@ -35,27 +23,33 @@ const ATT_TONE: Record<AdminAttendanceEntry['status'], StatusTone> = {
 export const AttendanceManagementView: React.FC<AttendanceManagementViewProps> = ({
   onNavigateDashboard,
 }) => {
+  const {
+    adminAttendanceRequests,
+    decideAttendanceRequest,
+    adminSettings,
+    showToast,
+    requestConfirm,
+  } = usePortalState();
+
   const [viewMode, setViewMode] = useState<'daily' | 'monthly' | 'requests'>('daily');
   const [search, setSearch] = useState('');
-  const [deptFilter, setDeptFilter] = useState<'All' | AdminDepartment>('All');
+  const [deptFilter, setDeptFilter] = useState<string>('All');
   const [batchFilter, setBatchFilter] = useState('All');
   const [dateFrom, setDateFrom] = useState('2026-11-25');
   const [dateTo, setDateTo] = useState('2026-12-01');
-  const [exportNotice, setExportNotice] = useState<string | null>(null);
 
-  // Requests Queue State
-  const [requests, setRequests] = useState<AdminAttendanceRequest[]>(
-    SAMPLE_ADMIN_ATTENDANCE_REQUESTS
-  );
   const [decisionReasons, setDecisionReasons] = useState<Record<string, string>>({});
-  const [reasonErrorId, setReasonErrorId] = useState<string | null>(null);
+  const [reasonErrors, setReasonErrors] = useState<Record<string, string>>({});
+
+  const dateRangeValid = isDateRangeValid(dateFrom, dateTo);
 
   const uniqueBatches = useMemo(() => {
-    const set = new Set(SAMPLE_ADMIN_ATTENDANCE.map((r) => r.batch));
+    const set = new Set([...adminSettings.batches, ...SAMPLE_ADMIN_ATTENDANCE.map((r) => r.batch)]);
     return ['All', ...Array.from(set)];
-  }, []);
+  }, [adminSettings.batches]);
 
   const filteredRecords = useMemo(() => {
+    if (!dateRangeValid) return [];
     const q = search.trim().toLowerCase();
     return SAMPLE_ADMIN_ATTENDANCE.filter((rec) => {
       const matchQ = !q || rec.internName.toLowerCase().includes(q);
@@ -64,23 +58,44 @@ export const AttendanceManagementView: React.FC<AttendanceManagementViewProps> =
       const matchDate = (!dateFrom || rec.date >= dateFrom) && (!dateTo || rec.date <= dateTo);
       return matchQ && matchDept && matchBatch && matchDate;
     });
-  }, [search, deptFilter, batchFilter, dateFrom, dateTo]);
+  }, [search, deptFilter, batchFilter, dateFrom, dateTo, dateRangeValid]);
 
-  const handleRequestDecision = (id: string, decision: 'Approved' | 'Rejected') => {
+  const handleRequestDecision = (id: string, internName: string, decision: 'Approved' | 'Rejected') => {
     const reasonText = (decisionReasons[id] ?? '').trim();
-    if (!reasonText) {
-      setReasonErrorId(id);
+    if (reasonText.length < 10) {
+      setReasonErrors((prev) => ({
+        ...prev,
+        [id]: 'A written reason of at least 10 characters is required before deciding.',
+      }));
+      showToast('error', 'Enter a written decision reason (min 10 characters).');
       return;
     }
-    setReasonErrorId(null);
-    setRequests((prev) =>
-      prev.map((req) =>
-        req.id === id ? { ...req, status: decision, adminReason: reasonText } : req
-      )
-    );
+
+    setReasonErrors((prev) => ({ ...prev, [id]: '' }));
+
+    if (decision === 'Rejected') {
+      requestConfirm({
+        title: `Reject ${internName}'s Attendance Request?`,
+        description: `This marks the request as Rejected with note: "${reasonText}".`,
+        confirmLabel: 'Reject Request',
+        tone: 'danger',
+        onConfirm: () => {
+          decideAttendanceRequest(id, 'Rejected', reasonText);
+          showToast('info', `Rejected attendance request for ${internName} (Demo).`);
+        },
+      });
+      return;
+    }
+
+    decideAttendanceRequest(id, 'Approved', reasonText);
+    showToast('success', `Approved attendance request for ${internName} (Demo).`);
   };
 
   const handleDemoExport = () => {
+    if (!dateRangeValid) {
+      showToast('error', 'Fix the invalid date range before exporting.');
+      return;
+    }
     const header = 'Intern,Department,Batch,Date,Check-In,Check-Out,Hours,Mode,Status';
     const rows = filteredRecords.map((r) =>
       [
@@ -105,12 +120,10 @@ export const AttendanceManagementView: React.FC<AttendanceManagementViewProps> =
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    setExportNotice(
-      `Exported ${filteredRecords.length} sample attendance rows to CSV (Frontend demo export).`
-    );
+    showToast('success', `Exported ${filteredRecords.length} attendance rows to CSV (Demo).`);
   };
 
-  const pendingRequestsCount = requests.filter((r) => r.status === 'Pending').length;
+  const pendingRequestsCount = adminAttendanceRequests.filter((r) => r.status === 'Pending').length;
 
   return (
     <div className="space-y-6">
@@ -132,14 +145,7 @@ export const AttendanceManagementView: React.FC<AttendanceManagementViewProps> =
         }
       />
 
-      <DemoNoticeBanner message="Attendance approvals, rejections, and CSV exports operate solely on local Phase 3 sample data." />
-
-      {exportNotice && (
-        <div className="rounded-lg bg-white border border-emerald-200 px-4 py-2.5 text-xs text-emerald-900 flex items-center gap-2">
-          <Check className="w-4 h-4 text-emerald-700 shrink-0" />
-          <span>{exportNotice}</span>
-        </div>
-      )}
+      <DemoNoticeBanner message="Intern leave and correction requests submitted from the Intern Portal appear here automatically for Admin approval or rejection." />
 
       {/* Overview Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -197,61 +203,69 @@ export const AttendanceManagementView: React.FC<AttendanceManagementViewProps> =
       {viewMode !== 'requests' && (
         <>
           {/* Filters */}
-          <div className="bg-white rounded-xl border border-slate-200/90 p-4 flex flex-wrap items-center gap-3">
-            <div className="relative flex-1 min-w-[200px]">
-              <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search intern name..."
-                className="w-full h-9 pl-9 pr-3 text-xs bg-[#F5F7FC] border border-slate-200 rounded-lg text-[#0B1530]"
-              />
+          <div className="bg-white rounded-xl border border-slate-200/90 p-4 space-y-2">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="relative flex-1 min-w-[200px]">
+                <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search intern name..."
+                  className="w-full h-9 pl-9 pr-3 text-xs bg-[#F5F7FC] border border-slate-200 rounded-lg text-[#0B1530]"
+                />
+              </div>
+
+              <select
+                aria-label="Filter by department"
+                value={deptFilter}
+                onChange={(e) => setDeptFilter(e.target.value)}
+                className="h-9 px-3 text-xs bg-white border border-slate-200 rounded-lg text-[#0B1530]"
+              >
+                <option value="All">All Departments</option>
+                {adminSettings.departments.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                aria-label="Filter by batch"
+                value={batchFilter}
+                onChange={(e) => setBatchFilter(e.target.value)}
+                className="h-9 px-3 text-xs bg-white border border-slate-200 rounded-lg text-[#0B1530]"
+              >
+                {uniqueBatches.map((b) => (
+                  <option key={b} value={b}>
+                    {b === 'All' ? 'All Batches' : b}
+                  </option>
+                ))}
+              </select>
+
+              <div className="flex items-center gap-2 text-xs text-[#64748B]">
+                <span>From</span>
+                <input
+                  type="date"
+                  value={dateFrom}
+                  onChange={(e) => setDateFrom(e.target.value)}
+                  className="h-9 px-2 text-xs border border-slate-200 rounded-lg text-[#0B1530]"
+                />
+                <span>To</span>
+                <input
+                  type="date"
+                  value={dateTo}
+                  onChange={(e) => setDateTo(e.target.value)}
+                  className="h-9 px-2 text-xs border border-slate-200 rounded-lg text-[#0B1530]"
+                />
+              </div>
             </div>
 
-            <select
-              aria-label="Filter by department"
-              value={deptFilter}
-              onChange={(e) => setDeptFilter(e.target.value as 'All' | AdminDepartment)}
-              className="h-9 px-3 text-xs bg-white border border-slate-200 rounded-lg text-[#0B1530]"
-            >
-              <option value="All">All Departments</option>
-              {DEPARTMENTS.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </select>
-
-            <select
-              aria-label="Filter by batch"
-              value={batchFilter}
-              onChange={(e) => setBatchFilter(e.target.value)}
-              className="h-9 px-3 text-xs bg-white border border-slate-200 rounded-lg text-[#0B1530]"
-            >
-              {uniqueBatches.map((b) => (
-                <option key={b} value={b}>
-                  {b === 'All' ? 'All Batches' : b}
-                </option>
-              ))}
-            </select>
-
-            <div className="flex items-center gap-2 text-xs text-[#64748B]">
-              <span>From</span>
-              <input
-                type="date"
-                value={dateFrom}
-                onChange={(e) => setDateFrom(e.target.value)}
-                className="h-9 px-2 text-xs border border-slate-200 rounded-lg text-[#0B1530]"
-              />
-              <span>To</span>
-              <input
-                type="date"
-                value={dateTo}
-                onChange={(e) => setDateTo(e.target.value)}
-                className="h-9 px-2 text-xs border border-slate-200 rounded-lg text-[#0B1530]"
-              />
-            </div>
+            {!dateRangeValid && (
+              <p className="text-xs text-rose-700 font-medium">
+                Invalid date range: &ldquo;From&rdquo; date must be on or before &ldquo;To&rdquo; date.
+              </p>
+            )}
           </div>
 
           {viewMode === 'daily' ? (
@@ -341,7 +355,7 @@ export const AttendanceManagementView: React.FC<AttendanceManagementViewProps> =
 
       {viewMode === 'requests' && (
         <section className="space-y-4">
-          {requests.map((req) => (
+          {adminAttendanceRequests.map((req) => (
             <div
               key={req.id}
               className="bg-white rounded-xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(11,21,48,0.04)]"
@@ -352,7 +366,10 @@ export const AttendanceManagementView: React.FC<AttendanceManagementViewProps> =
                     {req.requestType} Request · {req.targetDate}
                   </div>
                   <h3 className="text-sm font-semibold text-[#0B1530] mt-0.5">
-                    {req.internName} · <span className="font-normal text-[#64748B]">{req.department} ({req.batch})</span>
+                    {req.internName} ·{' '}
+                    <span className="font-normal text-[#64748B]">
+                      {req.department} ({req.batch})
+                    </span>
                   </h3>
                 </div>
                 <StatusText
@@ -382,7 +399,7 @@ export const AttendanceManagementView: React.FC<AttendanceManagementViewProps> =
                       htmlFor={`req-reason-${req.id}`}
                       className="block text-[11px] font-medium text-[#64748B] mb-1"
                     >
-                      Admin Reason (Required for correction/decision) *
+                      Admin Reason (Min 10 characters required) *
                     </label>
                     <input
                       id={`req-reason-${req.id}`}
@@ -390,21 +407,19 @@ export const AttendanceManagementView: React.FC<AttendanceManagementViewProps> =
                       value={decisionReasons[req.id] ?? ''}
                       onChange={(e) => {
                         setDecisionReasons((prev) => ({ ...prev, [req.id]: e.target.value }));
-                        setReasonErrorId(null);
+                        setReasonErrors((prev) => ({ ...prev, [req.id]: '' }));
                       }}
                       placeholder="Enter verification note or rejection reason..."
                       className="w-full h-9 px-3 text-xs rounded-lg border border-slate-200 text-[#0B1530]"
                     />
-                    {reasonErrorId === req.id && (
-                      <p className="text-[11px] text-rose-700 mt-1">
-                        A written reason is required before approving or rejecting.
-                      </p>
+                    {reasonErrors[req.id] && (
+                      <p className="text-[11px] text-rose-700 mt-1">{reasonErrors[req.id]}</p>
                     )}
                   </div>
                   <div className="flex gap-2 shrink-0">
                     <button
                       type="button"
-                      onClick={() => handleRequestDecision(req.id, 'Approved')}
+                      onClick={() => handleRequestDecision(req.id, req.internName, 'Approved')}
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium cursor-pointer"
                     >
                       <Check className="w-3.5 h-3.5" />
@@ -412,7 +427,7 @@ export const AttendanceManagementView: React.FC<AttendanceManagementViewProps> =
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleRequestDecision(req.id, 'Rejected')}
+                      onClick={() => handleRequestDecision(req.id, req.internName, 'Rejected')}
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />

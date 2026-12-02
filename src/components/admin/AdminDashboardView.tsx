@@ -18,6 +18,7 @@ import {
   AdminWeeklySubmissionItem,
   AuditLogEntry,
 } from '../../types/admin';
+import { usePortalState } from '../../context/PortalStateContext';
 import { DemoNoticeBanner } from '../common/DemoNoticeBanner';
 import { StatusText } from '../common/StatusText';
 import { PageHeader } from '../layout/PageHeader';
@@ -50,6 +51,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   auditLogs,
   onNavigate,
 }) => {
+  const { adminAttendanceRequests, attendanceSession } = usePortalState();
   const totalInterns = interns.length;
   const activeInterns = interns.filter((i) => i.internshipStatus === 'Active').length;
   const trialInterns = interns.filter((i) => i.internshipStatus === 'In Trial').length;
@@ -62,10 +64,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   ).length;
   const awaitingTrials = trials.filter((t) => t.evaluationStatus === 'Awaiting Decision').length;
   const issuedDocuments = documents.filter((d) => d.status === 'Issued').length;
+  const pendingAttendanceRequests = adminAttendanceRequests.filter(
+    (r) => r.status === 'Pending'
+  ).length;
 
-  // Today's attendance overview (derived sample cohort snapshot)
-  const clockedInToday = 3;
-  const clockedOutToday = 1;
+  // Today's attendance overview reflecting live intern clock-in session
+  const clockedInToday = attendanceSession.clockState === 'clocked-in' ? 3 : 2;
+  const clockedOutToday = attendanceSession.clockState === 'clocked-out' ? 2 : 1;
   const onLeaveOrAbsent = 1;
 
   return (
@@ -335,7 +340,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 >
                   <div>
                     <p className="text-sm font-medium text-[#0B1530] group-hover:text-[#2563EB]">
-                      Leave &amp; correction requests queued
+                      {pendingAttendanceRequests} leave &amp; correction request{pendingAttendanceRequests === 1 ? '' : 's'} queued
                     </p>
                     <p className="text-xs text-[#64748B] mt-0.5">
                       Review pending attendance adjustments from Fall 2026 cohorts.

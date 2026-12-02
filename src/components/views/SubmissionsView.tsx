@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { ExternalLink, Github, Globe, History, RotateCw } from 'lucide-react';
-import { SAMPLE_SUBMISSIONS } from '../../data/samplePortalData';
+import { usePortalState } from '../../context/PortalStateContext';
 import { SubmissionItem } from '../../types/portal';
+import { isValidHttpUrl } from '../../utils/validation';
 import { DemoNoticeBanner } from '../common/DemoNoticeBanner';
 import { StatusText, StatusTone } from '../common/StatusText';
 import { PageHeader } from '../layout/PageHeader';
@@ -29,23 +30,26 @@ function incrementVersion(version: string): string {
 }
 
 export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDashboard }) => {
-  const [submissions, setSubmissions] = useState<SubmissionItem[]>(SAMPLE_SUBMISSIONS);
+  const { internSubmissions, resubmitInternSubmission, showToast } = usePortalState();
+
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('All');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
-  const [selectedId, setSelectedId] = useState<string>(SAMPLE_SUBMISSIONS[0].id);
+  const [selectedId, setSelectedId] = useState<string>(internSubmissions[0]?.id ?? '');
 
   // Resubmission Form State
   const [resubmitNotes, setResubmitNotes] = useState('');
   const [resubmitGithub, setResubmitGithub] = useState('');
   const [resubmitLive, setResubmitLive] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const filteredSubmissions = useMemo(() => {
-    return submissions.filter((item) => {
+    return internSubmissions.filter((item) => {
       const matchesType = typeFilter === 'All' || item.submissionType === typeFilter;
       const matchesStatus = statusFilter === 'All' || item.status === statusFilter;
       return matchesType && matchesStatus;
     });
-  }, [submissions, typeFilter, statusFilter]);
+  }, [internSubmissions, typeFilter, statusFilter]);
 
   const selectedSubmission =
     filteredSubmissions.find((s) => s.id === selectedId) ?? filteredSubmissions[0] ?? null;
@@ -59,41 +63,50 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
     setResubmitGithub(item.githubUrl);
     setResubmitLive(item.liveUrl);
     setResubmitNotes('');
+    setFormError(null);
   };
 
   const handleResubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedSubmission || !resubmitNotes.trim()) return;
+    if (!selectedSubmission || isSubmitting) return;
 
+    if (resubmitGithub.trim() && !isValidHttpUrl(resubmitGithub)) {
+      const msg = 'Updated GitHub URL must start with http:// or https://.';
+      setFormError(msg);
+      showToast('error', msg);
+      return;
+    }
+    if (resubmitLive.trim() && !isValidHttpUrl(resubmitLive)) {
+      const msg = 'Updated Live Project URL must start with http:// or https://.';
+      setFormError(msg);
+      showToast('error', msg);
+      return;
+    }
+    if (!resubmitGithub.trim() && !selectedSubmission.githubUrl) {
+      const msg = 'Please attach a GitHub URL before resubmitting.';
+      setFormError(msg);
+      showToast('error', msg);
+      return;
+    }
+    if (resubmitNotes.trim().length < 10) {
+      const msg = 'Revision summary notes must be at least 10 characters.';
+      setFormError(msg);
+      showToast('error', msg);
+      return;
+    }
+
+    setIsSubmitting(true);
+    setFormError(null);
     const nextVersion = incrementVersion(selectedSubmission.version);
-    const timestamp = 'Dec 01, 2026 · Demo Update';
-
-    setSubmissions((prev) =>
-      prev.map((item) => {
-        if (item.id !== selectedSubmission.id) return item;
-        return {
-          ...item,
-          version: nextVersion,
-          submittedAt: 'Dec 01, 2026',
-          status: 'Under Review',
-          githubUrl: resubmitGithub.trim() || item.githubUrl,
-          liveUrl: resubmitLive.trim() || item.liveUrl,
-          feedback: 'Resubmitted in local frontend demo preview. Awaiting reviewer check.',
-          history: [
-            {
-              version: nextVersion,
-              submittedAt: timestamp,
-              notes: resubmitNotes.trim(),
-              reviewerStatus: 'Under Review',
-              reviewerComment: 'Queued for updated evaluation (Demo Preview).',
-            },
-            ...item.history,
-          ],
-        };
-      })
+    resubmitInternSubmission(
+      selectedSubmission.id,
+      resubmitGithub.trim(),
+      resubmitLive.trim(),
+      resubmitNotes.trim()
     );
-
     setResubmitNotes('');
+    showToast('success', `Resubmitted "${selectedSubmission.title}" as ${nextVersion} (Demo).`);
+    window.setTimeout(() => setIsSubmitting(false), 350);
   };
 
   return (
@@ -105,7 +118,7 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
         onNavigateDashboard={onNavigateDashboard}
       />
 
-      <DemoNoticeBanner message="Resubmitting a returned deliverable increments the version and appends to the submission history in local frontend state only." />
+      <DemoNoticeBanner message="Resubmitting a returned deliverable validates URLs, increments the version, and persists to local browser demo storage only." />
 
       {/* Filters */}
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -259,6 +272,7 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
               {canResubmit && (
                 <form
                   onSubmit={handleResubmit}
+                  noValidate
                   className="pt-4 border-t border-slate-100 space-y-3"
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -279,7 +293,10 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
                       id="resub-gh"
                       type="url"
                       value={resubmitGithub}
-                      onChange={(e) => setResubmitGithub(e.target.value)}
+                      onChange={(e) => {
+                        setResubmitGithub(e.target.value);
+                        setFormError(null);
+                      }}
                       placeholder="https://github.com/..."
                       className="w-full h-9 px-3 text-xs rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
                     />
@@ -293,7 +310,10 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
                       id="resub-live"
                       type="url"
                       value={resubmitLive}
-                      onChange={(e) => setResubmitLive(e.target.value)}
+                      onChange={(e) => {
+                        setResubmitLive(e.target.value);
+                        setFormError(null);
+                      }}
                       placeholder="https://preview..."
                       className="w-full h-9 px-3 text-xs rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
                     />
@@ -301,24 +321,31 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
 
                   <div>
                     <label htmlFor="resub-notes" className="block text-[11px] font-medium text-[#64748B] mb-1">
-                      Revision Summary Notes *
+                      Revision Summary Notes (min. 10 characters) *
                     </label>
                     <textarea
                       id="resub-notes"
                       rows={2}
                       value={resubmitNotes}
-                      onChange={(e) => setResubmitNotes(e.target.value)}
+                      onChange={(e) => {
+                        setResubmitNotes(e.target.value);
+                        setFormError(null);
+                      }}
                       placeholder="Describe what was fixed in response to reviewer feedback..."
                       className="w-full p-2.5 text-xs rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
                     />
                   </div>
 
+                  {formError && (
+                    <p className="text-[11px] text-rose-700 font-medium">{formError}</p>
+                  )}
+
                   <button
                     type="submit"
-                    disabled={!resubmitNotes.trim()}
-                    className="w-full py-2 px-4 rounded-lg bg-[#2563EB] hover:bg-[#1d4ed8] disabled:opacity-50 text-white text-xs font-medium transition-colors cursor-pointer disabled:cursor-not-allowed"
+                    disabled={isSubmitting}
+                    className="w-full py-2 px-4 rounded-lg bg-[#2563EB] hover:bg-[#1d4ed8] disabled:opacity-50 text-white text-xs font-medium transition-colors cursor-pointer"
                   >
-                    Stage Resubmission (Demo Only)
+                    {isSubmitting ? 'Staging...' : 'Stage Resubmission (Demo Only)'}
                   </button>
                 </form>
               )}
@@ -348,9 +375,7 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
                         {hist.submittedAt}
                       </div>
                       <p className="text-[#0B1530] mt-1.5">{hist.notes}</p>
-                      <p className="text-[#64748B] mt-1">
-                        Reviewer: {hist.reviewerComment}
-                      </p>
+                      <p className="text-[#64748B] mt-1">Reviewer: {hist.reviewerComment}</p>
                     </li>
                   ))}
                 </ol>

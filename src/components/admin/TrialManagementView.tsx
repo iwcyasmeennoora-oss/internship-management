@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Lock, XCircle } from 'lucide-react';
+import { usePortalState } from '../../context/PortalStateContext';
 import { AdminTrialRecord } from '../../types/admin';
 import { DemoNoticeBanner } from '../common/DemoNoticeBanner';
 import { StatusText, StatusTone } from '../common/StatusText';
@@ -26,6 +27,7 @@ export const TrialManagementView: React.FC<TrialManagementViewProps> = ({
   onDecideTrial,
   onNavigateDashboard,
 }) => {
+  const { showToast, requestConfirm } = usePortalState();
   const [selectedId, setSelectedId] = useState<string>(trials[0]?.id ?? '');
   const [comment, setComment] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -34,13 +36,34 @@ export const TrialManagementView: React.FC<TrialManagementViewProps> = ({
 
   const handleDecision = (decision: 'Approved' | 'Not Approved') => {
     if (!activeTrial) return;
-    if (!comment.trim()) {
-      setErrorMsg('Please enter reviewer comments before recording a trial decision.');
+    const trimmed = comment.trim();
+    if (trimmed.length < 10) {
+      setErrorMsg('Please enter at least 10 characters of evaluation rationale before deciding.');
+      showToast('error', 'Enter at least 10 characters of trial decision rationale.');
       return;
     }
     setErrorMsg(null);
-    onDecideTrial(activeTrial.id, decision, comment.trim());
-    setComment('');
+
+    requestConfirm({
+      title:
+        decision === 'Approved'
+          ? `Approve ${activeTrial.internName}'s Trial Period?`
+          : `Mark ${activeTrial.internName}'s Trial Not Approved?`,
+      description:
+        decision === 'Approved'
+          ? 'Approving unlocks Offer Letter issuance in Documents Management and updates the intern directory status to Active.'
+          : 'Marking Not Approved keeps Offer Letter issuance locked in Documents Management.',
+      confirmLabel: decision === 'Approved' ? 'Approve Trial' : 'Mark Not Approved',
+      tone: decision === 'Approved' ? 'primary' : 'danger',
+      onConfirm: () => {
+        onDecideTrial(activeTrial.id, decision, trimmed);
+        setComment('');
+        showToast(
+          decision === 'Approved' ? 'success' : 'info',
+          `Trial evaluation for ${activeTrial.internName} recorded as "${decision}" (Demo).`
+        );
+      },
+    });
   };
 
   return (
@@ -53,7 +76,7 @@ export const TrialManagementView: React.FC<TrialManagementViewProps> = ({
         onNavigateDashboard={onNavigateDashboard}
       />
 
-      <DemoNoticeBanner message="Trial approvals update local frontend state only. Policy rule enforced in UI: An offer letter can only be issued in Documents Management after Admin approval." />
+      <DemoNoticeBanner message="Trial approvals persist in local browser state and automatically unlock Offer Letter issuance in Documents Management." />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <section className="lg:col-span-7 bg-white rounded-xl border border-slate-200/90 shadow-[0_1px_2px_rgba(11,21,48,0.04)] overflow-hidden">
@@ -175,7 +198,7 @@ export const TrialManagementView: React.FC<TrialManagementViewProps> = ({
 
             <div className="pt-3 border-t border-slate-100 space-y-3">
               <label htmlFor="trial-comment" className="block text-xs font-semibold text-[#0B1530]">
-                Admin Decision Comment *
+                Admin Decision Comment (Min 10 characters) *
               </label>
               <textarea
                 id="trial-comment"

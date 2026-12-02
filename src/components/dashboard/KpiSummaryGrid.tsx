@@ -1,5 +1,6 @@
 import React from 'react';
 import { Award, CalendarCheck, CheckCircle2, Clock } from 'lucide-react';
+import { usePortalState } from '../../context/PortalStateContext';
 import { InternProfile, PortalSectionId } from '../../types/portal';
 import { StatusText } from '../common/StatusText';
 
@@ -9,7 +10,15 @@ interface KpiSummaryGridProps {
 }
 
 export const KpiSummaryGrid: React.FC<KpiSummaryGridProps> = ({ profile, onNavigate }) => {
+  const { internWeeklyTasks, attendanceSession } = usePortalState();
   const weekPercent = Math.round((profile.currentWeek / profile.totalWeeks) * 100);
+
+  const week6Completed = internWeeklyTasks.filter((t) => t.internMarkedComplete).length;
+  const week6Total = internWeeklyTasks.length;
+  const totalAssigned = 17 + week6Total;
+  const totalCompleted = 17 + week6Completed;
+  const completionPct =
+    totalAssigned > 0 ? ((totalCompleted / totalAssigned) * 100).toFixed(1) : '0.0';
 
   return (
     <section aria-label="Internship key metrics" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
@@ -54,13 +63,16 @@ export const KpiSummaryGrid: React.FC<KpiSummaryGridProps> = ({ profile, onNavig
           <span className="text-2xl font-semibold text-[#0B1530] font-mono tabular-nums">
             96.4%
           </span>
-          <StatusText label="On Track" tone="success" />
+          <StatusText
+            label={attendanceSession.clockState === 'clocked-in' ? 'Clocked In' : 'On Track'}
+            tone="success"
+          />
         </div>
         <div className="mt-3 w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
           <div className="h-full bg-emerald-600 rounded-full" style={{ width: '96.4%' }} />
         </div>
         <p className="mt-2.5 text-xs text-[#64748B] tabular-nums">
-          27 of 28 days present · 1 excused
+          27 of 28 days present · {attendanceSession.workMode}
         </p>
       </button>
 
@@ -75,14 +87,16 @@ export const KpiSummaryGrid: React.FC<KpiSummaryGridProps> = ({ profile, onNavig
           <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0" aria-hidden="true" />
         </div>
         <div className="mt-3 flex items-baseline gap-2 tabular-nums">
-          <span className="text-2xl font-semibold text-[#0B1530] font-mono">18</span>
-          <span className="text-sm text-[#64748B] font-mono">/ 22 assigned</span>
+          <span className="text-2xl font-semibold text-[#0B1530] font-mono">
+            {totalCompleted}
+          </span>
+          <span className="text-sm text-[#64748B] font-mono">/ {totalAssigned} assigned</span>
         </div>
         <div className="mt-3 w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-          <div className="h-full bg-[#2563EB] rounded-full" style={{ width: '81.8%' }} />
+          <div className="h-full bg-[#2563EB] rounded-full" style={{ width: `${completionPct}%` }} />
         </div>
         <p className="mt-2.5 text-xs text-[#64748B] tabular-nums">
-          81.8% completion · 4 active in Week 6
+          {completionPct}% completion · {week6Total - week6Completed} active in Week 6
         </p>
       </button>
 

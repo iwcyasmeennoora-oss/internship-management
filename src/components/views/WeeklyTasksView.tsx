@@ -1,15 +1,17 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   CheckSquare,
   ExternalLink,
   Github,
   Globe,
   PlaySquare,
+  Save,
   Square,
   Video,
 } from 'lucide-react';
-import { SAMPLE_WEEKLY_TASKS } from '../../data/samplePortalData';
+import { usePortalState } from '../../context/PortalStateContext';
 import { WeeklyTaskItem } from '../../types/portal';
+import { isValidHttpUrl } from '../../utils/validation';
 import { DemoNoticeBanner } from '../common/DemoNoticeBanner';
 import { StatusText, StatusTone } from '../common/StatusText';
 import { PageHeader } from '../layout/PageHeader';
@@ -37,68 +39,141 @@ const DAYS_ORDER: WeeklyTaskItem['dayOfWeek'][] = [
 ];
 
 export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDashboard }) => {
-  const [tasks, setTasks] = useState<WeeklyTaskItem[]>(SAMPLE_WEEKLY_TASKS);
+  const {
+    internWeeklyTasks,
+    toggleInternTaskComplete,
+    updateInternTaskLinks,
+    fridayDemoPackage,
+    saveFridayDemoPackage,
+    showToast,
+  } = usePortalState();
+
   const [dayFilter, setDayFilter] = useState<DayFilter>('All');
   const [reqFilter, setReqFilter] = useState<RequirementFilter>('All');
-  const [selectedTaskId, setSelectedTaskId] = useState<string>(SAMPLE_WEEKLY_TASKS[0].id);
+  const [selectedTaskId, setSelectedTaskId] = useState<string>(internWeeklyTasks[0]?.id ?? '');
 
-  // Friday Demonstration Package State (Local Demo)
-  const [fridayGithub, setFridayGithub] = useState(
-    'https://github.com/example-intern/vireleo-sample'
-  );
-  const [fridayLiveUrl, setFridayLiveUrl] = useState(
-    'https://preview-sample.vireleo.example/week6-demo'
-  );
-  const [fridayVideoUrl, setFridayVideoUrl] = useState('');
-  const [fridayDemoPrepared, setFridayDemoPrepared] = useState(false);
+  // Selected Task Links Editor
+  const [taskGithubInput, setTaskGithubInput] = useState('');
+  const [taskLiveInput, setTaskLiveInput] = useState('');
+  const [taskVideoInput, setTaskVideoInput] = useState('');
+  const [taskLinkError, setTaskLinkError] = useState<string | null>(null);
+
+  // Friday Demonstration Package State (Persisted Demo)
+  const [fridayGithub, setFridayGithub] = useState(fridayDemoPackage.githubUrl);
+  const [fridayLiveUrl, setFridayLiveUrl] = useState(fridayDemoPackage.liveUrl);
+  const [fridayVideoUrl, setFridayVideoUrl] = useState(fridayDemoPackage.videoUrl);
+  const [fridayError, setFridayError] = useState<string | null>(null);
+  const [fridayDemoPrepared, setFridayDemoPrepared] = useState(fridayDemoPackage.prepared);
+
+  useEffect(() => {
+    setFridayGithub(fridayDemoPackage.githubUrl);
+    setFridayLiveUrl(fridayDemoPackage.liveUrl);
+    setFridayVideoUrl(fridayDemoPackage.videoUrl);
+    setFridayDemoPrepared(fridayDemoPackage.prepared);
+  }, [fridayDemoPackage]);
 
   const filteredTasks = useMemo(() => {
-    return tasks.filter((task) => {
+    return internWeeklyTasks.filter((task) => {
       const dayMatch = dayFilter === 'All' || task.dayOfWeek === dayFilter;
       const reqMatch = reqFilter === 'All' || task.requirementLevel === reqFilter;
       return dayMatch && reqMatch;
     });
-  }, [tasks, dayFilter, reqFilter]);
+  }, [internWeeklyTasks, dayFilter, reqFilter]);
 
   const activeTask =
     filteredTasks.find((t) => t.id === selectedTaskId) ?? filteredTasks[0] ?? null;
 
-  const mandatoryTasks = tasks.filter((t) => t.requirementLevel === 'Mandatory');
+  useEffect(() => {
+    if (!activeTask) return;
+    setTaskGithubInput(activeTask.githubUrl);
+    setTaskLiveInput(activeTask.liveUrl);
+    setTaskVideoInput(activeTask.videoUrl);
+    setTaskLinkError(null);
+  }, [activeTask]);
+
+  const mandatoryTasks = internWeeklyTasks.filter((t) => t.requirementLevel === 'Mandatory');
   const internCompletedCount = mandatoryTasks.filter((t) => t.internMarkedComplete).length;
   const reviewerAcceptedCount = mandatoryTasks.filter(
     (t) => t.reviewerStatus === 'Accepted'
   ).length;
 
-  const internPct = Math.round((internCompletedCount / mandatoryTasks.length) * 100);
-  const reviewerPct = Math.round((reviewerAcceptedCount / mandatoryTasks.length) * 100);
+  const internPct = Math.round(
+    (internCompletedCount / Math.max(1, mandatoryTasks.length)) * 100
+  );
+  const reviewerPct = Math.round(
+    (reviewerAcceptedCount / Math.max(1, mandatoryTasks.length)) * 100
+  );
 
-  const handleToggleInternComplete = (taskId: string) => {
-    setTasks((prev) =>
-      prev.map((task) => {
-        if (task.id !== taskId) return task;
-        const nextComplete = !task.internMarkedComplete;
-        return {
-          ...task,
-          internMarkedComplete: nextComplete,
-          status: nextComplete
-            ? task.reviewerStatus === 'Accepted'
-              ? 'Completed'
-              : 'In Review'
-            : 'In Progress',
-          reviewerStatus:
-            task.reviewerStatus === 'Accepted'
-              ? 'Accepted'
-              : nextComplete
-                ? 'Pending Review'
-                : 'Not Submitted',
-        };
-      })
+  const handleToggleComplete = (task: WeeklyTaskItem) => {
+    toggleInternTaskComplete(task.id);
+    showToast(
+      'info',
+      task.internMarkedComplete
+        ? `Unmarked "${task.title}" in local demo checklist.`
+        : `Marked "${task.title}" ready for reviewer inspection.`
     );
+  };
+
+  const handleSaveTaskLinks = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeTask) return;
+    if (taskGithubInput.trim() && !isValidHttpUrl(taskGithubInput)) {
+      const msg = 'Task GitHub URL must start with http:// or https://.';
+      setTaskLinkError(msg);
+      showToast('error', msg);
+      return;
+    }
+    if (taskLiveInput.trim() && !isValidHttpUrl(taskLiveInput)) {
+      const msg = 'Task Live URL must start with http:// or https://.';
+      setTaskLinkError(msg);
+      showToast('error', msg);
+      return;
+    }
+    if (taskVideoInput.trim() && !isValidHttpUrl(taskVideoInput)) {
+      const msg = 'Video URL must start with http:// or https://.';
+      setTaskLinkError(msg);
+      showToast('error', msg);
+      return;
+    }
+    setTaskLinkError(null);
+    updateInternTaskLinks(
+      activeTask.id,
+      taskGithubInput.trim(),
+      taskLiveInput.trim(),
+      taskVideoInput.trim()
+    );
+    showToast('success', `Saved deliverable links for ${activeTask.dayOfWeek} task (Demo).`);
   };
 
   const handleSaveFridayDemo = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isValidHttpUrl(fridayGithub)) {
+      const msg = 'Friday GitHub Repository URL must be a valid HTTP/HTTPS link.';
+      setFridayError(msg);
+      showToast('error', msg);
+      return;
+    }
+    if (!isValidHttpUrl(fridayLiveUrl)) {
+      const msg = 'Friday Live Deployed URL must be a valid HTTP/HTTPS link.';
+      setFridayError(msg);
+      showToast('error', msg);
+      return;
+    }
+    if (fridayVideoUrl.trim() && !isValidHttpUrl(fridayVideoUrl)) {
+      const msg = 'Friday Demo Video URL must start with http:// or https://.';
+      setFridayError(msg);
+      showToast('error', msg);
+      return;
+    }
+    setFridayError(null);
+    saveFridayDemoPackage({
+      githubUrl: fridayGithub.trim(),
+      liveUrl: fridayLiveUrl.trim(),
+      videoUrl: fridayVideoUrl.trim(),
+      prepared: true,
+    });
     setFridayDemoPrepared(true);
+    showToast('success', 'Friday demonstration package staged in local demo storage.');
   };
 
   return (
@@ -110,7 +185,7 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
         onNavigateDashboard={onNavigateDashboard}
       />
 
-      <DemoNoticeBanner message="Toggling task completion or saving Friday demonstration links updates local frontend state only. Reviewer acceptance remains an independent reviewer-controlled status." />
+      <DemoNoticeBanner message="Toggling task completion or saving deliverable URLs persists only in local frontend demonstration storage. Reviewer acceptance remains an independent reviewer-controlled status." />
 
       {/* Current Week Overview with Dual Progress Distinction */}
       <section className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,21,48,0.04)]">
@@ -122,7 +197,7 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
             </h2>
             <p className="text-xs text-[#64748B] mt-1 tabular-nums">
               Nov 30 – Dec 04, 2026 · {mandatoryTasks.length} mandatory tasks ·{' '}
-              {tasks.length - mandatoryTasks.length} optional task
+              {internWeeklyTasks.length - mandatoryTasks.length} optional task
             </p>
           </div>
           <div className="text-xs text-[#64748B] md:text-right tabular-nums">
@@ -253,7 +328,9 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                         {task.requirementLevel}
                       </span>
                       <span aria-hidden="true">·</span>
-                      <span>Due {task.dueDate} ({task.deadlineTime})</span>
+                      <span>
+                        Due {task.dueDate} ({task.deadlineTime})
+                      </span>
                     </div>
                     <StatusText
                       label={`Reviewer: ${task.reviewerStatus}`}
@@ -273,7 +350,7 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        handleToggleInternComplete(task.id);
+                        handleToggleComplete(task);
                       }}
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium shrink-0 cursor-pointer transition-colors ${
                         task.internMarkedComplete
@@ -357,46 +434,114 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                   </div>
                 </dl>
 
-                <div className="mt-4 pt-4 border-t border-slate-100 space-y-2 text-xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#64748B] inline-flex items-center gap-1.5">
+                {/* Inline Link Editor for Active Task */}
+                <form
+                  onSubmit={handleSaveTaskLinks}
+                  noValidate
+                  className="mt-4 pt-4 border-t border-slate-100 space-y-2.5 text-xs"
+                >
+                  <div className="font-semibold text-[#0B1530]">Task Deliverable Links (Demo)</div>
+                  <div>
+                    <label
+                      htmlFor="task-gh-edit"
+                      className="text-[#64748B] inline-flex items-center gap-1.5 mb-1"
+                    >
                       <Github className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>GitHub Link</span>
-                    </span>
-                    {activeTask.githubUrl ? (
-                      <a
-                        href={activeTask.githubUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-[#2563EB] hover:underline inline-flex items-center gap-1 truncate max-w-[210px]"
-                      >
-                        <span className="truncate">{activeTask.githubUrl}</span>
-                        <ExternalLink className="w-3 h-3 shrink-0" />
-                      </a>
-                    ) : (
-                      <span className="text-[#64748B]">Not yet attached</span>
-                    )}
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        id="task-gh-edit"
+                        type="url"
+                        value={taskGithubInput}
+                        onChange={(e) => {
+                          setTaskGithubInput(e.target.value);
+                          setTaskLinkError(null);
+                        }}
+                        placeholder="https://github.com/..."
+                        className="flex-1 h-8 px-2.5 rounded-lg border border-slate-200 text-[#0B1530]"
+                      />
+                      {activeTask.githubUrl && (
+                        <a
+                          href={activeTask.githubUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="h-8 px-2.5 rounded-lg border border-slate-200 inline-flex items-center text-[#2563EB] hover:bg-[#F5F7FC]"
+                          aria-label="Open attached GitHub URL"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                    </div>
                   </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#64748B] inline-flex items-center gap-1.5">
+
+                  <div>
+                    <label
+                      htmlFor="task-live-edit"
+                      className="text-[#64748B] inline-flex items-center gap-1.5 mb-1"
+                    >
                       <Globe className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Live URL</span>
-                    </span>
-                    {activeTask.liveUrl ? (
-                      <a
-                        href={activeTask.liveUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-[#2563EB] hover:underline inline-flex items-center gap-1 truncate max-w-[210px]"
-                      >
-                        <span className="truncate">{activeTask.liveUrl}</span>
-                        <ExternalLink className="w-3 h-3 shrink-0" />
-                      </a>
-                    ) : (
-                      <span className="text-[#64748B]">Not yet attached</span>
-                    )}
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        id="task-live-edit"
+                        type="url"
+                        value={taskLiveInput}
+                        onChange={(e) => {
+                          setTaskLiveInput(e.target.value);
+                          setTaskLinkError(null);
+                        }}
+                        placeholder="https://preview..."
+                        className="flex-1 h-8 px-2.5 rounded-lg border border-slate-200 text-[#0B1530]"
+                      />
+                      {activeTask.liveUrl && (
+                        <a
+                          href={activeTask.liveUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="h-8 px-2.5 rounded-lg border border-slate-200 inline-flex items-center text-[#2563EB] hover:bg-[#F5F7FC]"
+                          aria-label="Open attached Live URL"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                    </div>
                   </div>
-                </div>
+
+                  {activeTask.videoRequired && (
+                    <div>
+                      <label
+                        htmlFor="task-vid-edit"
+                        className="text-[#64748B] inline-flex items-center gap-1.5 mb-1"
+                      >
+                        <Video className="w-3.5 h-3.5 text-[#6D43E8]" aria-hidden="true" />
+                        <span>Demo Video URL</span>
+                      </label>
+                      <input
+                        id="task-vid-edit"
+                        type="url"
+                        value={taskVideoInput}
+                        onChange={(e) => {
+                          setTaskVideoInput(e.target.value);
+                          setTaskLinkError(null);
+                        }}
+                        placeholder="https://video-demo.example/..."
+                        className="w-full h-8 px-2.5 rounded-lg border border-slate-200 text-[#0B1530]"
+                      />
+                    </div>
+                  )}
+
+                  {taskLinkError && <p className="text-[11px] text-rose-700 font-medium">{taskLinkError}</p>}
+
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B1530] hover:bg-[#111C36] text-white text-xs font-medium cursor-pointer"
+                  >
+                    <Save className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Save Task Links (Demo)</span>
+                  </button>
+                </form>
               </section>
             )}
 
@@ -414,7 +559,7 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                 <Video className="w-4 h-4 text-[#6D43E8] shrink-0" aria-hidden="true" />
               </div>
 
-              <form onSubmit={handleSaveFridayDemo} className="mt-4 space-y-3">
+              <form onSubmit={handleSaveFridayDemo} noValidate className="mt-4 space-y-3">
                 <div>
                   <label htmlFor="fri-github" className="block text-xs font-medium text-[#0B1530] mb-1">
                     GitHub Repository URL *
@@ -423,7 +568,10 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                     id="fri-github"
                     type="url"
                     value={fridayGithub}
-                    onChange={(e) => setFridayGithub(e.target.value)}
+                    onChange={(e) => {
+                      setFridayGithub(e.target.value);
+                      setFridayError(null);
+                    }}
                     className="w-full h-9 px-3 text-xs rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
                   />
                 </div>
@@ -436,7 +584,10 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                     id="fri-live"
                     type="url"
                     value={fridayLiveUrl}
-                    onChange={(e) => setFridayLiveUrl(e.target.value)}
+                    onChange={(e) => {
+                      setFridayLiveUrl(e.target.value);
+                      setFridayError(null);
+                    }}
                     className="w-full h-9 px-3 text-xs rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
                   />
                 </div>
@@ -449,15 +600,22 @@ export const WeeklyTasksView: React.FC<WeeklyTasksViewProps> = ({ onNavigateDash
                     id="fri-video"
                     type="url"
                     value={fridayVideoUrl}
-                    onChange={(e) => setFridayVideoUrl(e.target.value)}
+                    onChange={(e) => {
+                      setFridayVideoUrl(e.target.value);
+                      setFridayError(null);
+                    }}
                     placeholder="https://video-demo.example/week6-walkthrough"
                     className="w-full h-9 px-3 text-xs rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
                   />
                 </div>
 
+                {fridayError && (
+                  <p className="text-[11px] text-rose-700 font-medium">{fridayError}</p>
+                )}
+
                 {fridayDemoPrepared && (
                   <div className="rounded-lg bg-[#F5F7FC] border border-slate-200 px-3 py-2 text-xs text-[#0B1530]">
-                    Friday demo checklist updated in local preview state (not submitted to a server).
+                    Friday demo checklist updated in local demonstration storage (not submitted to a server).
                   </div>
                 )}
 

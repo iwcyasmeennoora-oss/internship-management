@@ -1,16 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Calendar, Clock, LogIn, LogOut, Send } from 'lucide-react';
-import {
-  SAMPLE_ATTENDANCE_RECORDS,
-  SAMPLE_NOVEMBER_CALENDAR,
-} from '../../data/samplePortalData';
+import { usePortalState } from '../../context/PortalStateContext';
+import { attendanceService } from '../../services/attendanceService';
 import {
   AttendanceCalendarDay,
-  AttendanceCorrectionDemo,
-  AttendanceRecord,
   AttendanceStatusLabel,
   LeaveRequestDemo,
 } from '../../types/portal';
+import { isDateRangeValid } from '../../utils/validation';
 import { DemoNoticeBanner } from '../common/DemoNoticeBanner';
 import { StatusText, StatusTone } from '../common/StatusText';
 import { PageHeader } from '../layout/PageHeader';
@@ -47,102 +44,174 @@ function formatDurationSeconds(totalSeconds: number): string {
 }
 
 export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashboard }) => {
-  const [filter, setFilter] = useState<AttendanceFilter>('All');
+  const {
+    attendanceSession,
+    clockIn,
+    clockOut,
+    setAttendanceWorkMode,
+    leaveRequests,
+    submitLeaveRequest,
+    correctionRequests,
+    submitCorrectionRequest,
+    showToast,
+  } = usePortalState();
 
-  // Clock In / Clock Out Demo State
-  const [clockState, setClockState] = useState<'idle' | 'clocked-in' | 'clocked-out'>('idle');
-  const [workMode, setWorkMode] = useState<'On-Site' | 'Remote'>('On-Site');
-  const [clockInTime, setClockInTime] = useState<string | null>(null);
-  const [clockOutTime, setClockOutTime] = useState<string | null>(null);
-  const [elapsedSeconds, setElapsedSeconds] = useState<number>(0);
+  const records = useMemo(() => attendanceService.getInternRecords(), []);
+  const novemberCalendar = useMemo(() => attendanceService.getNovemberCalendar(), []);
+
+  const [filter, setFilter] = useState<AttendanceFilter>('All');
+  const [elapsedSeconds, setElapsedSeconds] = useState<number>(() => {
+    if (attendanceSession.clockState === 'clocked-in' && attendanceSession.clockInEpochMs) {
+      return Math.max(0, Math.floor((Date.now() - attendanceSession.clockInEpochMs) / 1000));
+    }
+    return attendanceSession.lastDurationSeconds;
+  });
 
   // Calendar Selection
   const [selectedDay, setSelectedDay] = useState<AttendanceCalendarDay>(
-    SAMPLE_NOVEMBER_CALENDAR.find((d) => d.dayNumber === 30) ?? SAMPLE_NOVEMBER_CALENDAR[0]
+    novemberCalendar.find((d) => d.dayNumber === 30) ?? novemberCalendar[0]
   );
 
-  // Leave & Correction Request Demo State
+  // Leave & Correction Request Form State
   const [activeRequestTab, setActiveRequestTab] = useState<'leave' | 'correction'>('leave');
-  const [leaveStart, setLeaveStart] = useState('2026-12-08');
-  const [leaveEnd, setLeaveEnd] = useState('2026-12-08');
+  const [leaveStart, setLeaveStart] = useState('2026-12-09');
+  const [leaveEnd, setLeaveEnd] = useState('2026-12-09');
   const [leaveType, setLeaveType] = useState<LeaveRequestDemo['leaveType']>('Academic Exam');
   const [leaveReason, setLeaveReason] = useState('');
-  const [leaveRequests, setLeaveRequests] = useState<LeaveRequestDemo[]>([
-    {
-      id: 'lv-1',
-      startDate: '2026-11-20',
-      endDate: '2026-11-20',
-      leaveType: 'Academic Exam',
-      reason: 'University Systems Architecture midterm examination.',
-      submittedLabel: 'Sample Record · Approved',
-      status: 'Demo Pending Review',
-    },
-  ]);
+  const [leaveError, setLeaveError] = useState<string | null>(null);
+  const [leaveSubmitting, setLeaveSubmitting] = useState(false);
 
   const [correctionDate, setCorrectionDate] = useState('2026-11-12');
   const [correctionIn, setCorrectionIn] = useState('09:00');
   const [correctionOut, setCorrectionOut] = useState('17:15');
   const [correctionReason, setCorrectionReason] = useState('');
-  const [correctionRequests, setCorrectionRequests] = useState<AttendanceCorrectionDemo[]>([]);
+  const [correctionError, setCorrectionError] = useState<string | null>(null);
+  const [correctionSubmitting, setCorrectionSubmitting] = useState(false);
 
   useEffect(() => {
-    if (clockState !== 'clocked-in') return;
-    const timer = window.setInterval(() => {
-      setElapsedSeconds((prev) => prev + 1);
-    }, 1000);
+    if (attendanceSession.clockState !== 'clocked-in' || !attendanceSession.clockInEpochMs) {
+      setElapsedSeconds(attendanceSession.lastDurationSeconds);
+      return;
+    }
+
+    const updateTimer = () => {
+      if (!attendanceSession.clockInEpochMs) return;
+      setElapsedSeconds(
+        Math.max(0, Math.floor((Date.now() - attendanceSession.clockInEpochMs) / 1000))
+      );
+    };
+    updateTimer();
+    const timer = window.setInterval(updateTimer, 1000);
     return () => window.clearInterval(timer);
-  }, [clockState]);
+  }, [
+    attendanceSession.clockState,
+    attendanceSession.clockInEpochMs,
+    attendanceSession.lastDurationSeconds,
+  ]);
 
   const handleClockIn = () => {
-    const nowLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    setClockInTime(nowLabel);
-    setClockOutTime(null);
-    setElapsedSeconds(0);
-    setClockState('clocked-in');
+    if (attendanceSession.clockState === 'clocked-in') return;
+    clockIn(attendanceSession.workMode);
+    showToast('success', `Clocked in (${attendanceSession.workMode}) in local demo session.`);
   };
 
   const handleClockOut = () => {
-    const nowLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    setClockOutTime(nowLabel);
-    setClockState('clocked-out');
+    if (attendanceSession.clockState !== 'clocked-in') return;
+    clockOut();
+    showToast('info', 'Demo attendance session closed and logged locally.');
   };
 
   const handleLeaveSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!leaveReason.trim()) return;
-    const entry: LeaveRequestDemo = {
-      id: `lv-${Date.now()}`,
+    if (leaveSubmitting) return;
+
+    if (!isDateRangeValid(leaveStart, leaveEnd)) {
+      const msg = 'Leave End Date must be on or after Start Date.';
+      setLeaveError(msg);
+      showToast('error', msg);
+      return;
+    }
+    if (leaveReason.trim().length < 10) {
+      const msg = 'Please enter a descriptive reason (at least 10 characters).';
+      setLeaveError(msg);
+      showToast('error', msg);
+      return;
+    }
+    const duplicateOverlap = leaveRequests.some(
+      (req) => leaveStart <= req.endDate && leaveEnd >= req.startDate
+    );
+    if (duplicateOverlap) {
+      const msg = 'A leave request already exists overlapping those dates.';
+      setLeaveError(msg);
+      showToast('error', msg);
+      return;
+    }
+
+    setLeaveSubmitting(true);
+    setLeaveError(null);
+    submitLeaveRequest({
       startDate: leaveStart,
       endDate: leaveEnd,
       leaveType,
       reason: leaveReason.trim(),
-      submittedLabel: 'Added in Demo UI (Not saved to server)',
-      status: 'Demo Pending Review',
-    };
-    setLeaveRequests((prev) => [entry, ...prev]);
+    });
     setLeaveReason('');
+    showToast('success', 'Leave request queued in demo state and forwarded to Admin Attendance.');
+    window.setTimeout(() => setLeaveSubmitting(false), 350);
   };
 
   const handleCorrectionSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!correctionReason.trim()) return;
-    const entry: AttendanceCorrectionDemo = {
-      id: `cor-${Date.now()}`,
+    if (correctionSubmitting) return;
+
+    if (!correctionDate) {
+      const msg = 'Select an attendance date for the correction.';
+      setCorrectionError(msg);
+      showToast('error', msg);
+      return;
+    }
+    if (!correctionIn || !correctionOut || correctionIn >= correctionOut) {
+      const msg = 'Requested Check-Out time must be after Check-In time.';
+      setCorrectionError(msg);
+      showToast('error', msg);
+      return;
+    }
+    if (correctionReason.trim().length < 10) {
+      const msg = 'Please provide a written correction reason (at least 10 characters).';
+      setCorrectionError(msg);
+      showToast('error', msg);
+      return;
+    }
+    const duplicateDate = correctionRequests.some(
+      (req) => req.targetDate === correctionDate
+    );
+    if (duplicateDate) {
+      const msg = `A correction request for ${correctionDate} is already queued in this session.`;
+      setCorrectionError(msg);
+      showToast('error', msg);
+      return;
+    }
+
+    setCorrectionSubmitting(true);
+    setCorrectionError(null);
+    submitCorrectionRequest({
       targetDate: correctionDate,
       requestedCheckIn: correctionIn,
       requestedCheckOut: correctionOut,
       reason: correctionReason.trim(),
-      submittedLabel: 'Added in Demo UI (Not saved to server)',
-      status: 'Demo Pending Review',
-    };
-    setCorrectionRequests((prev) => [entry, ...prev]);
+    });
     setCorrectionReason('');
+    showToast(
+      'success',
+      'Attendance correction queued in demo state and synced to Admin Attendance.'
+    );
+    window.setTimeout(() => setCorrectionSubmitting(false), 350);
   };
 
   const filteredRecords = useMemo(() => {
-    if (filter === 'All') return SAMPLE_ATTENDANCE_RECORDS;
-    return SAMPLE_ATTENDANCE_RECORDS.filter((rec) => rec.status === filter);
-  }, [filter]);
+    if (filter === 'All') return records;
+    return records.filter((rec) => rec.status === filter);
+  }, [filter, records]);
 
   const monthCounts = useMemo(() => {
     const counts: Record<AttendanceStatusLabel, number> = {
@@ -152,13 +221,13 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
       Leave: 0,
       Holiday: 0,
     };
-    SAMPLE_NOVEMBER_CALENDAR.forEach((day) => {
+    novemberCalendar.forEach((day) => {
       if (day.status in counts) {
         counts[day.status as AttendanceStatusLabel] += 1;
       }
     });
     return counts;
-  }, []);
+  }, [novemberCalendar]);
 
   return (
     <div className="space-y-6">
@@ -169,7 +238,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
         onNavigateDashboard={onNavigateDashboard}
       />
 
-      <DemoNoticeBanner message="Clock-in/out actions, leave requests, and attendance corrections are interactive frontend demonstrations using sample records and are not saved to a server." />
+      <DemoNoticeBanner message="Clock-in/out timers, leave requests, and attendance corrections persist only in local browser demonstration storage and sync with the Admin Demo workspace (not official company records)." />
 
       {/* Top Row: Clock In/Out Interface & Monthly Summary */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
@@ -186,16 +255,16 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
               </div>
               <StatusText
                 label={
-                  clockState === 'clocked-in'
+                  attendanceSession.clockState === 'clocked-in'
                     ? 'Clocked In'
-                    : clockState === 'clocked-out'
+                    : attendanceSession.clockState === 'clocked-out'
                       ? 'Session Complete'
                       : 'Not Clocked In'
                 }
                 tone={
-                  clockState === 'clocked-in'
+                  attendanceSession.clockState === 'clocked-in'
                     ? 'success'
-                    : clockState === 'clocked-out'
+                    : attendanceSession.clockState === 'clocked-out'
                       ? 'info'
                       : 'neutral'
                 }
@@ -210,8 +279,8 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
                 </div>
               </div>
               <div className="text-right text-xs text-[#64748B] tabular-nums space-y-1">
-                <div>Check-In: {clockInTime ?? '—'}</div>
-                <div>Check-Out: {clockOutTime ?? '—'}</div>
+                <div>Check-In: {attendanceSession.clockInLabel ?? '—'}</div>
+                <div>Check-Out: {attendanceSession.clockOutLabel ?? '—'}</div>
               </div>
             </div>
 
@@ -222,10 +291,10 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
                   <button
                     key={mode}
                     type="button"
-                    disabled={clockState === 'clocked-in'}
-                    onClick={() => setWorkMode(mode)}
+                    disabled={attendanceSession.clockState === 'clocked-in'}
+                    onClick={() => setAttendanceWorkMode(mode)}
                     className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer disabled:cursor-not-allowed ${
-                      workMode === mode
+                      attendanceSession.workMode === mode
                         ? 'bg-white text-[#0B1530] shadow-sm'
                         : 'text-[#64748B] hover:text-[#0B1530]'
                     }`}
@@ -241,16 +310,20 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
             <button
               type="button"
               onClick={handleClockIn}
-              disabled={clockState === 'clocked-in'}
+              disabled={attendanceSession.clockState === 'clocked-in'}
               className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#2563EB] hover:bg-[#1d4ed8] disabled:bg-slate-200 disabled:text-slate-500 text-white text-sm font-medium transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
               <LogIn className="w-4 h-4" aria-hidden="true" />
-              <span>{clockState === 'clocked-out' ? 'Start New Demo Session' : 'Clock In (Demo)'}</span>
+              <span>
+                {attendanceSession.clockState === 'clocked-out'
+                  ? 'Start New Demo Session'
+                  : 'Clock In (Demo)'}
+              </span>
             </button>
             <button
               type="button"
               onClick={handleClockOut}
-              disabled={clockState !== 'clocked-in'}
+              disabled={attendanceSession.clockState !== 'clocked-in'}
               className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#0B1530] hover:bg-[#111C36] disabled:bg-slate-100 disabled:text-slate-400 text-white text-sm font-medium transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
               <LogOut className="w-4 h-4" aria-hidden="true" />
@@ -304,7 +377,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
               <Clock className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
               <span>Average daily duration: 8.1 hrs on present days</span>
             </span>
-            <span>All metrics reflect Phase 2 demonstration records</span>
+            <span>All metrics reflect demonstration records</span>
           </div>
         </section>
       </div>
@@ -330,7 +403,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
               </div>
             ))}
 
-            {SAMPLE_NOVEMBER_CALENDAR.map((day) => {
+            {novemberCalendar.map((day) => {
               const isSelected = selectedDay.isoDate === day.isoDate;
               return (
                 <button
@@ -359,7 +432,9 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
               <span className="text-[#64748B]">{selectedDay.note ?? selectedDay.status}</span>
             </div>
             <div className="font-mono tabular-nums font-medium text-[#0B1530]">
-              {selectedDay.hoursLogged !== undefined ? `${selectedDay.hoursLogged.toFixed(1)} hrs` : selectedDay.status}
+              {selectedDay.hoursLogged !== undefined
+                ? `${selectedDay.hoursLogged.toFixed(1)} hrs`
+                : selectedDay.status}
             </div>
           </div>
         </section>
@@ -396,7 +471,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
 
           {activeRequestTab === 'leave' ? (
             <div className="mt-4 space-y-4">
-              <form onSubmit={handleLeaveSubmit} className="space-y-3">
+              <form onSubmit={handleLeaveSubmit} noValidate className="space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label htmlFor="leave-start" className="block text-xs font-medium text-[#0B1530] mb-1">
@@ -406,7 +481,10 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
                       id="leave-start"
                       type="date"
                       value={leaveStart}
-                      onChange={(e) => setLeaveStart(e.target.value)}
+                      onChange={(e) => {
+                        setLeaveStart(e.target.value);
+                        setLeaveError(null);
+                      }}
                       className="w-full h-9 px-2.5 text-xs rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
                     />
                   </div>
@@ -418,7 +496,10 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
                       id="leave-end"
                       type="date"
                       value={leaveEnd}
-                      onChange={(e) => setLeaveEnd(e.target.value)}
+                      onChange={(e) => {
+                        setLeaveEnd(e.target.value);
+                        setLeaveError(null);
+                      }}
                       className="w-full h-9 px-2.5 text-xs rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
                     />
                   </div>
@@ -442,21 +523,29 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
 
                 <div>
                   <label htmlFor="leave-reason" className="block text-xs font-medium text-[#0B1530] mb-1">
-                    Reason
+                    Reason (min. 10 characters) *
                   </label>
                   <textarea
                     id="leave-reason"
                     rows={2}
                     value={leaveReason}
-                    onChange={(e) => setLeaveReason(e.target.value)}
+                    onChange={(e) => {
+                      setLeaveReason(e.target.value);
+                      setLeaveError(null);
+                    }}
                     placeholder="Briefly explain leave dates for mentor review..."
                     className="w-full p-2.5 text-xs rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
                   />
                 </div>
 
+                {leaveError && (
+                  <p className="text-[11px] text-rose-700 font-medium">{leaveError}</p>
+                )}
+
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 rounded-lg bg-[#2563EB] hover:bg-[#1d4ed8] text-white text-xs font-medium transition-colors cursor-pointer"
+                  disabled={leaveSubmitting}
+                  className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 rounded-lg bg-[#2563EB] hover:bg-[#1d4ed8] disabled:opacity-60 text-white text-xs font-medium transition-colors cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Preview Leave Request (Demo Only)</span>
@@ -468,7 +557,10 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
                 {leaveRequests.map((req) => (
                   <div key={req.id} className="rounded-lg bg-[#F5F7FC] p-3 text-xs">
                     <div className="flex justify-between font-medium text-[#0B1530] tabular-nums">
-                      <span>{req.leaveType} · {req.startDate}</span>
+                      <span>
+                        {req.leaveType} · {req.startDate}
+                        {req.endDate !== req.startDate ? ` → ${req.endDate}` : ''}
+                      </span>
                       <span className="text-[#2563EB]">{req.status}</span>
                     </div>
                     <p className="text-[#64748B] mt-1">{req.reason}</p>
@@ -478,7 +570,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
             </div>
           ) : (
             <div className="mt-4 space-y-4">
-              <form onSubmit={handleCorrectionSubmit} className="space-y-3">
+              <form onSubmit={handleCorrectionSubmit} noValidate className="space-y-3">
                 <div>
                   <label htmlFor="corr-date" className="block text-xs font-medium text-[#0B1530] mb-1">
                     Attendance Date
@@ -487,7 +579,10 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
                     id="corr-date"
                     type="date"
                     value={correctionDate}
-                    onChange={(e) => setCorrectionDate(e.target.value)}
+                    onChange={(e) => {
+                      setCorrectionDate(e.target.value);
+                      setCorrectionError(null);
+                    }}
                     className="w-full h-9 px-2.5 text-xs rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
                   />
                 </div>
@@ -501,7 +596,10 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
                       id="corr-in"
                       type="time"
                       value={correctionIn}
-                      onChange={(e) => setCorrectionIn(e.target.value)}
+                      onChange={(e) => {
+                        setCorrectionIn(e.target.value);
+                        setCorrectionError(null);
+                      }}
                       className="w-full h-9 px-2.5 text-xs rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
                     />
                   </div>
@@ -513,7 +611,10 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
                       id="corr-out"
                       type="time"
                       value={correctionOut}
-                      onChange={(e) => setCorrectionOut(e.target.value)}
+                      onChange={(e) => {
+                        setCorrectionOut(e.target.value);
+                        setCorrectionError(null);
+                      }}
                       className="w-full h-9 px-2.5 text-xs rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
                     />
                   </div>
@@ -521,21 +622,29 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
 
                 <div>
                   <label htmlFor="corr-reason" className="block text-xs font-medium text-[#0B1530] mb-1">
-                    Correction Reason
+                    Correction Reason (min. 10 characters) *
                   </label>
                   <textarea
                     id="corr-reason"
                     rows={2}
                     value={correctionReason}
-                    onChange={(e) => setCorrectionReason(e.target.value)}
+                    onChange={(e) => {
+                      setCorrectionReason(e.target.value);
+                      setCorrectionError(null);
+                    }}
                     placeholder="Explain missed badge-in or time adjustment..."
                     className="w-full p-2.5 text-xs rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
                   />
                 </div>
 
+                {correctionError && (
+                  <p className="text-[11px] text-rose-700 font-medium">{correctionError}</p>
+                )}
+
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 rounded-lg bg-[#6D43E8] hover:bg-[#5b35cb] text-white text-xs font-medium transition-colors cursor-pointer"
+                  disabled={correctionSubmitting}
+                  className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 rounded-lg bg-[#6D43E8] hover:bg-[#5b35cb] disabled:opacity-60 text-white text-xs font-medium transition-colors cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Preview Correction Request (Demo Only)</span>
@@ -548,7 +657,9 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
                   correctionRequests.map((req) => (
                     <div key={req.id} className="rounded-lg bg-[#F5F7FC] p-3 text-xs">
                       <div className="flex justify-between font-medium text-[#0B1530] tabular-nums">
-                        <span>{req.targetDate} ({req.requestedCheckIn}–{req.requestedCheckOut})</span>
+                        <span>
+                          {req.targetDate} ({req.requestedCheckIn}–{req.requestedCheckOut})
+                        </span>
                         <span className="text-[#6D43E8]">{req.status}</span>
                       </div>
                       <p className="text-[#64748B] mt-1">{req.reason}</p>
@@ -571,7 +682,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ onNavigateDashbo
           <div>
             <h2 className="text-base font-semibold text-[#0B1530]">Attendance History Table</h2>
             <p className="text-xs text-[#64748B] mt-0.5 tabular-nums">
-              Showing {filteredRecords.length} of {SAMPLE_ATTENDANCE_RECORDS.length} sample entries
+              Showing {filteredRecords.length} of {records.length} sample entries
             </p>
           </div>
 

@@ -1,4 +1,6 @@
 import React from 'react';
+import { RotateCcw, ShieldCheck } from 'lucide-react';
+import { usePortalState } from '../../context/PortalStateContext';
 import { InternProfile } from '../../types/portal';
 import { PageHeader } from '../layout/PageHeader';
 
@@ -11,11 +13,26 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   profile,
   onNavigateDashboard,
 }) => {
+  const { requestConfirm, resetAllDemoWorkspace } = usePortalState();
+
+  const handleResetDemo = () => {
+    requestConfirm({
+      title: 'Reset All Demo Workspace Data?',
+      description:
+        'This restores all Intern and Admin sample records (attendance sessions, daily reports, tasks, submissions, trials, and settings) back to defaults.',
+      confirmLabel: 'Reset Demo Workspace',
+      tone: 'danger',
+      onConfirm: () => {
+        resetAllDemoWorkspace();
+      },
+    });
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Settings & Profile"
-        subtitle="Intern cohort overview and Phase 1 frontend workspace configuration."
+        title="Settings & Workspace"
+        subtitle="Intern cohort overview and Phase 4 interactive frontend demonstration configuration."
         breadcrumbSection="Settings"
         onNavigateDashboard={onNavigateDashboard}
       />
@@ -61,25 +78,43 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </dl>
         </section>
 
-        <section className="lg:col-span-5 bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,21,48,0.04)]">
-          <h2 className="text-base font-semibold text-[#0B1530]">Phase 1 Frontend Scope</h2>
-          <p className="text-sm text-[#64748B] mt-2 leading-relaxed">
-            This portal currently runs as a frontend-only Phase 1 foundation using isolated visual demonstration records.
-          </p>
-          <ul className="mt-4 space-y-2.5 text-xs text-[#0B1530]">
-            <li className="pt-2.5 border-t border-slate-100 flex justify-between">
-              <span className="text-[#64748B]">Data Mode</span>
-              <span className="font-medium">Static Sample Dataset</span>
-            </li>
-            <li className="pt-2.5 border-t border-slate-100 flex justify-between">
-              <span className="text-[#64748B]">Authentication</span>
-              <span className="font-medium">Deferred to Later Phase</span>
-            </li>
-            <li className="pt-2.5 border-t border-slate-100 flex justify-between">
-              <span className="text-[#64748B]">Database Sync</span>
-              <span className="font-medium">Not Connected (Frontend Only)</span>
-            </li>
-          </ul>
+        <section className="lg:col-span-5 bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,21,48,0.04)] flex flex-col justify-between gap-4">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base font-semibold text-[#0B1530]">
+                Frontend Demo Workspace
+              </h2>
+              <ShieldCheck className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
+            </div>
+            <p className="text-sm text-[#64748B] mt-2 leading-relaxed">
+              Interactive workflows run inside browser React state with temporary localStorage persistence for non-sensitive demo data only.
+            </p>
+            <ul className="mt-4 space-y-2.5 text-xs text-[#0B1530]">
+              <li className="pt-2.5 border-t border-slate-100 flex justify-between">
+                <span className="text-[#64748B]">Data Persistence</span>
+                <span className="font-medium">Browser localStorage (Demo)</span>
+              </li>
+              <li className="pt-2.5 border-t border-slate-100 flex justify-between">
+                <span className="text-[#64748B]">Passwords &amp; Secrets</span>
+                <span className="font-medium">Never Stored Locally</span>
+              </li>
+              <li className="pt-2.5 border-t border-slate-100 flex justify-between">
+                <span className="text-[#64748B]">Backend API / DB</span>
+                <span className="font-medium">Not Connected (Frontend Only)</span>
+              </li>
+            </ul>
+          </div>
+
+          <div className="pt-3 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={handleResetDemo}
+              className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-medium text-rose-800 transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Reset All Demo Data</span>
+            </button>
+          </div>
         </section>
       </div>
     </div>

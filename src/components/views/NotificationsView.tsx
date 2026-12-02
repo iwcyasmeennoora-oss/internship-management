@@ -165,6 +165,16 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
             <p className="text-xs text-[#64748B] mt-1">
               Switch filters to review all task, report, review, and document notifications.
             </p>
+            <button
+              type="button"
+              onClick={() => {
+                setReadFilter('all');
+                setCategoryFilter('All');
+              }}
+              className="mt-3 px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-medium text-[#0B1530] hover:bg-[#F5F7FC] cursor-pointer"
+            >
+              Reset notification filters
+            </button>
           </div>
         )}
       </section>

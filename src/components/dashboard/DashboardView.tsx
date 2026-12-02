@@ -1,11 +1,7 @@
 import React from 'react';
-import {
-  SAMPLE_ANNOUNCEMENTS,
-  SAMPLE_COMPETENCIES,
-  SAMPLE_RECENT_ACTIVITIES,
-  SAMPLE_WEEKLY_ATTENDANCE,
-  SAMPLE_WEEKLY_TASKS,
-} from '../../data/samplePortalData';
+import { usePortalState } from '../../context/PortalStateContext';
+import { SAMPLE_WEEKLY_ATTENDANCE } from '../../data/samplePortalData';
+import { performanceService } from '../../services/performanceService';
 import { InternProfile, PortalSectionId } from '../../types/portal';
 import { PageHeader } from '../layout/PageHeader';
 import { AnnouncementsCard } from './AnnouncementsCard';
@@ -22,6 +18,9 @@ interface DashboardViewProps {
 }
 
 export const DashboardView: React.FC<DashboardViewProps> = ({ profile, onNavigate }) => {
+  const { internWeeklyTasks, activities, internAnnouncements } = usePortalState();
+  const competencies = performanceService.getInternCompetencies();
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -44,7 +43,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ profile, onNavigat
         </div>
         <div className="xl:col-span-5 flex flex-col">
           <PerformanceSummaryCard
-            competencies={SAMPLE_COMPETENCIES}
+            competencies={competencies}
             profile={profile}
             onViewPerformance={onNavigate}
           />
@@ -54,16 +53,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ profile, onNavigat
       {/* Tasks, Activities, and Announcements */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-4 flex flex-col">
-          <UpcomingTasksCard tasks={SAMPLE_WEEKLY_TASKS} onNavigate={onNavigate} />
+          <UpcomingTasksCard tasks={internWeeklyTasks} onNavigate={onNavigate} />
         </div>
         <div className="lg:col-span-4 flex flex-col">
-          <RecentActivitiesCard
-            activities={SAMPLE_RECENT_ACTIVITIES}
-            onNavigate={onNavigate}
-          />
+          <RecentActivitiesCard activities={activities} onNavigate={onNavigate} />
         </div>
         <div className="lg:col-span-4 flex flex-col">
-          <AnnouncementsCard announcements={SAMPLE_ANNOUNCEMENTS} />
+          <AnnouncementsCard announcements={internAnnouncements} />
         </div>
       </div>
     </div>

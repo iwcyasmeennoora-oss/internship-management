@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Edit3, ExternalLink, Plus, Trash2 } from 'lucide-react';
+import { usePortalState } from '../../context/PortalStateContext';
 import { AdminDepartment, AdminLearningResourceRecord } from '../../types/admin';
+import { isValidHttpUrl } from '../../utils/validation';
 import { DemoNoticeBanner } from '../common/DemoNoticeBanner';
 import { PageHeader } from '../layout/PageHeader';
 
@@ -18,28 +20,26 @@ const CATEGORIES: AdminLearningResourceRecord['category'][] = [
   'Project Setup Guides',
 ];
 
-const DEPARTMENTS: (AdminDepartment | 'All Departments')[] = [
-  'All Departments',
-  'Platform & Product Systems',
-  'Frontend Engineering',
-  'Data & Analytics',
-  'Quality & Reliability',
-];
-
 export const AdminResourcesView: React.FC<AdminResourcesViewProps> = ({
   resources,
   onSaveResource,
   onDeleteResource,
   onNavigateDashboard,
 }) => {
+  const { showToast, requestConfirm, adminSettings } = usePortalState();
+  const departmentOptions = useMemo(
+    () => ['All Departments', ...adminSettings.departments],
+    [adminSettings.departments]
+  );
+
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [category, setCategory] =
     useState<AdminLearningResourceRecord['category']>('Tutorials');
-  const [department, setDepartment] =
-    useState<AdminDepartment | 'All Departments'>('All Departments');
+  const [department, setDepartment] = useState<string>('All Departments');
   const [url, setUrl] = useState('');
   const [summary, setSummary] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const handleLoadEdit = (res: AdminLearningResourceRecord) => {
     setEditingId(res.id);
@@ -48,6 +48,7 @@ export const AdminResourcesView: React.FC<AdminResourcesViewProps> = ({
     setDepartment(res.department);
     setUrl(res.url);
     setSummary(res.summary);
+    setErrors({});
   };
 
   const resetForm = () => {
@@ -57,21 +58,68 @@ export const AdminResourcesView: React.FC<AdminResourcesViewProps> = ({
     setDepartment('All Departments');
     setUrl('');
     setSummary('');
+    setErrors({});
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !url.trim()) return;
+    const nextErrors: Record<string, string> = {};
+
+    if (title.trim().length < 4) {
+      nextErrors.title = 'Resource title must be at least 4 characters.';
+    } else if (
+      !editingId &&
+      resources.some((r) => r.title.toLowerCase() === title.trim().toLowerCase())
+    ) {
+      nextErrors.title = 'A resource with this title already exists.';
+    }
+
+    if (!isValidHttpUrl(url)) {
+      nextErrors.url = 'Enter a valid HTTP/HTTPS URL (e.g., https://docs.vireleo.example/guide).';
+    }
+
+    if (summary.trim().length < 8) {
+      nextErrors.summary = 'Provide a short summary (at least 8 characters).';
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      showToast('error', 'Please resolve the highlighted resource fields.');
+      return;
+    }
+
     onSaveResource({
       id: editingId ?? `a-res-${Date.now()}`,
       title: title.trim(),
       category,
-      department,
+      department: department as AdminDepartment | 'All Departments',
       url: url.trim(),
-      summary: summary.trim() || 'Added in Phase 3 Admin demonstration catalog.',
+      summary: summary.trim(),
       updatedAt: '2026-12-01',
     });
+
+    showToast(
+      'success',
+      editingId
+        ? `Updated learning resource "${title.trim()}" (Demo).`
+        : `Added "${title.trim()}" to Intern & Admin catalogs (Demo).`
+    );
     resetForm();
+  };
+
+  const handleDelete = (res: AdminLearningResourceRecord) => {
+    requestConfirm({
+      title: `Remove "${res.title}"?`,
+      description:
+        'Removing this learning resource deletes it from the Admin catalog and synchronized Intern Learning Resources view.',
+      confirmLabel: 'Remove Resource',
+      tone: 'danger',
+      onConfirm: () => {
+        onDeleteResource(res.id);
+        if (editingId === res.id) resetForm();
+        showToast('info', `Removed learning resource "${res.title}" (Demo).`);
+      },
+    });
   };
 
   return (
@@ -84,7 +132,7 @@ export const AdminResourcesView: React.FC<AdminResourcesViewProps> = ({
         onNavigateDashboard={onNavigateDashboard}
       />
 
-      <DemoNoticeBanner message="Adding, editing, or deleting learning resources affects only local browser state in Phase 3." />
+      <DemoNoticeBanner message="Resources added or updated here synchronize with the Intern Portal Learning Resources catalog in browser localStorage." />
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         <section className="xl:col-span-5 bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,21,48,0.04)]">
@@ -92,7 +140,7 @@ export const AdminResourcesView: React.FC<AdminResourcesViewProps> = ({
             {editingId ? 'Edit Learning Resource (Demo)' : 'Add Learning Resource (Demo)'}
           </h2>
 
-          <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
+          <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-3.5">
             <div>
               <label htmlFor="res-title" className="block text-xs font-medium text-[#0B1530] mb-1">
                 Resource Title *
@@ -100,12 +148,15 @@ export const AdminResourcesView: React.FC<AdminResourcesViewProps> = ({
               <input
                 id="res-title"
                 type="text"
-                required
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  setErrors((prev) => ({ ...prev, title: '' }));
+                }}
                 placeholder="e.g., React Performance Profiling Guide"
                 className="w-full h-9 px-3 text-xs rounded-lg border border-slate-200 text-[#0B1530]"
               />
+              {errors.title && <p className="text-[11px] text-rose-700 mt-1">{errors.title}</p>}
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -135,12 +186,10 @@ export const AdminResourcesView: React.FC<AdminResourcesViewProps> = ({
                 <select
                   id="res-dept"
                   value={department}
-                  onChange={(e) =>
-                    setDepartment(e.target.value as AdminDepartment | 'All Departments')
-                  }
+                  onChange={(e) => setDepartment(e.target.value)}
                   className="w-full h-9 px-2.5 text-xs rounded-lg border border-slate-200 bg-white text-[#0B1530]"
                 >
-                  {DEPARTMENTS.map((d) => (
+                  {departmentOptions.map((d) => (
                     <option key={d} value={d}>
                       {d}
                     </option>
@@ -156,26 +205,33 @@ export const AdminResourcesView: React.FC<AdminResourcesViewProps> = ({
               <input
                 id="res-url"
                 type="url"
-                required
                 value={url}
-                onChange={(e) => setUrl(e.target.value)}
+                onChange={(e) => {
+                  setUrl(e.target.value);
+                  setErrors((prev) => ({ ...prev, url: '' }));
+                }}
                 placeholder="https://docs.vireleo.example/..."
                 className="w-full h-9 px-3 text-xs rounded-lg border border-slate-200 text-[#0B1530]"
               />
+              {errors.url && <p className="text-[11px] text-rose-700 mt-1">{errors.url}</p>}
             </div>
 
             <div>
               <label htmlFor="res-sum" className="block text-xs font-medium text-[#0B1530] mb-1">
-                Summary
+                Summary *
               </label>
               <textarea
                 id="res-sum"
                 rows={2}
                 value={summary}
-                onChange={(e) => setSummary(e.target.value)}
+                onChange={(e) => {
+                  setSummary(e.target.value);
+                  setErrors((prev) => ({ ...prev, summary: '' }));
+                }}
                 placeholder="Brief overview of what this guide covers..."
                 className="w-full p-2.5 text-xs rounded-lg border border-slate-200 text-[#0B1530]"
               />
+              {errors.summary && <p className="text-[11px] text-rose-700 mt-1">{errors.summary}</p>}
             </div>
 
             <div className="flex gap-2">
@@ -224,7 +280,7 @@ export const AdminResourcesView: React.FC<AdminResourcesViewProps> = ({
                     </button>
                     <button
                       type="button"
-                      onClick={() => onDeleteResource(res.id)}
+                      onClick={() => handleDelete(res)}
                       className="p-1.5 rounded-lg border border-slate-200 text-rose-600 hover:bg-rose-50 cursor-pointer"
                       aria-label={`Remove ${res.title}`}
                     >

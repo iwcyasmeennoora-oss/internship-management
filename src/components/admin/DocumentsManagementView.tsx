@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Award, CheckCircle2, FileCheck2, Lock, Search, ShieldCheck, XCircle } from 'lucide-react';
+import { usePortalState } from '../../context/PortalStateContext';
 import { AdminDocumentRecord } from '../../types/admin';
 import { DemoNoticeBanner } from '../common/DemoNoticeBanner';
 import { StatusText, StatusTone } from '../common/StatusText';
@@ -24,6 +25,7 @@ export const DocumentsManagementView: React.FC<DocumentsManagementViewProps> = (
   onUpdateDocument,
   onNavigateDashboard,
 }) => {
+  const { showToast, requestConfirm } = usePortalState();
   const [typeFilter, setTypeFilter] = useState<DocTypeFilter>('All');
   const [selectedId, setSelectedId] = useState<string>(documents[0]?.id ?? '');
   const [verifyQuery, setVerifyQuery] = useState('VRL-CERT-2026-089');
@@ -42,7 +44,13 @@ export const DocumentsManagementView: React.FC<DocumentsManagementViewProps> = (
   }, [documents, verifyQuery]);
 
   const handleIssue = (doc: AdminDocumentRecord) => {
-    if (doc.documentType === 'Offer Letter' && !doc.trialApproved) return;
+    if (doc.documentType === 'Offer Letter' && !doc.trialApproved) {
+      showToast(
+        'error',
+        `Cannot issue Offer Letter for ${doc.internName}: approve their Trial evaluation first.`
+      );
+      return;
+    }
     onUpdateDocument({
       ...doc,
       status: 'Issued',
@@ -54,23 +62,39 @@ export const DocumentsManagementView: React.FC<DocumentsManagementViewProps> = (
       verificationStatus:
         doc.documentType === 'Internship Certificate' ? 'Active' : 'Not Applicable',
     });
+    showToast('success', `Issued ${doc.documentType} for ${doc.internName} (Demo).`);
   };
 
   const handleRevoke = (doc: AdminDocumentRecord) => {
-    onUpdateDocument({
-      ...doc,
-      status: 'Revoked',
-      verificationStatus:
-        doc.documentType === 'Internship Certificate' ? 'Suspended' : 'Not Applicable',
+    requestConfirm({
+      title: `Revoke ${doc.documentType} for ${doc.internName}?`,
+      description:
+        'Revoking suspends public verification (for certificates) and updates the Intern Portal Documents status immediately.',
+      confirmLabel: 'Revoke Document',
+      tone: 'danger',
+      onConfirm: () => {
+        onUpdateDocument({
+          ...doc,
+          status: 'Revoked',
+          verificationStatus:
+            doc.documentType === 'Internship Certificate' ? 'Suspended' : 'Not Applicable',
+        });
+        showToast('info', `Revoked ${doc.documentType} for ${doc.internName} (Demo).`);
+      },
     });
   };
 
   const handleToggleVerification = (doc: AdminDocumentRecord) => {
     if (doc.documentType !== 'Internship Certificate') return;
+    const nextVerification = doc.verificationStatus === 'Active' ? 'Suspended' : 'Active';
     onUpdateDocument({
       ...doc,
-      verificationStatus: doc.verificationStatus === 'Active' ? 'Suspended' : 'Active',
+      verificationStatus: nextVerification,
     });
+    showToast(
+      'info',
+      `Public certificate verification for ${doc.internName} set to ${nextVerification} (Demo).`
+    );
   };
 
   return (
@@ -83,7 +107,7 @@ export const DocumentsManagementView: React.FC<DocumentsManagementViewProps> = (
         onNavigateDashboard={onNavigateDashboard}
       />
 
-      <DemoNoticeBanner message="No real PDFs or official legal documents are issued in Phase 3. Issue, revoke, and verification actions update local frontend state only." />
+      <DemoNoticeBanner message="Issue, revoke, and verification actions update local state and synchronize with the Intern Documents view. Offer letters remain locked until Trial approval." />
 
       <div className="inline-flex items-center p-1 bg-white rounded-lg border border-slate-200">
         {(['All', 'Offer Letter', 'Internship Certificate'] as DocTypeFilter[]).map((tab) => (
@@ -144,14 +168,17 @@ export const DocumentsManagementView: React.FC<DocumentsManagementViewProps> = (
                         {doc.status !== 'Issued' ? (
                           <button
                             type="button"
-                            disabled={!canIssue}
                             onClick={() => handleIssue(doc)}
                             title={
                               canIssue
                                 ? 'Issue Document (Demo)'
                                 : 'Requires Trial Approval first'
                             }
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1d4ed8] disabled:bg-slate-100 disabled:text-slate-400 text-white text-xs font-medium cursor-pointer disabled:cursor-not-allowed"
+                            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer ${
+                              canIssue
+                                ? 'bg-[#2563EB] hover:bg-[#1d4ed8] text-white'
+                                : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                            }`}
                           >
                             {canIssue ? (
                               <CheckCircle2 className="w-3.5 h-3.5" />

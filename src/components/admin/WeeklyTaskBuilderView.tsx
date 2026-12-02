@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
-import { Check, Eye, FilePlus2, Send } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Eye, FilePlus2, Send } from 'lucide-react';
+import { usePortalState } from '../../context/PortalStateContext';
 import { AdminDepartment, AdminInternRecord, AdminTaskPack } from '../../types/admin';
+import { isDateRangeValid } from '../../utils/validation';
 import { DemoNoticeBanner } from '../common/DemoNoticeBanner';
 import { StatusText } from '../common/StatusText';
 import { PageHeader } from '../layout/PageHeader';
@@ -12,14 +14,6 @@ interface WeeklyTaskBuilderViewProps {
   onNavigateDashboard: () => void;
 }
 
-const DEPARTMENTS: (AdminDepartment | 'All Departments')[] = [
-  'All Departments',
-  'Platform & Product Systems',
-  'Frontend Engineering',
-  'Data & Analytics',
-  'Quality & Reliability',
-];
-
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] as const;
 
 export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
@@ -28,13 +22,21 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
   onPublishPack,
   onNavigateDashboard,
 }) => {
+  const { adminSettings, showToast } = usePortalState();
+  const departmentOptions = useMemo(
+    () => ['All Departments', ...adminSettings.departments],
+    [adminSettings.departments]
+  );
+  const batchOptions = adminSettings.batches;
+
   const [title, setTitle] = useState('Week 7 — API Contracts & Error Boundary Hardening');
   const [description, setDescription] = useState(
     'Design resilient client-side state transitions, document edge cases, and present a Friday live walkthrough.'
   );
-  const [department, setDepartment] =
-    useState<AdminDepartment | 'All Departments'>('Frontend Engineering');
-  const [batch, setBatch] = useState('BATCH-F26-ENG-04');
+  const [department, setDepartment] = useState<string>(
+    adminSettings.departments[1] ?? 'Frontend Engineering'
+  );
+  const [batch, setBatch] = useState<string>(batchOptions[0] ?? 'BATCH-F26-ENG-04');
   const [selectedInterns, setSelectedInterns] = useState<string[]>(['Daniel Mercer', 'Priya Nair']);
   const [weekNumber, setWeekNumber] = useState(7);
   const [startDate, setStartDate] = useState('2026-12-07');
@@ -62,7 +64,7 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
     'Architecture clarity (35%), Responsive & accessible UI (35%), Evidence & demo delivery (30%).'
   );
   const [previewMode, setPreviewMode] = useState(false);
-  const [publishNotice, setPublishNotice] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const toggleIntern = (name: string) => {
     setSelectedInterns((prev) =>
@@ -79,11 +81,43 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
     );
   };
 
+  const validatePack = (): Record<string, string> => {
+    const next: Record<string, string> = {};
+    if (title.trim().length < 4) {
+      next.title = 'Task pack title must be at least 4 characters.';
+    }
+    if (description.trim().length < 10) {
+      next.description = 'Description must be at least 10 characters.';
+    }
+    if (weekNumber < 1 || weekNumber > 24 || Number.isNaN(weekNumber)) {
+      next.weekNumber = 'Week number must be between 1 and 24.';
+    }
+    if (!isDateRangeValid(startDate, endDate)) {
+      next.dates = 'End date must be on or after the start date.';
+    }
+    if (dailyInstructions.some((row) => row.instruction.trim().length < 4)) {
+      next.daily = 'Each weekday instruction must be at least 4 characters.';
+    }
+    if (rubric.trim().length < 5) {
+      next.rubric = 'Evaluation rubric must be at least 5 characters.';
+    }
+    const duplicate = taskPacks.some(
+      (p) =>
+        p.title.toLowerCase() === title.trim().toLowerCase() &&
+        p.weekNumber === weekNumber &&
+        p.batch === batch
+    );
+    if (duplicate) {
+      next.title = 'A task pack with this title already exists for this week and batch.';
+    }
+    return next;
+  };
+
   const buildDraftPack = (): AdminTaskPack => ({
     id: `pack-demo-${Date.now()}`,
     title: title.trim() || `Week ${weekNumber} Task Pack`,
     description: description.trim(),
-    department,
+    department: department as AdminDepartment | 'All Departments',
     batch: batch.trim(),
     selectedInterns,
     weekNumber,
@@ -98,13 +132,33 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
     publishedLabel: `Demo Published · Week ${weekNumber}`,
   });
 
+  const handleTogglePreview = () => {
+    if (!previewMode) {
+      const nextErrors = validatePack();
+      if (Object.keys(nextErrors).length > 0) {
+        setErrors(nextErrors);
+        showToast('error', 'Fix highlighted task pack fields before previewing.');
+        return;
+      }
+      setErrors({});
+    }
+    setPreviewMode((prev) => !prev);
+  };
+
   const handlePublish = () => {
+    const nextErrors = validatePack();
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      setPreviewMode(false);
+      showToast('error', 'Resolve task pack validation errors before publishing.');
+      return;
+    }
+
     const newPack = buildDraftPack();
     onPublishPack(newPack);
     setPreviewMode(false);
-    setPublishNotice(
-      `Published "${newPack.title}" to the local Phase 3 task pack catalog (not saved to a server).`
-    );
+    setErrors({});
+    showToast('success', `Published "${newPack.title}" to the task pack catalog (Demo).`);
   };
 
   const draftPreview = buildDraftPack();
@@ -120,7 +174,7 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
         actions={
           <button
             type="button"
-            onClick={() => setPreviewMode((prev) => !prev)}
+            onClick={handleTogglePreview}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-[#F5F7FC] text-xs sm:text-sm font-medium text-[#0B1530] cursor-pointer whitespace-nowrap"
           >
             <Eye className="w-4 h-4 text-[#2563EB]" />
@@ -129,14 +183,7 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
         }
       />
 
-      <DemoNoticeBanner message="Task pack previews and publishing update local frontend demonstration state only." />
-
-      {publishNotice && (
-        <div className="rounded-lg bg-white border border-emerald-200 px-4 py-2.5 text-xs text-emerald-900 flex items-center gap-2">
-          <Check className="w-4 h-4 text-emerald-700 shrink-0" />
-          <span>{publishNotice}</span>
-        </div>
-      )}
+      <DemoNoticeBanner message="Task pack previews and publishing validate locally and persist to browser demonstration state only." />
 
       {previewMode ? (
         <section className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,21,48,0.04)] space-y-5">
@@ -240,28 +287,38 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
                 <label htmlFor="tb-title" className="block text-xs font-medium text-[#0B1530] mb-1">
-                  Task Pack Title
+                  Task Pack Title *
                 </label>
                 <input
                   id="tb-title"
                   type="text"
                   value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  onChange={(e) => {
+                    setTitle(e.target.value);
+                    setErrors((prev) => ({ ...prev, title: '' }));
+                  }}
                   className="w-full h-9 px-3 text-sm rounded-lg border border-slate-200 text-[#0B1530]"
                 />
+                {errors.title && <p className="text-[11px] text-rose-700 mt-1">{errors.title}</p>}
               </div>
 
               <div className="sm:col-span-2">
                 <label htmlFor="tb-desc" className="block text-xs font-medium text-[#0B1530] mb-1">
-                  Description
+                  Description *
                 </label>
                 <textarea
                   id="tb-desc"
                   rows={2}
                   value={description}
-                  onChange={(e) => setDescription(e.target.value)}
+                  onChange={(e) => {
+                    setDescription(e.target.value);
+                    setErrors((prev) => ({ ...prev, description: '' }));
+                  }}
                   className="w-full p-2.5 text-sm rounded-lg border border-slate-200 text-[#0B1530]"
                 />
+                {errors.description && (
+                  <p className="text-[11px] text-rose-700 mt-1">{errors.description}</p>
+                )}
               </div>
 
               <div>
@@ -271,12 +328,10 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
                 <select
                   id="tb-dept"
                   value={department}
-                  onChange={(e) =>
-                    setDepartment(e.target.value as AdminDepartment | 'All Departments')
-                  }
+                  onChange={(e) => setDepartment(e.target.value)}
                   className="w-full h-9 px-2.5 text-xs rounded-lg border border-slate-200 bg-white text-[#0B1530]"
                 >
-                  {DEPARTMENTS.map((d) => (
+                  {departmentOptions.map((d) => (
                     <option key={d} value={d}>
                       {d}
                     </option>
@@ -288,19 +343,24 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
                 <label htmlFor="tb-batch" className="block text-xs font-medium text-[#0B1530] mb-1">
                   Batch
                 </label>
-                <input
+                <select
                   id="tb-batch"
-                  type="text"
                   value={batch}
                   onChange={(e) => setBatch(e.target.value)}
-                  className="w-full h-9 px-3 text-xs font-mono rounded-lg border border-slate-200 text-[#0B1530]"
-                />
+                  className="w-full h-9 px-2.5 text-xs font-mono rounded-lg border border-slate-200 bg-white text-[#0B1530]"
+                >
+                  {batchOptions.map((b) => (
+                    <option key={b} value={b}>
+                      {b}
+                    </option>
+                  ))}
+                </select>
               </div>
 
-              <div className="grid grid-cols-3 gap-3 sm:col-span-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:col-span-2">
                 <div>
                   <label htmlFor="tb-week" className="block text-xs font-medium text-[#0B1530] mb-1">
-                    Week #
+                    Week # (1–24)
                   </label>
                   <input
                     id="tb-week"
@@ -308,9 +368,15 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
                     min={1}
                     max={24}
                     value={weekNumber}
-                    onChange={(e) => setWeekNumber(Number(e.target.value) || 1)}
+                    onChange={(e) => {
+                      setWeekNumber(Number(e.target.value) || 0);
+                      setErrors((prev) => ({ ...prev, weekNumber: '' }));
+                    }}
                     className="w-full h-9 px-3 text-xs font-mono rounded-lg border border-slate-200 text-[#0B1530]"
                   />
+                  {errors.weekNumber && (
+                    <p className="text-[11px] text-rose-700 mt-1">{errors.weekNumber}</p>
+                  )}
                 </div>
                 <div>
                   <label htmlFor="tb-start" className="block text-xs font-medium text-[#0B1530] mb-1">
@@ -320,7 +386,10 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
                     id="tb-start"
                     type="date"
                     value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
+                    onChange={(e) => {
+                      setStartDate(e.target.value);
+                      setErrors((prev) => ({ ...prev, dates: '' }));
+                    }}
                     className="w-full h-9 px-2.5 text-xs rounded-lg border border-slate-200 text-[#0B1530]"
                   />
                 </div>
@@ -332,9 +401,13 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
                     id="tb-end"
                     type="date"
                     value={endDate}
-                    onChange={(e) => setEndDate(e.target.value)}
+                    onChange={(e) => {
+                      setEndDate(e.target.value);
+                      setErrors((prev) => ({ ...prev, dates: '' }));
+                    }}
                     className="w-full h-9 px-2.5 text-xs rounded-lg border border-slate-200 text-[#0B1530]"
                   />
+                  {errors.dates && <p className="text-[11px] text-rose-700 mt-1">{errors.dates}</p>}
                 </div>
               </div>
             </div>
@@ -383,7 +456,10 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
                       type="text"
                       aria-label={`${row.day} instruction`}
                       value={row.instruction}
-                      onChange={(e) => updateDailyRow(idx, { instruction: e.target.value })}
+                      onChange={(e) => {
+                        updateDailyRow(idx, { instruction: e.target.value });
+                        setErrors((prev) => ({ ...prev, daily: '' }));
+                      }}
                       className="sm:col-span-6 h-8 px-2.5 text-xs rounded border border-slate-200 bg-white text-[#0B1530]"
                     />
                     <input
@@ -407,6 +483,7 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
                   </div>
                 ))}
               </div>
+              {errors.daily && <p className="text-[11px] text-rose-700 mt-1">{errors.daily}</p>}
             </div>
 
             {/* Deliverable Requirements Toggles */}
@@ -439,21 +516,25 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
 
             <div>
               <label htmlFor="tb-rubric" className="block text-xs font-medium text-[#0B1530] mb-1">
-                Evaluation Rubric
+                Evaluation Rubric *
               </label>
               <textarea
                 id="tb-rubric"
                 rows={2}
                 value={rubric}
-                onChange={(e) => setRubric(e.target.value)}
+                onChange={(e) => {
+                  setRubric(e.target.value);
+                  setErrors((prev) => ({ ...prev, rubric: '' }));
+                }}
                 className="w-full p-2.5 text-xs rounded-lg border border-slate-200 text-[#0B1530]"
               />
+              {errors.rubric && <p className="text-[11px] text-rose-700 mt-1">{errors.rubric}</p>}
             </div>
 
             <div className="pt-2 flex flex-wrap justify-end gap-3">
               <button
                 type="button"
-                onClick={() => setPreviewMode(true)}
+                onClick={handleTogglePreview}
                 className="px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-[#F5F7FC] text-xs font-medium text-[#0B1530] cursor-pointer"
               >
                 Preview Before Publishing

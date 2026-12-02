@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { BookOpen, Search, X } from 'lucide-react';
-import { SAMPLE_LEARNING_RESOURCES } from '../../data/samplePortalData';
+import React, { useEffect, useMemo, useState } from 'react';
+import { BookOpen, CheckCircle2, RotateCcw, Search, X } from 'lucide-react';
+import { usePortalState } from '../../context/PortalStateContext';
 import { LearningResourceCategory, LearningResourceItem } from '../../types/portal';
 import { PageHeader } from '../layout/PageHeader';
 
@@ -9,6 +9,7 @@ interface LearningResourcesViewProps {
 }
 
 type CategoryFilter = 'All' | LearningResourceCategory;
+type TrackFilter = 'All' | LearningResourceItem['track'];
 
 const CATEGORIES: CategoryFilter[] = [
   'All',
@@ -18,28 +19,59 @@ const CATEGORIES: CategoryFilter[] = [
   'Project Setup Guides',
 ];
 
+const TRACKS: TrackFilter[] = [
+  'All',
+  'Frontend Architecture',
+  'Backend & APIs',
+  'Engineering Process',
+  'Career Readiness',
+];
+
 export const LearningResourcesView: React.FC<LearningResourcesViewProps> = ({
   onNavigateDashboard,
 }) => {
+  const { internLearningResources, toggleResourceProgress, showToast } = usePortalState();
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('All');
+  const [trackFilter, setTrackFilter] = useState<TrackFilter>('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedResource, setSelectedResource] = useState<LearningResourceItem | null>(
-    SAMPLE_LEARNING_RESOURCES[0]
-  );
+  const [selectedId, setSelectedId] = useState<string>(internLearningResources[0]?.id ?? '');
 
   const resources = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return SAMPLE_LEARNING_RESOURCES.filter((res) => {
+    return internLearningResources.filter((res) => {
       const catMatch = categoryFilter === 'All' || res.category === categoryFilter;
+      const trackMatch = trackFilter === 'All' || res.track === trackFilter;
       const queryMatch =
         !q ||
         res.title.toLowerCase().includes(q) ||
         res.summary.toLowerCase().includes(q) ||
         res.track.toLowerCase().includes(q) ||
         res.category.toLowerCase().includes(q);
-      return catMatch && queryMatch;
+      return catMatch && trackMatch && queryMatch;
     });
-  }, [categoryFilter, searchQuery]);
+  }, [internLearningResources, categoryFilter, trackFilter, searchQuery]);
+
+  useEffect(() => {
+    if (resources.length > 0 && !resources.some((r) => r.id === selectedId)) {
+      setSelectedId(resources[0].id);
+    }
+  }, [resources, selectedId]);
+
+  const selectedResource = useMemo(
+    () => resources.find((r) => r.id === selectedId) ?? resources[0] ?? null,
+    [resources, selectedId]
+  );
+
+  const handleToggleComplete = (res: LearningResourceItem) => {
+    const willComplete = res.progressPercent < 100;
+    toggleResourceProgress(res.id);
+    showToast(
+      willComplete ? 'success' : 'info',
+      willComplete
+        ? `Marked "${res.title}" as completed (100%).`
+        : `Reset completion progress for "${res.title}".`
+    );
+  };
 
   return (
     <div className="space-y-6">
@@ -50,48 +82,65 @@ export const LearningResourcesView: React.FC<LearningResourcesViewProps> = ({
         onNavigateDashboard={onNavigateDashboard}
       />
 
-      {/* Search & Category Filters */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <div className="inline-flex flex-wrap items-center p-1 bg-white rounded-lg border border-slate-200">
-          {CATEGORIES.map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => setCategoryFilter(tab)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                categoryFilter === tab
-                  ? 'bg-[#0B1530] text-white'
-                  : 'text-[#64748B] hover:text-[#0B1530]'
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
+      {/* Search, Track & Category Filters */}
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div className="inline-flex flex-wrap items-center p-1 bg-white rounded-lg border border-slate-200">
+            {CATEGORIES.map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setCategoryFilter(tab)}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                  categoryFilter === tab
+                    ? 'bg-[#0B1530] text-white'
+                    : 'text-[#64748B] hover:text-[#0B1530]'
+                }`}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
 
-        <div className="relative w-full lg:w-72">
-          <Search
-            className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Filter guides, docs, setup..."
-            aria-label="Search learning resources"
-            className="w-full h-9 pl-9 pr-8 text-sm bg-white border border-slate-200 rounded-lg text-[#0B1530] placeholder:text-[#64748B] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0B1530] cursor-pointer"
-              aria-label="Clear resource search"
+          <div className="flex flex-wrap items-center gap-2.5">
+            <select
+              value={trackFilter}
+              onChange={(e) => setTrackFilter(e.target.value as TrackFilter)}
+              aria-label="Filter by learning track"
+              className="h-9 px-3 text-xs bg-white border border-slate-200 rounded-lg text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
             >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
+              {TRACKS.map((track) => (
+                <option key={track} value={track}>
+                  {track === 'All' ? 'All Tracks' : track}
+                </option>
+              ))}
+            </select>
+
+            <div className="relative w-full sm:w-64">
+              <Search
+                className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Filter guides, docs, setup..."
+                aria-label="Search learning resources"
+                className="w-full h-9 pl-9 pr-8 text-sm bg-white border border-slate-200 rounded-lg text-[#0B1530] placeholder:text-[#64748B] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0B1530] cursor-pointer"
+                  aria-label="Clear resource search"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -103,13 +152,13 @@ export const LearningResourcesView: React.FC<LearningResourcesViewProps> = ({
               return (
                 <article
                   key={res.id}
-                  onClick={() => setSelectedResource(res)}
+                  onClick={() => setSelectedId(res.id)}
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      setSelectedResource(res);
+                      setSelectedId(res.id);
                     }
                   }}
                   className={`bg-white rounded-xl border p-5 shadow-[0_1px_2px_rgba(11,21,48,0.04)] flex flex-col justify-between cursor-pointer transition-colors ${
@@ -141,7 +190,9 @@ export const LearningResourcesView: React.FC<LearningResourcesViewProps> = ({
                     </div>
                     <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-[#2563EB] rounded-full"
+                        className={`h-full rounded-full ${
+                          res.progressPercent === 100 ? 'bg-emerald-600' : 'bg-[#2563EB]'
+                        }`}
                         style={{ width: `${res.progressPercent}%` }}
                       />
                     </div>
@@ -186,10 +237,37 @@ export const LearningResourcesView: React.FC<LearningResourcesViewProps> = ({
               </div>
 
               <div className="pt-3 border-t border-slate-100">
-                <div className="text-[11px] text-[#64748B]">Internal Documentation Path</div>
-                <div className="mt-1 font-mono text-xs text-[#0B1530] bg-[#F5F7FC] border border-slate-200/70 rounded-lg px-3 py-2">
+                <div className="text-[11px] text-[#64748B]">Reference Path / Link</div>
+                <div className="mt-1 font-mono text-xs text-[#0B1530] bg-[#F5F7FC] border border-slate-200/70 rounded-lg px-3 py-2 break-all">
                   {selectedResource.referencePath}
                 </div>
+              </div>
+
+              <div className="pt-2 flex items-center justify-between gap-3">
+                <span className="text-xs text-[#64748B] tabular-nums">
+                  Progress: <strong className="text-[#0B1530]">{selectedResource.progressPercent}%</strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleToggleComplete(selectedResource)}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    selectedResource.progressPercent === 100
+                      ? 'border border-slate-200 bg-white hover:bg-[#F5F7FC] text-[#0B1530]'
+                      : 'bg-[#2563EB] hover:bg-[#1d4ed8] text-white'
+                  }`}
+                >
+                  {selectedResource.progressPercent === 100 ? (
+                    <>
+                      <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Reset Progress</span>
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Mark Completed</span>
+                    </>
+                  )}
+                </button>
               </div>
             </section>
           )}
@@ -200,6 +278,17 @@ export const LearningResourcesView: React.FC<LearningResourcesViewProps> = ({
           <p className="text-xs text-[#64748B] mt-1">
             Try clearing the search query or selecting &ldquo;All&rdquo; categories.
           </p>
+          <button
+            type="button"
+            onClick={() => {
+              setCategoryFilter('All');
+              setTrackFilter('All');
+              setSearchQuery('');
+            }}
+            className="mt-3 px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-medium text-[#0B1530] hover:bg-[#F5F7FC] cursor-pointer"
+          >
+            Reset all filters
+          </button>
         </section>
       )}
     </div>

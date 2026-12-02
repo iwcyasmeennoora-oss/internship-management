@@ -10,6 +10,7 @@ import {
   Video,
   XCircle,
 } from 'lucide-react';
+import { usePortalState } from '../../context/PortalStateContext';
 import { AdminWeeklySubmissionItem } from '../../types/admin';
 import { DemoNoticeBanner } from '../common/DemoNoticeBanner';
 import { StatusText, StatusTone } from '../common/StatusText';
@@ -35,6 +36,7 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
   onUpdateSubmission,
   onNavigateDashboard,
 }) => {
+  const { showToast, requestConfirm } = usePortalState();
   const [filter, setFilter] = useState<StatusFilter>('All');
   const [selectedId, setSelectedId] = useState<string>(submissions[0]?.id ?? '');
   const [reason, setReason] = useState('');
@@ -66,16 +68,13 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
     return missing;
   }, [active]);
 
-  const handleDecision = (nextStatus: 'Accepted' | 'Needs Revision' | 'Rejected') => {
-    if (!active) return;
-    const trimmed = reason.trim();
-    if ((nextStatus === 'Needs Revision' || nextStatus === 'Rejected') && !trimmed) {
-      setReasonError(`Please provide a written reason before selecting "${nextStatus}".`);
-      return;
-    }
-    setReasonError(null);
+  const applyDecision = (
+    item: AdminWeeklySubmissionItem,
+    nextStatus: 'Accepted' | 'Needs Revision' | 'Rejected',
+    trimmed: string
+  ) => {
     onUpdateSubmission({
-      ...active,
+      ...item,
       status: nextStatus,
       feedbackHistory: [
         {
@@ -88,10 +87,40 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
               ? 'Weekly pack checklist and deliverable links verified.'
               : 'Updated status.'),
         },
-        ...active.feedbackHistory,
+        ...item.feedbackHistory,
       ],
     });
     setReason('');
+    showToast(
+      nextStatus === 'Accepted' ? 'success' : 'info',
+      `Week ${item.weekNumber} submission for ${item.internName} marked "${nextStatus}" (Demo).`
+    );
+  };
+
+  const handleDecision = (nextStatus: 'Accepted' | 'Needs Revision' | 'Rejected') => {
+    if (!active) return;
+    const trimmed = reason.trim();
+    if ((nextStatus === 'Needs Revision' || nextStatus === 'Rejected') && trimmed.length < 10) {
+      setReasonError(
+        `Please provide a written reason (at least 10 characters) before selecting "${nextStatus}".`
+      );
+      showToast('error', 'Provide at least 10 characters of written review reason.');
+      return;
+    }
+    setReasonError(null);
+
+    if (nextStatus === 'Rejected') {
+      requestConfirm({
+        title: `Reject ${active.internName}'s Week ${active.weekNumber} Submission?`,
+        description: `This marks the weekly submission pack as Rejected with reason: "${trimmed}".`,
+        confirmLabel: 'Reject Weekly Pack',
+        tone: 'danger',
+        onConfirm: () => applyDecision(active, 'Rejected', trimmed),
+      });
+      return;
+    }
+
+    applyDecision(active, nextStatus, trimmed);
   };
 
   return (
@@ -104,7 +133,7 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
         onNavigateDashboard={onNavigateDashboard}
       />
 
-      <DemoNoticeBanner message="Weekly submission approvals, revisions, and rejections update local browser preview state only." />
+      <DemoNoticeBanner message="Weekly submission approvals, revision requests, and rejections validate locally and persist to browser demonstration state." />
 
       <div className="inline-flex flex-wrap items-center p-1 bg-white rounded-lg border border-slate-200">
         {(['All', 'Pending Review', 'Needs Revision', 'Accepted', 'Rejected'] as StatusFilter[]).map(
@@ -318,7 +347,9 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
                     {active.feedbackHistory.map((fb, idx) => (
                       <div key={idx} className="rounded-lg border border-slate-200/80 p-3 text-xs">
                         <div className="flex justify-between font-medium text-[#0B1530] tabular-nums">
-                          <span>{fb.reviewer} · {fb.status}</span>
+                          <span>
+                            {fb.reviewer} · {fb.status}
+                          </span>
                           <span className="text-[#64748B]">{fb.date}</span>
                         </div>
                         <p className="text-[#64748B] mt-1">{fb.comment}</p>
@@ -331,7 +362,7 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
               {/* Actions */}
               <div className="pt-4 border-t border-slate-100 space-y-3">
                 <label htmlFor="wsub-reason" className="block text-xs font-semibold text-[#0B1530]">
-                  Reviewer Comment / Reason (Required for Request Revision &amp; Reject)
+                  Reviewer Comment / Reason (Min 10 chars for Request Revision &amp; Reject)
                 </label>
                 <textarea
                   id="wsub-reason"

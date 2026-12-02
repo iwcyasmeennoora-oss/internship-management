@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Check, ExternalLink, Github, Globe, RotateCcw, XCircle } from 'lucide-react';
+import { usePortalState } from '../../context/PortalStateContext';
 import { AdminDailyReportReviewItem } from '../../types/admin';
 import { DemoNoticeBanner } from '../common/DemoNoticeBanner';
 import { StatusText, StatusTone } from '../common/StatusText';
@@ -25,6 +26,7 @@ export const DailyReportReviewsView: React.FC<DailyReportReviewsViewProps> = ({
   onUpdateReport,
   onNavigateDashboard,
 }) => {
+  const { showToast, requestConfirm } = usePortalState();
   const [filter, setFilter] = useState<ReviewFilter>('Pending Review');
   const [selectedId, setSelectedId] = useState<string>(reports[0]?.id ?? '');
   const [feedbackInput, setFeedbackInput] = useState('');
@@ -37,24 +39,51 @@ export const DailyReportReviewsView: React.FC<DailyReportReviewsViewProps> = ({
 
   const activeReport = filtered.find((r) => r.id === selectedId) ?? filtered[0] ?? null;
 
+  const applyDecision = (
+    report: AdminDailyReportReviewItem,
+    nextStatus: 'Accepted' | 'Needs Revision' | 'Rejected',
+    trimmedReason: string
+  ) => {
+    onUpdateReport({
+      ...report,
+      status: nextStatus,
+      reviewerFeedback:
+        trimmedReason ||
+        (nextStatus === 'Accepted'
+          ? 'Report accepted by Admin reviewer.'
+          : report.reviewerFeedback),
+    });
+    setFeedbackInput('');
+    showToast(
+      nextStatus === 'Accepted' ? 'success' : 'info',
+      `Daily report for ${report.internName} marked "${nextStatus}" (Demo).`
+    );
+  };
+
   const handleAction = (nextStatus: 'Accepted' | 'Needs Revision' | 'Rejected') => {
     if (!activeReport) return;
     const trimmed = feedbackInput.trim();
-    if ((nextStatus === 'Needs Revision' || nextStatus === 'Rejected') && !trimmed) {
+    if ((nextStatus === 'Needs Revision' || nextStatus === 'Rejected') && trimmed.length < 10) {
       setReasonError(
-        `A written reviewer reason is required before marking a report "${nextStatus}".`
+        `A written reviewer reason (min 10 characters) is required before marking a report "${nextStatus}".`
       );
+      showToast('error', 'Provide at least 10 characters of written review feedback.');
       return;
     }
     setReasonError(null);
-    onUpdateReport({
-      ...activeReport,
-      status: nextStatus,
-      reviewerFeedback:
-        trimmed ||
-        (nextStatus === 'Accepted' ? 'Report accepted by Admin reviewer.' : activeReport.reviewerFeedback),
-    });
-    setFeedbackInput('');
+
+    if (nextStatus === 'Rejected') {
+      requestConfirm({
+        title: `Reject ${activeReport.internName}'s Daily Report?`,
+        description: `This marks "${activeReport.assignedTask}" as Rejected and notifies the Intern Portal.`,
+        confirmLabel: 'Reject Report',
+        tone: 'danger',
+        onConfirm: () => applyDecision(activeReport, 'Rejected', trimmed),
+      });
+      return;
+    }
+
+    applyDecision(activeReport, nextStatus, trimmed);
   };
 
   return (
@@ -67,7 +96,7 @@ export const DailyReportReviewsView: React.FC<DailyReportReviewsViewProps> = ({
         onNavigateDashboard={onNavigateDashboard}
       />
 
-      <DemoNoticeBanner message="Accept, Request Revision, and Reject decisions update local browser state only. Request Revision and Reject enforce a written reason." />
+      <DemoNoticeBanner message="Decisions recorded here synchronize back to the Intern Daily Reports & Notifications views. Request Revision and Reject require at least 10 characters of feedback." />
 
       <div className="inline-flex flex-wrap items-center p-1 bg-white rounded-lg border border-slate-200">
         {(['Pending Review', 'Needs Revision', 'Accepted', 'Rejected', 'All'] as ReviewFilter[]).map(
@@ -106,7 +135,9 @@ export const DailyReportReviewsView: React.FC<DailyReportReviewsViewProps> = ({
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-xs text-[#64748B] tabular-nums">
-                    <span>{item.internName} · {item.reportDate}</span>
+                    <span>
+                      {item.internName} · {item.reportDate}
+                    </span>
                     <StatusText label={item.status} tone={STATUS_TONE[item.status]} />
                   </div>
                   <h2 className="text-sm font-semibold text-[#0B1530] mt-1.5">
@@ -231,7 +262,7 @@ export const DailyReportReviewsView: React.FC<DailyReportReviewsViewProps> = ({
                   htmlFor="admin-rep-feedback"
                   className="block text-xs font-semibold text-[#0B1530]"
                 >
-                  Reviewer Feedback / Written Reason (Required for Request Revision &amp; Reject)
+                  Reviewer Feedback / Written Reason (Min 10 chars for Request Revision &amp; Reject)
                 </label>
                 <textarea
                   id="admin-rep-feedback"

@@ -8,23 +8,43 @@ interface AuditLogsViewProps {
   onNavigateDashboard: () => void;
 }
 
+const ACTION_CATEGORIES = [
+  'All Actions',
+  'Trial',
+  'Document',
+  'Daily Report',
+  'Weekly Submission',
+  'Weekly Task',
+  'Intern',
+  'Attendance',
+  'Announcement',
+  'Learning Resource',
+  'Settings',
+] as const;
+
 export const AuditLogsView: React.FC<AuditLogsViewProps> = ({
   logs,
   onNavigateDashboard,
 }) => {
   const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState<string>('All Actions');
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return logs;
-    return logs.filter(
-      (log) =>
+    return logs.filter((log) => {
+      const matchesCategory =
+        categoryFilter === 'All Actions' ||
+        log.action.toLowerCase().includes(categoryFilter.toLowerCase()) ||
+        log.description.toLowerCase().includes(categoryFilter.toLowerCase());
+      const matchesSearch =
+        !q ||
         log.action.toLowerCase().includes(q) ||
         log.actor.toLowerCase().includes(q) ||
         log.relatedRecord.toLowerCase().includes(q) ||
-        log.description.toLowerCase().includes(q)
-    );
-  }, [logs, search]);
+        log.description.toLowerCase().includes(q);
+      return matchesCategory && matchesSearch;
+    });
+  }, [logs, search, categoryFilter]);
 
   return (
     <div className="space-y-6">
@@ -35,15 +55,30 @@ export const AuditLogsView: React.FC<AuditLogsViewProps> = ({
         breadcrumbSection="Audit Logs"
         onNavigateDashboard={onNavigateDashboard}
         actions={
-          <div className="relative w-full sm:w-72">
-            <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Filter action, actor, or record..."
-              className="w-full h-9 pl-9 pr-3 text-xs bg-white border border-slate-200 rounded-lg text-[#0B1530]"
-            />
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Filter audit logs by action category"
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              className="h-9 px-3 text-xs bg-white border border-slate-200 rounded-lg text-[#0B1530]"
+            >
+              {ACTION_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+
+            <div className="relative w-full sm:w-64">
+              <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Filter action, actor, or record..."
+                className="w-full h-9 pl-9 pr-3 text-xs bg-white border border-slate-200 rounded-lg text-[#0B1530]"
+              />
+            </div>
           </div>
         }
       />
@@ -87,8 +122,18 @@ export const AuditLogsView: React.FC<AuditLogsViewProps> = ({
             </table>
           </div>
         ) : (
-          <div className="p-10 text-center text-xs text-[#64748B]">
-            No audit log entries match your search.
+          <div className="p-10 text-center text-xs text-[#64748B] space-y-2">
+            <p>No audit log entries match your current filter or search.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearch('');
+                setCategoryFilter('All Actions');
+              }}
+              className="px-3.5 py-1.5 rounded-lg border border-slate-200 text-[#0B1530] font-medium hover:bg-[#F5F7FC] cursor-pointer"
+            >
+              Reset Audit Filters
+            </button>
           </div>
         )}
       </section>

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { Check, Download } from 'lucide-react';
-import { SAMPLE_ADMIN_PERFORMANCE_ROWS } from '../../data/sampleAdminData';
+import { Download } from 'lucide-react';
+import { usePortalState } from '../../context/PortalStateContext';
+import { performanceService } from '../../services/performanceService';
 import { AdminDepartment } from '../../types/admin';
 import { PageHeader } from '../layout/PageHeader';
 
@@ -8,34 +9,41 @@ interface PerformanceAnalyticsViewProps {
   onNavigateDashboard: () => void;
 }
 
-const DEPARTMENTS: ('All' | AdminDepartment)[] = [
-  'All',
-  'Platform & Product Systems',
-  'Frontend Engineering',
-  'Data & Analytics',
-  'Quality & Reliability',
-];
-
 export const PerformanceAnalyticsView: React.FC<PerformanceAnalyticsViewProps> = ({
   onNavigateDashboard,
 }) => {
-  const [deptFilter, setDeptFilter] = useState<'All' | AdminDepartment>('All');
+  const { adminSettings, showToast } = usePortalState();
+  const allRows = useMemo(() => performanceService.getAdminPerformanceRows(), []);
+  const departmentTabs = useMemo(
+    () => ['All', ...adminSettings.departments],
+    [adminSettings.departments]
+  );
+
+  const [deptFilter, setDeptFilter] = useState<'All' | AdminDepartment | string>('All');
   const [dateWindow, setDateWindow] = useState<'last-30' | 'full-cohort'>('full-cohort');
-  const [exportNotice, setExportNotice] = useState<string | null>(null);
 
   const rows = useMemo(() => {
-    if (deptFilter === 'All') return SAMPLE_ADMIN_PERFORMANCE_ROWS;
-    return SAMPLE_ADMIN_PERFORMANCE_ROWS.filter((r) => r.department === deptFilter);
-  }, [deptFilter]);
+    const base =
+      deptFilter === 'All' ? allRows : allRows.filter((r) => r.department === deptFilter);
+    if (dateWindow === 'last-30') {
+      return base.map((r) => ({
+        ...r,
+        overallScore: Math.min(100, Number((r.overallScore + 0.6).toFixed(1))),
+        attendanceTrend: Math.min(100, Number((r.attendanceTrend + 0.5).toFixed(1))),
+      }));
+    }
+    return base;
+  }, [allRows, deptFilter, dateWindow]);
 
   const deptAverages = useMemo(() => {
     const groups: Record<string, { sum: number; count: number; att: number; tasks: number }> = {};
-    SAMPLE_ADMIN_PERFORMANCE_ROWS.forEach((r) => {
+    allRows.forEach((r) => {
       if (!groups[r.department]) {
         groups[r.department] = { sum: 0, count: 0, att: 0, tasks: 0 };
       }
-      groups[r.department].sum += r.overallScore;
-      groups[r.department].att += r.attendanceTrend;
+      const boost = dateWindow === 'last-30' ? 0.6 : 0;
+      groups[r.department].sum += Math.min(100, r.overallScore + boost);
+      groups[r.department].att += Math.min(100, r.attendanceTrend + (dateWindow === 'last-30' ? 0.5 : 0));
       groups[r.department].tasks += r.taskCompletion;
       groups[r.department].count += 1;
     });
@@ -45,11 +53,11 @@ export const PerformanceAnalyticsView: React.FC<PerformanceAnalyticsViewProps> =
       avgAttendance: val.att / val.count,
       avgTasks: val.tasks / val.count,
     }));
-  }, []);
+  }, [allRows, dateWindow]);
 
   const batchAverages = useMemo(() => {
     const groups: Record<string, { sum: number; count: number }> = {};
-    SAMPLE_ADMIN_PERFORMANCE_ROWS.forEach((r) => {
+    allRows.forEach((r) => {
       if (!groups[r.batch]) groups[r.batch] = { sum: 0, count: 0 };
       groups[r.batch].sum += r.overallScore;
       groups[r.batch].count += 1;
@@ -59,7 +67,7 @@ export const PerformanceAnalyticsView: React.FC<PerformanceAnalyticsViewProps> =
       avgScore: val.sum / val.count,
       count: val.count,
     }));
-  }, []);
+  }, [allRows]);
 
   const handleExport = () => {
     const header =
@@ -88,7 +96,7 @@ export const PerformanceAnalyticsView: React.FC<PerformanceAnalyticsViewProps> =
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    setExportNotice(`Exported ${rows.length} performance analytics rows (Frontend CSV demo).`);
+    showToast('success', `Exported ${rows.length} performance analytics rows to CSV (Demo).`);
   };
 
   return (
@@ -111,17 +119,10 @@ export const PerformanceAnalyticsView: React.FC<PerformanceAnalyticsViewProps> =
         }
       />
 
-      {exportNotice && (
-        <div className="rounded-lg bg-white border border-emerald-200 px-4 py-2.5 text-xs text-emerald-900 flex items-center gap-2">
-          <Check className="w-4 h-4 text-emerald-700 shrink-0" />
-          <span>{exportNotice}</span>
-        </div>
-      )}
-
       {/* Filters */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex flex-wrap items-center p-1 bg-white rounded-lg border border-slate-200">
-          {DEPARTMENTS.map((dept) => (
+          {departmentTabs.map((dept) => (
             <button
               key={dept}
               type="button"
@@ -237,45 +238,51 @@ export const PerformanceAnalyticsView: React.FC<PerformanceAnalyticsViewProps> =
         <div className="px-5 py-4 border-b border-slate-100">
           <h2 className="text-base font-semibold text-[#0B1530]">Performance by Intern</h2>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-slate-200 bg-[#F5F7FC]/70 text-xs font-semibold text-[#64748B]">
-                <th className="py-3 px-5">Intern</th>
-                <th className="py-3 px-3 text-right">Att%</th>
-                <th className="py-3 px-3 text-right">Tasks%</th>
-                <th className="py-3 px-3 text-right">Punct.</th>
-                <th className="py-3 px-3 text-right">Subm.</th>
-                <th className="py-3 px-3 text-right">Tech</th>
-                <th className="py-3 px-3 text-right">Comm.</th>
-                <th className="py-3 px-3 text-right">Consist.</th>
-                <th className="py-3 px-5 text-right">Overall</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 text-xs">
-              {rows.map((r) => (
-                <tr key={r.id} className="hover:bg-[#F5F7FC]/50">
-                  <td className="py-3 px-5">
-                    <div className="font-medium text-sm text-[#0B1530]">{r.internName}</div>
-                    <div className="text-[#64748B]">
-                      {r.department} · {r.batch}
-                    </div>
-                  </td>
-                  <td className="py-3 px-3 text-right font-mono tabular-nums">{r.attendanceTrend.toFixed(1)}%</td>
-                  <td className="py-3 px-3 text-right font-mono tabular-nums">{r.taskCompletion.toFixed(0)}%</td>
-                  <td className="py-3 px-3 text-right font-mono tabular-nums">{r.punctuality}</td>
-                  <td className="py-3 px-3 text-right font-mono tabular-nums">{r.submissionQuality}</td>
-                  <td className="py-3 px-3 text-right font-mono tabular-nums">{r.technicalQuality}</td>
-                  <td className="py-3 px-3 text-right font-mono tabular-nums">{r.communication}</td>
-                  <td className="py-3 px-3 text-right font-mono tabular-nums">{r.consistency}</td>
-                  <td className="py-3 px-5 text-right font-mono font-semibold text-[#6D43E8] tabular-nums">
-                    {r.overallScore.toFixed(1)}
-                  </td>
+        {rows.length > 0 ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 bg-[#F5F7FC]/70 text-xs font-semibold text-[#64748B]">
+                  <th className="py-3 px-5">Intern</th>
+                  <th className="py-3 px-3 text-right">Att%</th>
+                  <th className="py-3 px-3 text-right">Tasks%</th>
+                  <th className="py-3 px-3 text-right">Punct.</th>
+                  <th className="py-3 px-3 text-right">Subm.</th>
+                  <th className="py-3 px-3 text-right">Tech</th>
+                  <th className="py-3 px-3 text-right">Comm.</th>
+                  <th className="py-3 px-3 text-right">Consist.</th>
+                  <th className="py-3 px-5 text-right">Overall</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-xs">
+                {rows.map((r) => (
+                  <tr key={r.id} className="hover:bg-[#F5F7FC]/50">
+                    <td className="py-3 px-5">
+                      <div className="font-medium text-sm text-[#0B1530]">{r.internName}</div>
+                      <div className="text-[#64748B]">
+                        {r.department} · {r.batch}
+                      </div>
+                    </td>
+                    <td className="py-3 px-3 text-right font-mono tabular-nums">{r.attendanceTrend.toFixed(1)}%</td>
+                    <td className="py-3 px-3 text-right font-mono tabular-nums">{r.taskCompletion.toFixed(0)}%</td>
+                    <td className="py-3 px-3 text-right font-mono tabular-nums">{r.punctuality}</td>
+                    <td className="py-3 px-3 text-right font-mono tabular-nums">{r.submissionQuality}</td>
+                    <td className="py-3 px-3 text-right font-mono tabular-nums">{r.technicalQuality}</td>
+                    <td className="py-3 px-3 text-right font-mono tabular-nums">{r.communication}</td>
+                    <td className="py-3 px-3 text-right font-mono tabular-nums">{r.consistency}</td>
+                    <td className="py-3 px-5 text-right font-mono font-semibold text-[#6D43E8] tabular-nums">
+                      {r.overallScore.toFixed(1)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="p-8 text-center text-xs text-[#64748B]">
+            No performance analytics records match &ldquo;{deptFilter}&rdquo;.
+          </div>
+        )}
       </section>
     </div>
   );

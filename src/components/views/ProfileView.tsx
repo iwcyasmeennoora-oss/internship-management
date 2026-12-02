@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Check,
   ExternalLink,
@@ -10,7 +10,10 @@ import {
   RotateCcw,
   ShieldCheck,
 } from 'lucide-react';
+import { usePortalState } from '../../context/PortalStateContext';
+import { authService } from '../../services/authService';
 import { InternProfile } from '../../types/portal';
+import { isValidHttpUrl, isValidPhone } from '../../utils/validation';
 import { DemoNoticeBanner } from '../common/DemoNoticeBanner';
 import { StatusText } from '../common/StatusText';
 import { PageHeader } from '../layout/PageHeader';
@@ -22,20 +25,32 @@ interface ProfileViewProps {
   onNavigateDashboard: () => void;
 }
 
+interface ProfileFieldErrors {
+  phone?: string;
+  university?: string;
+  location?: string;
+  githubUrl?: string;
+  linkedinUrl?: string;
+}
+
 export const ProfileView: React.FC<ProfileViewProps> = ({
   profile,
   onUpdateProfile,
   onResetProfile,
   onNavigateDashboard,
 }) => {
+  const { showToast, requestConfirm } = usePortalState();
+
   const [phone, setPhone] = useState(profile.phone);
   const [university, setUniversity] = useState(profile.university);
   const [location, setLocation] = useState(profile.location);
   const [githubUrl, setGithubUrl] = useState(profile.githubUrl);
   const [linkedinUrl, setLinkedinUrl] = useState(profile.linkedinUrl);
+  const [fieldErrors, setFieldErrors] = useState<ProfileFieldErrors>({});
+  const [isSaving, setIsSaving] = useState(false);
   const [personalSavedNotice, setPersonalSavedNotice] = useState<string | null>(null);
 
-  // Password Change Demo UI State (no backend auth)
+  // Password Change Demo UI State (no backend auth, never stored in localStorage)
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -44,60 +59,92 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     text: string;
   } | null>(null);
 
+  useEffect(() => {
+    setPhone(profile.phone);
+    setUniversity(profile.university);
+    setLocation(profile.location);
+    setGithubUrl(profile.githubUrl);
+    setLinkedinUrl(profile.linkedinUrl);
+  }, [profile]);
+
   const handleSavePersonal = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSaving) return;
+
+    const errors: ProfileFieldErrors = {};
+    if (!isValidPhone(phone)) {
+      errors.phone = 'Enter a valid phone number (7–15 digits).';
+    }
+    if (university.trim().length < 3) {
+      errors.university = 'University / Institute name is required.';
+    }
+    if (location.trim().length < 2) {
+      errors.location = 'City / Location is required.';
+    }
+    if (!isValidHttpUrl(githubUrl)) {
+      errors.githubUrl = 'Enter a valid HTTP/HTTPS GitHub URL.';
+    }
+    if (!isValidHttpUrl(linkedinUrl)) {
+      errors.linkedinUrl = 'Enter a valid HTTP/HTTPS LinkedIn URL.';
+    }
+
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      showToast('error', 'Please resolve highlighted profile field errors before saving.');
+      return;
+    }
+
+    setIsSaving(true);
     onUpdateProfile({
-      phone: phone.trim() || profile.phone,
-      university: university.trim() || profile.university,
-      location: location.trim() || profile.location,
-      githubUrl: githubUrl.trim() || profile.githubUrl,
-      linkedinUrl: linkedinUrl.trim() || profile.linkedinUrl,
+      phone: phone.trim(),
+      university: university.trim(),
+      location: location.trim(),
+      githubUrl: githubUrl.trim(),
+      linkedinUrl: linkedinUrl.trim(),
     });
     setPersonalSavedNotice(
-      'Permitted personal details updated in local frontend preview state (not saved to a server).'
+      'Permitted personal details updated in local frontend demonstration storage (not saved to a server).'
     );
+    showToast('success', 'Personal profile details updated in local demo state.');
+    window.setTimeout(() => setIsSaving(false), 350);
   };
 
   const handleResetDemo = () => {
-    onResetProfile();
-    setPhone('+1 (415) 555-0148');
-    setUniversity('Pacific Institute of Technology');
-    setLocation('San Francisco, CA');
-    setGithubUrl('https://github.com/example-intern/vireleo-sample');
-    setLinkedinUrl('https://linkedin.com/in/example-intern-sample');
-    setPersonalSavedNotice('Profile fields restored to sample defaults.');
+    requestConfirm({
+      title: 'Reset Profile Details?',
+      description:
+        'Restore phone, university, location, GitHub, and LinkedIn fields back to the default sample profile?',
+      confirmLabel: 'Reset Sample',
+      tone: 'primary',
+      onConfirm: () => {
+        onResetProfile();
+        setFieldErrors({});
+        setPersonalSavedNotice('Profile fields restored to sample defaults.');
+        showToast('info', 'Profile fields restored to sample defaults.');
+      },
+    });
   };
 
   const handlePasswordSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!currentPassword || !newPassword || !confirmPassword) {
-      setPasswordMessage({
-        tone: 'error',
-        text: 'Please complete all password fields to test validation.',
-      });
-      return;
-    }
-    if (newPassword.length < 8) {
-      setPasswordMessage({
-        tone: 'error',
-        text: 'New password must be at least 8 characters long.',
-      });
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setPasswordMessage({
-        tone: 'error',
-        text: 'New password and confirmation password do not match.',
-      });
+    const result = authService.validatePasswordChange(
+      currentPassword,
+      newPassword,
+      confirmPassword
+    );
+    if (!result.valid) {
+      const msg = result.error ?? 'Password validation failed.';
+      setPasswordMessage({ tone: 'error', text: msg });
+      showToast('error', msg);
       return;
     }
     setCurrentPassword('');
     setNewPassword('');
     setConfirmPassword('');
-    setPasswordMessage({
-      tone: 'success',
-      text: 'Password format validated (Frontend UI preview only — no authentication server connected).',
-    });
+    const successText =
+      'Password strength & confirmation validated (Frontend demonstration only — no password stored or sent to a server).';
+    setPasswordMessage({ tone: 'success', text: successText });
+    showToast('success', 'Password validation passed (Frontend demo only).');
   };
 
   return (
@@ -109,7 +156,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         onNavigateDashboard={onNavigateDashboard}
       />
 
-      <DemoNoticeBanner message="Profile edits and password validation run strictly in local browser state for Phase 2 UI review. No real credentials or server persistence are used." />
+      <DemoNoticeBanner message="Profile edits persist only in local browser demonstration storage. Password validation runs client-side without storing credentials or connecting to an authentication server." />
 
       {/* Identity Overview Card */}
       <section className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,21,48,0.04)]">
@@ -191,7 +238,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </button>
           </div>
 
-          <form onSubmit={handleSavePersonal} className="mt-5 space-y-4">
+          <form onSubmit={handleSavePersonal} noValidate className="mt-5 space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="profile-fullname" className="block text-xs font-medium text-[#64748B] mb-1.5">
@@ -221,67 +268,117 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
               <div>
                 <label htmlFor="profile-phone" className="block text-xs font-medium text-[#0B1530] mb-1.5">
-                  Phone Number
+                  Phone Number *
                 </label>
                 <input
                   id="profile-phone"
                   type="tel"
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-[#0B1530] tabular-nums focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+                  onChange={(e) => {
+                    setPhone(e.target.value);
+                    setFieldErrors((prev) => ({ ...prev, phone: undefined }));
+                  }}
+                  className={`w-full h-10 px-3 text-sm rounded-lg border bg-white text-[#0B1530] tabular-nums focus:outline-none focus:ring-2 ${
+                    fieldErrors.phone
+                      ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200'
+                      : 'border-slate-200 focus:border-[#2563EB] focus:ring-[#2563EB]/15'
+                  }`}
                 />
+                {fieldErrors.phone && (
+                  <p className="text-[11px] text-rose-700 mt-1">{fieldErrors.phone}</p>
+                )}
               </div>
 
               <div>
                 <label htmlFor="profile-university" className="block text-xs font-medium text-[#0B1530] mb-1.5">
-                  University / Institute
+                  University / Institute *
                 </label>
                 <input
                   id="profile-university"
                   type="text"
                   value={university}
-                  onChange={(e) => setUniversity(e.target.value)}
-                  className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-[#0B1530] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+                  onChange={(e) => {
+                    setUniversity(e.target.value);
+                    setFieldErrors((prev) => ({ ...prev, university: undefined }));
+                  }}
+                  className={`w-full h-10 px-3 text-sm rounded-lg border bg-white text-[#0B1530] focus:outline-none focus:ring-2 ${
+                    fieldErrors.university
+                      ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200'
+                      : 'border-slate-200 focus:border-[#2563EB] focus:ring-[#2563EB]/15'
+                  }`}
                 />
+                {fieldErrors.university && (
+                  <p className="text-[11px] text-rose-700 mt-1">{fieldErrors.university}</p>
+                )}
               </div>
 
               <div className="sm:col-span-2">
                 <label htmlFor="profile-location" className="block text-xs font-medium text-[#0B1530] mb-1.5">
-                  City / Location
+                  City / Location *
                 </label>
                 <input
                   id="profile-location"
                   type="text"
                   value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-[#0B1530] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+                  onChange={(e) => {
+                    setLocation(e.target.value);
+                    setFieldErrors((prev) => ({ ...prev, location: undefined }));
+                  }}
+                  className={`w-full h-10 px-3 text-sm rounded-lg border bg-white text-[#0B1530] focus:outline-none focus:ring-2 ${
+                    fieldErrors.location
+                      ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200'
+                      : 'border-slate-200 focus:border-[#2563EB] focus:ring-[#2563EB]/15'
+                  }`}
                 />
+                {fieldErrors.location && (
+                  <p className="text-[11px] text-rose-700 mt-1">{fieldErrors.location}</p>
+                )}
               </div>
 
               <div>
                 <label htmlFor="profile-github" className="block text-xs font-medium text-[#0B1530] mb-1.5">
-                  GitHub Profile URL
+                  GitHub Profile URL *
                 </label>
                 <input
                   id="profile-github"
                   type="url"
                   value={githubUrl}
-                  onChange={(e) => setGithubUrl(e.target.value)}
-                  className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-[#0B1530] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+                  onChange={(e) => {
+                    setGithubUrl(e.target.value);
+                    setFieldErrors((prev) => ({ ...prev, githubUrl: undefined }));
+                  }}
+                  className={`w-full h-10 px-3 text-sm rounded-lg border bg-white text-[#0B1530] focus:outline-none focus:ring-2 ${
+                    fieldErrors.githubUrl
+                      ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200'
+                      : 'border-slate-200 focus:border-[#2563EB] focus:ring-[#2563EB]/15'
+                  }`}
                 />
+                {fieldErrors.githubUrl && (
+                  <p className="text-[11px] text-rose-700 mt-1">{fieldErrors.githubUrl}</p>
+                )}
               </div>
 
               <div>
                 <label htmlFor="profile-linkedin" className="block text-xs font-medium text-[#0B1530] mb-1.5">
-                  LinkedIn Profile URL
+                  LinkedIn Profile URL *
                 </label>
                 <input
                   id="profile-linkedin"
                   type="url"
                   value={linkedinUrl}
-                  onChange={(e) => setLinkedinUrl(e.target.value)}
-                  className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-[#0B1530] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+                  onChange={(e) => {
+                    setLinkedinUrl(e.target.value);
+                    setFieldErrors((prev) => ({ ...prev, linkedinUrl: undefined }));
+                  }}
+                  className={`w-full h-10 px-3 text-sm rounded-lg border bg-white text-[#0B1530] focus:outline-none focus:ring-2 ${
+                    fieldErrors.linkedinUrl
+                      ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200'
+                      : 'border-slate-200 focus:border-[#2563EB] focus:ring-[#2563EB]/15'
+                  }`}
                 />
+                {fieldErrors.linkedinUrl && (
+                  <p className="text-[11px] text-rose-700 mt-1">{fieldErrors.linkedinUrl}</p>
+                )}
               </div>
             </div>
 
@@ -295,9 +392,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <div className="pt-2 flex justify-end">
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1d4ed8] text-white text-sm font-medium transition-colors cursor-pointer whitespace-nowrap"
+                disabled={isSaving}
+                className="px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1d4ed8] disabled:opacity-60 text-white text-sm font-medium transition-colors cursor-pointer whitespace-nowrap"
               >
-                Update Preview Details
+                {isSaving ? 'Updating...' : 'Update Preview Details'}
               </button>
             </div>
           </form>
@@ -339,9 +437,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </div>
               <div className="py-3 flex items-center justify-between gap-3">
                 <dt className="text-xs text-[#64748B]">Supervisor / Mentor</dt>
-                <dd className="font-medium text-[#0B1530] text-right">
-                  {profile.mentorName}
-                </dd>
+                <dd className="font-medium text-[#0B1530] text-right">{profile.mentorName}</dd>
               </div>
               <div className="py-3 flex items-center justify-between gap-3">
                 <dt className="text-xs text-[#64748B]">Internship Start Date</dt>
@@ -372,13 +468,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   Password Change Interface
                 </h3>
                 <p className="text-xs text-[#64748B] mt-0.5">
-                  Frontend validation preview (no authentication server)
+                  Frontend validation preview (no credentials stored)
                 </p>
               </div>
               <ShieldCheck className="w-4 h-4 text-[#6D43E8] shrink-0" aria-hidden="true" />
             </div>
 
-            <form onSubmit={handlePasswordSubmit} className="mt-4 space-y-3.5">
+            <form onSubmit={handlePasswordSubmit} noValidate className="mt-4 space-y-3.5">
               <div>
                 <label htmlFor="pw-current" className="block text-xs font-medium text-[#0B1530] mb-1">
                   Current Password
@@ -402,7 +498,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   type="password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Minimum 8 characters"
+                  placeholder="Min 8 chars, 1 uppercase, 1 number"
                   className="w-full h-9 px-3 text-sm rounded-lg border border-slate-200 bg-white text-[#0B1530] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
                 />
               </div>

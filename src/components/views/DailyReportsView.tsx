@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { ExternalLink, FilePlus2, Github, Globe, X } from 'lucide-react';
-import { SAMPLE_DAILY_REPORTS } from '../../data/samplePortalData';
+import { Edit3, ExternalLink, FilePlus2, Github, Globe, X } from 'lucide-react';
+import { usePortalState } from '../../context/PortalStateContext';
 import { DailyReportItem, DailyReportStatus } from '../../types/portal';
+import { isValidHttpUrl } from '../../utils/validation';
 import { DemoNoticeBanner } from '../common/DemoNoticeBanner';
 import { StatusText, StatusTone } from '../common/StatusText';
 import { PageHeader } from '../layout/PageHeader';
@@ -32,10 +33,13 @@ const FILTER_TABS: ReportStatusFilter[] = [
 ];
 
 export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDashboard }) => {
-  const [reports, setReports] = useState<DailyReportItem[]>(SAMPLE_DAILY_REPORTS);
+  const { internDailyReports, saveInternDailyReport, showToast } = usePortalState();
+
   const [statusFilter, setStatusFilter] = useState<ReportStatusFilter>('All');
-  const [selectedId, setSelectedId] = useState<string>(SAMPLE_DAILY_REPORTS[0].id);
+  const [selectedId, setSelectedId] = useState<string>(internDailyReports[0]?.id ?? '');
   const [composerOpen, setComposerOpen] = useState(false);
+  const [editingReportId, setEditingReportId] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   // Composer Form State
   const [reportDate, setReportDate] = useState('2026-12-01');
@@ -49,19 +53,117 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
   const [liveUrl, setLiveUrl] = useState('');
   const [evidenceNote, setEvidenceNote] = useState('');
   const [additionalNotes, setAdditionalNotes] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
 
   const filteredReports = useMemo(() => {
-    if (statusFilter === 'All') return reports;
-    return reports.filter((r) => r.reviewStatus === statusFilter);
-  }, [reports, statusFilter]);
+    if (statusFilter === 'All') return internDailyReports;
+    return internDailyReports.filter((r) => r.reviewStatus === statusFilter);
+  }, [internDailyReports, statusFilter]);
 
   const activeReport =
     filteredReports.find((r) => r.id === selectedId) ?? filteredReports[0] ?? null;
 
-  const handleCreateDemoReport = (targetStatus: 'Draft' | 'Submitted') => {
-    if (!assignedTask.trim() || !workCompleted.trim()) return;
+  const resetFormFields = () => {
+    setEditingReportId(null);
+    setReportDate('2026-12-01');
+    setAssignedTask('');
+    setWorkCompleted('');
+    setWorkInProgress('');
+    setSkillsLearned('');
+    setBlockers('');
+    setNextSteps('');
+    setGithubUrl('');
+    setLiveUrl('');
+    setEvidenceNote('');
+    setAdditionalNotes('');
+    setFormError(null);
+  };
+
+  const handleOpenNewComposer = () => {
+    if (composerOpen) {
+      setComposerOpen(false);
+      resetFormFields();
+    } else {
+      resetFormFields();
+      setComposerOpen(true);
+    }
+  };
+
+  const handleEditReport = (rep: DailyReportItem) => {
+    setEditingReportId(rep.id);
+    setReportDate(rep.date.includes('-') ? rep.date : '2026-12-01');
+    setAssignedTask(rep.assignedTask);
+    setWorkCompleted(rep.summary);
+    setWorkInProgress(rep.workInProgress);
+    setSkillsLearned(rep.skillsLearned.join(', '));
+    setBlockers(rep.blockers);
+    setNextSteps(rep.nextSteps);
+    setGithubUrl(rep.githubUrl);
+    setLiveUrl(rep.liveUrl);
+    setEvidenceNote(rep.evidenceNote);
+    setAdditionalNotes(rep.additionalNotes);
+    setFormError(null);
+    setComposerOpen(true);
+  };
+
+  const handleCreateOrUpdateReport = (targetStatus: 'Draft' | 'Submitted') => {
+    if (isSaving) return;
+
+    if (!reportDate) {
+      const msg = 'Please select a Report Date.';
+      setFormError(msg);
+      showToast('error', msg);
+      return;
+    }
+    if (assignedTask.trim().length < 4) {
+      const msg = 'Assigned Task must be at least 4 characters.';
+      setFormError(msg);
+      showToast('error', msg);
+      return;
+    }
+    if (workCompleted.trim().length < 15) {
+      const msg = 'Work Completed summary must be at least 15 characters.';
+      setFormError(msg);
+      showToast('error', msg);
+      return;
+    }
+    if (githubUrl.trim() && !isValidHttpUrl(githubUrl)) {
+      const msg = 'GitHub URL must start with http:// or https://.';
+      setFormError(msg);
+      showToast('error', msg);
+      return;
+    }
+    if (liveUrl.trim() && !isValidHttpUrl(liveUrl)) {
+      const msg = 'Live Project URL must start with http:// or https://.';
+      setFormError(msg);
+      showToast('error', msg);
+      return;
+    }
+    if (targetStatus === 'Submitted' && !githubUrl.trim() && !evidenceNote.trim()) {
+      const msg = 'Submitted reports require a GitHub URL or Evidence Note.';
+      setFormError(msg);
+      showToast('error', msg);
+      return;
+    }
+
+    const duplicateSameDateTask = internDailyReports.some(
+      (r) =>
+        r.id !== editingReportId &&
+        r.date === reportDate &&
+        r.assignedTask.trim().toLowerCase() === assignedTask.trim().toLowerCase()
+    );
+    if (duplicateSameDateTask) {
+      const msg = `A report for "${assignedTask.trim()}" on ${reportDate} already exists.`;
+      setFormError(msg);
+      showToast('error', msg);
+      return;
+    }
+
+    setIsSaving(true);
+    setFormError(null);
+
     const newItem: DailyReportItem = {
-      id: `rep-demo-${Date.now()}`,
+      id: editingReportId ?? `rep-demo-${Date.now()}`,
       date: reportDate,
       weekNumber: 6,
       title: assignedTask.trim(),
@@ -78,24 +180,23 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
       githubUrl: githubUrl.trim(),
       liveUrl: liveUrl.trim(),
       evidenceNote: evidenceNote.trim() || 'Demo entry created in browser state',
-      additionalNotes: additionalNotes.trim() || 'Phase 2 frontend demo entry',
+      additionalNotes: additionalNotes.trim() || 'Frontend demonstration report entry',
       reviewStatus: targetStatus,
     };
 
-    setReports((prev) => [newItem, ...prev]);
+    saveInternDailyReport(newItem, Boolean(editingReportId));
     setSelectedId(newItem.id);
     setStatusFilter('All');
     setComposerOpen(false);
-    setAssignedTask('');
-    setWorkCompleted('');
-    setWorkInProgress('');
-    setSkillsLearned('');
-    setBlockers('');
-    setNextSteps('');
-    setGithubUrl('');
-    setLiveUrl('');
-    setEvidenceNote('');
-    setAdditionalNotes('');
+    resetFormFields();
+
+    showToast(
+      'success',
+      targetStatus === 'Submitted'
+        ? 'Daily report submitted in demo state and queued in Admin Daily Report Reviews.'
+        : 'Daily report draft saved in local browser storage.'
+    );
+    window.setTimeout(() => setIsSaving(false), 350);
   };
 
   return (
@@ -108,7 +209,7 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
         actions={
           <button
             type="button"
-            onClick={() => setComposerOpen((prev) => !prev)}
+            onClick={handleOpenNewComposer}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1d4ed8] text-white text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap"
           >
             {composerOpen ? (
@@ -126,17 +227,19 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
         }
       />
 
-      <DemoNoticeBanner message="Daily report drafts and submissions update only the local frontend preview list and are not saved to a backend server." />
+      <DemoNoticeBanner message="Daily report drafts and submissions persist locally in browser demo storage. Submitted reports appear in Admin Daily Report Reviews for demonstration." />
 
       {composerOpen && (
         <section className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,21,48,0.04)]">
           <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
             <div>
               <h2 className="text-base font-semibold text-[#0B1530]">
-                Daily Engineering Report Composer (Demo)
+                {editingReportId
+                  ? 'Update Daily Report (Demo)'
+                  : 'Daily Engineering Report Composer (Demo)'}
               </h2>
               <p className="text-xs text-[#64748B] mt-0.5">
-                Fill out daily task outcomes, evidence links, and blockers to preview in the report list
+                Fill out daily task outcomes, valid URLs, and evidence notes before saving or submitting
               </p>
             </div>
           </div>
@@ -144,13 +247,16 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
           <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label htmlFor="dr-date" className="block text-xs font-medium text-[#0B1530] mb-1">
-                Report Date
+                Report Date *
               </label>
               <input
                 id="dr-date"
                 type="date"
                 value={reportDate}
-                onChange={(e) => setReportDate(e.target.value)}
+                onChange={(e) => {
+                  setReportDate(e.target.value);
+                  setFormError(null);
+                }}
                 className="w-full h-9 px-3 text-sm rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
               />
             </div>
@@ -163,7 +269,10 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
                 id="dr-task"
                 type="text"
                 value={assignedTask}
-                onChange={(e) => setAssignedTask(e.target.value)}
+                onChange={(e) => {
+                  setAssignedTask(e.target.value);
+                  setFormError(null);
+                }}
                 placeholder="e.g., Implement Attendance Calendar & Correction Form"
                 className="w-full h-9 px-3 text-sm rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
               />
@@ -171,13 +280,16 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
 
             <div className="md:col-span-2">
               <label htmlFor="dr-completed" className="block text-xs font-medium text-[#0B1530] mb-1">
-                Work Completed *
+                Work Completed (min. 15 characters) *
               </label>
               <textarea
                 id="dr-completed"
                 rows={2}
                 value={workCompleted}
-                onChange={(e) => setWorkCompleted(e.target.value)}
+                onChange={(e) => {
+                  setWorkCompleted(e.target.value);
+                  setFormError(null);
+                }}
                 placeholder="Summarize completed deliverables and pull requests..."
                 className="w-full p-3 text-sm rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
               />
@@ -247,7 +359,10 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
                 id="dr-github"
                 type="url"
                 value={githubUrl}
-                onChange={(e) => setGithubUrl(e.target.value)}
+                onChange={(e) => {
+                  setGithubUrl(e.target.value);
+                  setFormError(null);
+                }}
                 placeholder="https://github.com/..."
                 className="w-full h-9 px-3 text-sm rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
               />
@@ -261,7 +376,10 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
                 id="dr-live"
                 type="url"
                 value={liveUrl}
-                onChange={(e) => setLiveUrl(e.target.value)}
+                onChange={(e) => {
+                  setLiveUrl(e.target.value);
+                  setFormError(null);
+                }}
                 placeholder="https://preview..."
                 className="w-full h-9 px-3 text-sm rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
               />
@@ -275,7 +393,10 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
                 id="dr-evidence"
                 type="text"
                 value={evidenceNote}
-                onChange={(e) => setEvidenceNote(e.target.value)}
+                onChange={(e) => {
+                  setEvidenceNote(e.target.value);
+                  setFormError(null);
+                }}
                 placeholder="Screenshot notes, test run, or PR check summary..."
                 className="w-full h-9 px-3 text-sm rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
               />
@@ -296,22 +417,24 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
             </div>
           </div>
 
+          {formError && <p className="mt-3 text-xs text-rose-700 font-medium">{formError}</p>}
+
           <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap justify-end gap-3">
             <button
               type="button"
-              onClick={() => handleCreateDemoReport('Draft')}
-              disabled={!assignedTask.trim() || !workCompleted.trim()}
-              className="px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50 text-xs font-medium text-[#0B1530] cursor-pointer disabled:cursor-not-allowed"
+              onClick={() => handleCreateOrUpdateReport('Draft')}
+              disabled={isSaving}
+              className="px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50 text-xs font-medium text-[#0B1530] cursor-pointer"
             >
               Save Local Draft (Demo)
             </button>
             <button
               type="button"
-              onClick={() => handleCreateDemoReport('Submitted')}
-              disabled={!assignedTask.trim() || !workCompleted.trim()}
-              className="px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1d4ed8] disabled:opacity-50 text-white text-xs font-medium cursor-pointer disabled:cursor-not-allowed"
+              onClick={() => handleCreateOrUpdateReport('Submitted')}
+              disabled={isSaving}
+              className="px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1d4ed8] disabled:opacity-50 text-white text-xs font-medium cursor-pointer"
             >
-              Add Submitted Preview (Demo)
+              Submit Daily Report (Demo)
             </button>
           </div>
         </section>
@@ -356,12 +479,15 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-xs text-[#64748B] tabular-nums">
-                    <span>Week {report.weekNumber} · {report.date}</span>
-                    <StatusText label={report.reviewStatus} tone={STATUS_TONE[report.reviewStatus]} />
+                    <span>
+                      Week {report.weekNumber} · {report.date}
+                    </span>
+                    <StatusText
+                      label={report.reviewStatus}
+                      tone={STATUS_TONE[report.reviewStatus]}
+                    />
                   </div>
-                  <h2 className="text-sm font-semibold text-[#0B1530] mt-1.5">
-                    {report.title}
-                  </h2>
+                  <h2 className="text-sm font-semibold text-[#0B1530] mt-1.5">{report.title}</h2>
                   <p className="text-xs text-[#64748B] mt-1 line-clamp-2 leading-relaxed">
                     {report.summary}
                   </p>
@@ -381,13 +507,27 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
                     {activeReport.title}
                   </h2>
                   <p className="text-xs text-[#64748B] mt-1">
-                    Assigned Task: <span className="text-[#0B1530] font-medium">{activeReport.assignedTask}</span>
+                    Assigned Task:{' '}
+                    <span className="text-[#0B1530] font-medium">{activeReport.assignedTask}</span>
                   </p>
                 </div>
-                <StatusText
-                  label={activeReport.reviewStatus}
-                  tone={STATUS_TONE[activeReport.reviewStatus]}
-                />
+                <div className="flex items-center gap-2.5">
+                  {(activeReport.reviewStatus === 'Draft' ||
+                    activeReport.reviewStatus === 'Needs Revision') && (
+                    <button
+                      type="button"
+                      onClick={() => handleEditReport(activeReport)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-[#F5F7FC] text-xs font-medium text-[#0B1530] cursor-pointer"
+                    >
+                      <Edit3 className="w-3.5 h-3.5 text-[#2563EB]" />
+                      <span>Edit &amp; Submit</span>
+                    </button>
+                  )}
+                  <StatusText
+                    label={activeReport.reviewStatus}
+                    tone={STATUS_TONE[activeReport.reviewStatus]}
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm">
@@ -508,7 +648,9 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
         </div>
       ) : (
         <section className="bg-white rounded-xl border border-slate-200/90 p-10 text-center">
-          <p className="text-sm font-semibold text-[#0B1530]">No reports with &ldquo;{statusFilter}&rdquo; status</p>
+          <p className="text-sm font-semibold text-[#0B1530]">
+            No reports with &ldquo;{statusFilter}&rdquo; status
+          </p>
           <p className="text-xs text-[#64748B] mt-1">
             Select another filter tab or compose a new daily report draft.
           </p>

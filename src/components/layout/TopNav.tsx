@@ -15,14 +15,7 @@ import {
   User,
   X,
 } from 'lucide-react';
-import { SAMPLE_ADMIN_INTERNS, SAMPLE_ADMIN_TRIALS } from '../../data/sampleAdminData';
-import {
-  SAMPLE_ANNOUNCEMENTS,
-  SAMPLE_DAILY_REPORTS,
-  SAMPLE_DOCUMENTS,
-  SAMPLE_LEARNING_RESOURCES,
-  SAMPLE_WEEKLY_TASKS,
-} from '../../data/samplePortalData';
+import { usePortalState } from '../../context/PortalStateContext';
 import { AdminSectionId, WorkspaceMode } from '../../types/admin';
 import { InternProfile, PortalNotificationItem, PortalSectionId } from '../../types/portal';
 import { ADMIN_NAV_ITEMS, getAdminNavItemById } from './adminNavigationConfig';
@@ -68,6 +61,16 @@ export const TopNav: React.FC<TopNavProps> = ({
   onMarkNotificationRead,
   onMarkAllNotificationsRead,
 }) => {
+  const {
+    adminInterns,
+    adminTrials,
+    internWeeklyTasks,
+    internDailyReports,
+    internDocuments,
+    internLearningResources,
+    internAnnouncements,
+  } = usePortalState();
+
   const [searchQuery, setSearchQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -112,7 +115,7 @@ export const TopNav: React.FC<TopNavProps> = ({
         }
       });
 
-      SAMPLE_ADMIN_INTERNS.forEach((intern) => {
+      adminInterns.forEach((intern) => {
         if (
           intern.name.toLowerCase().includes(q) ||
           intern.department.toLowerCase().includes(q) ||
@@ -128,7 +131,7 @@ export const TopNav: React.FC<TopNavProps> = ({
         }
       });
 
-      SAMPLE_ADMIN_TRIALS.forEach((trial) => {
+      adminTrials.forEach((trial) => {
         if (trial.internName.toLowerCase().includes(q)) {
           results.push({
             id: `adm-trl-${trial.id}`,
@@ -152,7 +155,7 @@ export const TopNav: React.FC<TopNavProps> = ({
         }
       });
 
-      SAMPLE_WEEKLY_TASKS.forEach((task) => {
+      internWeeklyTasks.forEach((task) => {
         if (task.title.toLowerCase().includes(q) || task.track.toLowerCase().includes(q)) {
           results.push({
             id: task.id,
@@ -164,8 +167,12 @@ export const TopNav: React.FC<TopNavProps> = ({
         }
       });
 
-      SAMPLE_DAILY_REPORTS.forEach((report) => {
-        if (report.title.toLowerCase().includes(q) || report.summary.toLowerCase().includes(q)) {
+      internDailyReports.forEach((report) => {
+        if (
+          report.title.toLowerCase().includes(q) ||
+          report.assignedTask.toLowerCase().includes(q) ||
+          report.summary.toLowerCase().includes(q)
+        ) {
           results.push({
             id: report.id,
             title: report.title,
@@ -176,7 +183,7 @@ export const TopNav: React.FC<TopNavProps> = ({
         }
       });
 
-      SAMPLE_DOCUMENTS.forEach((doc) => {
+      internDocuments.forEach((doc) => {
         if (doc.title.toLowerCase().includes(q) || doc.category.toLowerCase().includes(q)) {
           results.push({
             id: doc.id,
@@ -188,7 +195,7 @@ export const TopNav: React.FC<TopNavProps> = ({
         }
       });
 
-      SAMPLE_LEARNING_RESOURCES.forEach((res) => {
+      internLearningResources.forEach((res) => {
         if (res.title.toLowerCase().includes(q) || res.track.toLowerCase().includes(q)) {
           results.push({
             id: res.id,
@@ -200,7 +207,7 @@ export const TopNav: React.FC<TopNavProps> = ({
         }
       });
 
-      SAMPLE_ANNOUNCEMENTS.forEach((ann) => {
+      internAnnouncements.forEach((ann) => {
         if (ann.title.toLowerCase().includes(q)) {
           results.push({
             id: ann.id,
@@ -214,7 +221,17 @@ export const TopNav: React.FC<TopNavProps> = ({
     }
 
     return results.slice(0, 7);
-  }, [searchQuery, workspaceMode]);
+  }, [
+    searchQuery,
+    workspaceMode,
+    adminInterns,
+    adminTrials,
+    internWeeklyTasks,
+    internDailyReports,
+    internDocuments,
+    internLearningResources,
+    internAnnouncements,
+  ]);
 
   useEffect(() => {
     const handlePointerDown = (event: MouseEvent) => {
@@ -303,6 +320,12 @@ export const TopNav: React.FC<TopNavProps> = ({
               onFocus={() => {
                 if (searchQuery.trim()) setSearchOpen(true);
               }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && searchResults.length > 0) {
+                  e.preventDefault();
+                  handleSelectSearchResult(searchResults[0]);
+                }
+              }}
               placeholder={
                 workspaceMode === 'admin'
                   ? 'Search interns, trials, modules...'
@@ -330,7 +353,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-xl border border-slate-200 shadow-lg py-2 z-50">
               <div className="px-3.5 py-1.5 border-b border-slate-100 flex items-center justify-between">
                 <span className="text-xs font-medium text-[#64748B]">
-                  Results for “{searchQuery.trim()}”
+                  Results for &ldquo;{searchQuery.trim()}&rdquo;
                 </span>
                 <span className="text-xs font-mono tabular-nums text-[#64748B]">
                   {searchResults.length}
@@ -567,7 +590,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                     className="w-full px-4 py-2 text-left text-sm text-[#0B1530] hover:bg-[#F5F7FC] flex items-center gap-2.5 cursor-pointer"
                   >
                     <Settings className="w-4 h-4 text-[#64748B]" />
-                    <span>Display Settings</span>
+                    <span>Workspace Settings</span>
                   </button>
                 </div>
               ) : (

@@ -51,7 +51,7 @@ export const WelcomeBanner: React.FC<WelcomeBannerProps> = ({ profile, onNavigat
           <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-300 tabular-nums">
             <span>Program Term: {profile.startDate} – {profile.endDate}</span>
             <span className="text-slate-500" aria-hidden="true">|</span>
-            <span>Sample Demonstration Workspace (Phase 1)</span>
+            <span>Interactive Frontend Demo Workspace</span>
           </div>
         </div>
 

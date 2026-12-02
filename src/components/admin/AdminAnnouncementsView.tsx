@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Edit3, Plus, Trash2 } from 'lucide-react';
+import { usePortalState } from '../../context/PortalStateContext';
 import { AdminAnnouncementRecord } from '../../types/admin';
+import { isDateRangeValid } from '../../utils/validation';
 import { DemoNoticeBanner } from '../common/DemoNoticeBanner';
 import { PageHeader } from '../layout/PageHeader';
 
@@ -17,6 +19,7 @@ export const AdminAnnouncementsView: React.FC<AdminAnnouncementsViewProps> = ({
   onDeleteAnnouncement,
   onNavigateDashboard,
 }) => {
+  const { showToast, requestConfirm, adminSettings } = usePortalState();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [audienceType, setAudienceType] =
@@ -25,6 +28,7 @@ export const AdminAnnouncementsView: React.FC<AdminAnnouncementsViewProps> = ({
   const [publishDate, setPublishDate] = useState('2026-12-01');
   const [expiryDate, setExpiryDate] = useState('2026-12-10');
   const [message, setMessage] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const handleLoadEdit = (item: AdminAnnouncementRecord) => {
     setEditingId(item.id);
@@ -34,6 +38,7 @@ export const AdminAnnouncementsView: React.FC<AdminAnnouncementsViewProps> = ({
     setPublishDate(item.publishDate);
     setExpiryDate(item.expiryDate);
     setMessage(item.message);
+    setErrors({});
   };
 
   const resetForm = () => {
@@ -44,11 +49,37 @@ export const AdminAnnouncementsView: React.FC<AdminAnnouncementsViewProps> = ({
     setPublishDate('2026-12-01');
     setExpiryDate('2026-12-10');
     setMessage('');
+    setErrors({});
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !message.trim()) return;
+    const nextErrors: Record<string, string> = {};
+
+    if (title.trim().length < 4) {
+      nextErrors.title = 'Announcement title must be at least 4 characters.';
+    } else if (
+      !editingId &&
+      announcements.some((a) => a.title.toLowerCase() === title.trim().toLowerCase())
+    ) {
+      nextErrors.title = 'An announcement with this title already exists.';
+    }
+    if (audienceTarget.trim().length < 2) {
+      nextErrors.audienceTarget = 'Specify the audience target.';
+    }
+    if (!isDateRangeValid(publishDate, expiryDate)) {
+      nextErrors.dates = 'Expiry date must be on or after the publish date.';
+    }
+    if (message.trim().length < 10) {
+      nextErrors.message = 'Announcement message must be at least 10 characters.';
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      showToast('error', 'Please resolve the highlighted announcement fields.');
+      return;
+    }
+
     onSaveAnnouncement({
       id: editingId ?? `a-ann-${Date.now()}`,
       title: title.trim(),
@@ -59,7 +90,28 @@ export const AdminAnnouncementsView: React.FC<AdminAnnouncementsViewProps> = ({
       message: message.trim(),
       author: 'Elena Rostova (Admin)',
     });
+    showToast(
+      'success',
+      editingId
+        ? `Updated announcement "${title.trim()}" (Demo).`
+        : `Published announcement "${title.trim()}" to cohort feeds (Demo).`
+    );
     resetForm();
+  };
+
+  const handleDelete = (item: AdminAnnouncementRecord) => {
+    requestConfirm({
+      title: `Remove "${item.title}"?`,
+      description:
+        'Removing this announcement removes it from both Admin Announcements and the Intern Dashboard feed.',
+      confirmLabel: 'Delete Announcement',
+      tone: 'danger',
+      onConfirm: () => {
+        onDeleteAnnouncement(item.id);
+        if (editingId === item.id) resetForm();
+        showToast('info', `Deleted announcement "${item.title}" (Demo).`);
+      },
+    });
   };
 
   return (
@@ -72,7 +124,7 @@ export const AdminAnnouncementsView: React.FC<AdminAnnouncementsViewProps> = ({
         onNavigateDashboard={onNavigateDashboard}
       />
 
-      <DemoNoticeBanner message="Announcements created, edited, or deleted here update local demonstration state only." />
+      <DemoNoticeBanner message="Announcements published here synchronize immediately to the Intern Dashboard announcement feed in local demo state." />
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         <section className="xl:col-span-5 bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,21,48,0.04)]">
@@ -80,7 +132,7 @@ export const AdminAnnouncementsView: React.FC<AdminAnnouncementsViewProps> = ({
             {editingId ? 'Edit Announcement (Demo)' : 'Create Announcement (Demo)'}
           </h2>
 
-          <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
+          <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-3.5">
             <div>
               <label htmlFor="ann-title" className="block text-xs font-medium text-[#0B1530] mb-1">
                 Announcement Title *
@@ -88,12 +140,15 @@ export const AdminAnnouncementsView: React.FC<AdminAnnouncementsViewProps> = ({
               <input
                 id="ann-title"
                 type="text"
-                required
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  setErrors((prev) => ({ ...prev, title: '' }));
+                }}
                 placeholder="e.g., Week 6 Friday Demo Slot Confirmation"
                 className="w-full h-9 px-3 text-xs rounded-lg border border-slate-200 text-[#0B1530]"
               />
+              {errors.title && <p className="text-[11px] text-rose-700 mt-1">{errors.title}</p>}
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -108,8 +163,12 @@ export const AdminAnnouncementsView: React.FC<AdminAnnouncementsViewProps> = ({
                     const next = e.target.value as AdminAnnouncementRecord['audienceType'];
                     setAudienceType(next);
                     if (next === 'All Interns') setAudienceTarget('All Active Cohorts');
-                    if (next === 'Department') setAudienceTarget('Frontend Engineering');
-                    if (next === 'Batch') setAudienceTarget('BATCH-F26-ENG-04');
+                    if (next === 'Department') {
+                      setAudienceTarget(adminSettings.departments[1] ?? 'Frontend Engineering');
+                    }
+                    if (next === 'Batch') {
+                      setAudienceTarget(adminSettings.batches[0] ?? 'BATCH-F26-ENG-04');
+                    }
                     if (next === 'Selected Interns') setAudienceTarget('Daniel Mercer, Priya Nair');
                   }}
                   className="w-full h-9 px-2.5 text-xs rounded-lg border border-slate-200 bg-white text-[#0B1530]"
@@ -122,15 +181,21 @@ export const AdminAnnouncementsView: React.FC<AdminAnnouncementsViewProps> = ({
               </div>
               <div>
                 <label htmlFor="ann-target" className="block text-xs font-medium text-[#0B1530] mb-1">
-                  Audience Target
+                  Audience Target *
                 </label>
                 <input
                   id="ann-target"
                   type="text"
                   value={audienceTarget}
-                  onChange={(e) => setAudienceTarget(e.target.value)}
+                  onChange={(e) => {
+                    setAudienceTarget(e.target.value);
+                    setErrors((prev) => ({ ...prev, audienceTarget: '' }));
+                  }}
                   className="w-full h-9 px-3 text-xs rounded-lg border border-slate-200 text-[#0B1530]"
                 />
+                {errors.audienceTarget && (
+                  <p className="text-[11px] text-rose-700 mt-1">{errors.audienceTarget}</p>
+                )}
               </div>
             </div>
 
@@ -143,7 +208,10 @@ export const AdminAnnouncementsView: React.FC<AdminAnnouncementsViewProps> = ({
                   id="ann-pub"
                   type="date"
                   value={publishDate}
-                  onChange={(e) => setPublishDate(e.target.value)}
+                  onChange={(e) => {
+                    setPublishDate(e.target.value);
+                    setErrors((prev) => ({ ...prev, dates: '' }));
+                  }}
                   className="w-full h-9 px-2.5 text-xs rounded-lg border border-slate-200 text-[#0B1530]"
                 />
               </div>
@@ -155,11 +223,15 @@ export const AdminAnnouncementsView: React.FC<AdminAnnouncementsViewProps> = ({
                   id="ann-exp"
                   type="date"
                   value={expiryDate}
-                  onChange={(e) => setExpiryDate(e.target.value)}
+                  onChange={(e) => {
+                    setExpiryDate(e.target.value);
+                    setErrors((prev) => ({ ...prev, dates: '' }));
+                  }}
                   className="w-full h-9 px-2.5 text-xs rounded-lg border border-slate-200 text-[#0B1530]"
                 />
               </div>
             </div>
+            {errors.dates && <p className="text-[11px] text-rose-700">{errors.dates}</p>}
 
             <div>
               <label htmlFor="ann-msg" className="block text-xs font-medium text-[#0B1530] mb-1">
@@ -168,12 +240,15 @@ export const AdminAnnouncementsView: React.FC<AdminAnnouncementsViewProps> = ({
               <textarea
                 id="ann-msg"
                 rows={3}
-                required
                 value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="Write cohort instructions or schedule update..."
+                onChange={(e) => {
+                  setMessage(e.target.value);
+                  setErrors((prev) => ({ ...prev, message: '' }));
+                }}
+                placeholder="Write cohort instructions or schedule update (min 10 characters)..."
                 className="w-full p-2.5 text-xs rounded-lg border border-slate-200 text-[#0B1530]"
               />
+              {errors.message && <p className="text-[11px] text-rose-700 mt-1">{errors.message}</p>}
             </div>
 
             <div className="flex gap-2">
@@ -222,7 +297,7 @@ export const AdminAnnouncementsView: React.FC<AdminAnnouncementsViewProps> = ({
                     </button>
                     <button
                       type="button"
-                      onClick={() => onDeleteAnnouncement(item.id)}
+                      onClick={() => handleDelete(item)}
                       className="p-1.5 rounded-lg border border-slate-200 text-rose-600 hover:bg-rose-50 cursor-pointer"
                       aria-label={`Remove ${item.title}`}
                     >
