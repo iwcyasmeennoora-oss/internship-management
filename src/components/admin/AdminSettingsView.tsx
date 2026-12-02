@@ -207,7 +207,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
           <button
             type="button"
             onClick={handleResetWorkspace}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-medium text-rose-800 cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#C23B3B]/25 bg-[#C23B3B]/[0.07] hover:bg-[#C23B3B]/[0.12] text-xs font-medium text-[#B43232] cursor-pointer whitespace-nowrap transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Reset Demo Workspace</span>
@@ -219,13 +219,13 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Organization Information */}
-        <section className="lg:col-span-6 bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,21,48,0.04)] space-y-4">
-          <h2 className="text-base font-semibold text-[#0B1530] pb-3 border-b border-slate-100">
+        <section className="lg:col-span-6 bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)] space-y-4">
+          <h2 className="font-display text-base font-semibold text-[#0F1728] pb-3 border-b border-[#EEF1F6]">
             Organization Information
           </h2>
           <div className="space-y-3 text-xs">
             <div>
-              <label htmlFor="org-name" className="block font-medium text-[#0B1530] mb-1">
+              <label htmlFor="org-name" className="block font-medium text-[#0F1728] mb-1">
                 Organization Name
               </label>
               <input
@@ -236,13 +236,13 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
                   setOrgName(e.target.value);
                   setErrors((prev) => ({ ...prev, orgName: '' }));
                 }}
-                className="w-full h-9 px-3 rounded-lg border border-slate-200 text-[#0B1530]"
+                className="w-full h-9 px-3 rounded-lg border border-[#E2E6EE] bg-white text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
               />
-              {errors.orgName && <p className="text-[11px] text-rose-700 mt-1">{errors.orgName}</p>}
+              {errors.orgName && <p className="text-[11px] text-[#B43232] mt-1">{errors.orgName}</p>}
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label htmlFor="org-dom" className="block font-medium text-[#0B1530] mb-1">
+                <label htmlFor="org-dom" className="block font-medium text-[#0F1728] mb-1">
                   Portal Domain
                 </label>
                 <input
@@ -253,14 +253,14 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
                     setOrgDomain(e.target.value);
                     setErrors((prev) => ({ ...prev, orgDomain: '' }));
                   }}
-                  className="w-full h-9 px-3 rounded-lg border border-slate-200 text-[#0B1530]"
+                  className="w-full h-9 px-3 rounded-lg border border-[#E2E6EE] bg-white text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
                 />
                 {errors.orgDomain && (
-                  <p className="text-[11px] text-rose-700 mt-1">{errors.orgDomain}</p>
+                  <p className="text-[11px] text-[#B43232] mt-1">{errors.orgDomain}</p>
                 )}
               </div>
               <div>
-                <label htmlFor="org-tz" className="block font-medium text-[#0B1530] mb-1">
+                <label htmlFor="org-tz" className="block font-medium text-[#0F1728] mb-1">
                   Default Timezone
                 </label>
                 <input
@@ -271,17 +271,17 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
                     setOrgTimezone(e.target.value);
                     setErrors((prev) => ({ ...prev, orgTimezone: '' }));
                   }}
-                  className="w-full h-9 px-3 rounded-lg border border-slate-200 text-[#0B1530]"
+                  className="w-full h-9 px-3 rounded-lg border border-[#E2E6EE] bg-white text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
                 />
                 {errors.orgTimezone && (
-                  <p className="text-[11px] text-rose-700 mt-1">{errors.orgTimezone}</p>
+                  <p className="text-[11px] text-[#B43232] mt-1">{errors.orgTimezone}</p>
                 )}
               </div>
             </div>
             <button
               type="button"
               onClick={handleSaveOrganization}
-              className="px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1d4ed8] text-white font-medium cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-[#0F1B38] hover:bg-[#1A2B52] text-white font-medium cursor-pointer transition-colors whitespace-nowrap"
             >
               Save Organization (Demo)
             </button>
@@ -289,13 +289,13 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
         </section>
 
         {/* Attendance Rules, Late Thresholds & Working Hours */}
-        <section className="lg:col-span-6 bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,21,48,0.04)] space-y-4">
-          <h2 className="text-base font-semibold text-[#0B1530] pb-3 border-b border-slate-100">
+        <section className="lg:col-span-6 bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)] space-y-4">
+          <h2 className="font-display text-base font-semibold text-[#0F1728] pb-3 border-b border-[#EEF1F6]">
             Attendance Rules &amp; Working Hours
           </h2>
-          <div className="grid grid-cols-3 gap-3 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
             <div>
-              <label htmlFor="att-late" className="block font-medium text-[#0B1530] mb-1">
+              <label htmlFor="att-late" className="block font-medium text-[#0F1728] mb-1">
                 Late Threshold (mins)
               </label>
               <input
@@ -308,11 +308,11 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
                   setLateThresholdMins(Number(e.target.value));
                   setErrors((prev) => ({ ...prev, lateThreshold: '' }));
                 }}
-                className="w-full h-9 px-3 font-mono rounded-lg border border-slate-200 text-[#0B1530]"
+                className="w-full h-9 px-3 font-mono tabular-nums rounded-lg border border-[#E2E6EE] bg-white text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
               />
             </div>
             <div>
-              <label htmlFor="att-start" className="block font-medium text-[#0B1530] mb-1">
+              <label htmlFor="att-start" className="block font-medium text-[#0F1728] mb-1">
                 Core Start Time
               </label>
               <input
@@ -323,11 +323,11 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
                   setCoreStart(e.target.value);
                   setErrors((prev) => ({ ...prev, coreHours: '' }));
                 }}
-                className="w-full h-9 px-2.5 rounded-lg border border-slate-200 text-[#0B1530]"
+                className="w-full h-9 px-2.5 font-mono tabular-nums rounded-lg border border-[#E2E6EE] bg-white text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
               />
             </div>
             <div>
-              <label htmlFor="att-end" className="block font-medium text-[#0B1530] mb-1">
+              <label htmlFor="att-end" className="block font-medium text-[#0F1728] mb-1">
                 Core End Time
               </label>
               <input
@@ -338,43 +338,43 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
                   setCoreEnd(e.target.value);
                   setErrors((prev) => ({ ...prev, coreHours: '' }));
                 }}
-                className="w-full h-9 px-2.5 rounded-lg border border-slate-200 text-[#0B1530]"
+                className="w-full h-9 px-2.5 font-mono tabular-nums rounded-lg border border-[#E2E6EE] bg-white text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
               />
             </div>
           </div>
           {errors.lateThreshold && (
-            <p className="text-[11px] text-rose-700">{errors.lateThreshold}</p>
+            <p className="text-[11px] text-[#B43232]">{errors.lateThreshold}</p>
           )}
-          {errors.coreHours && <p className="text-[11px] text-rose-700">{errors.coreHours}</p>}
+          {errors.coreHours && <p className="text-[11px] text-[#B43232]">{errors.coreHours}</p>}
           <button
             type="button"
             onClick={handleSaveAttendanceRules}
-            className="px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1d4ed8] text-white text-xs font-medium cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-[#0F1B38] hover:bg-[#1A2B52] text-white text-xs font-medium cursor-pointer transition-colors whitespace-nowrap"
           >
             Apply Attendance Rules (Demo)
           </button>
         </section>
 
         {/* Departments & Batches */}
-        <section className="lg:col-span-6 bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,21,48,0.04)] space-y-4">
-          <h2 className="text-base font-semibold text-[#0B1530] pb-3 border-b border-slate-100">
+        <section className="lg:col-span-6 bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)] space-y-4">
+          <h2 className="font-display text-base font-semibold text-[#0F1728] pb-3 border-b border-[#EEF1F6]">
             Departments &amp; Cohort Batches
           </h2>
 
           <div className="space-y-3 text-xs">
             <div>
-              <span className="font-semibold text-[#64748B]">Departments</span>
+              <span className="font-semibold text-[#667085]">Departments</span>
               <div className="mt-2 space-y-1.5">
                 {adminSettings.departments.map((d) => (
                   <div
                     key={d}
-                    className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#F5F7FC] border border-slate-200/70"
+                    className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#F7F8FA] border border-[#E2E6EE]"
                   >
-                    <span className="font-medium text-[#0B1530]">{d}</span>
+                    <span className="font-medium text-[#0F1728]">{d}</span>
                     <button
                       type="button"
                       onClick={() => handleRemoveDepartment(d)}
-                      className="text-rose-600 hover:text-rose-800 cursor-pointer"
+                      className="text-[#B43232] hover:opacity-80 cursor-pointer"
                       aria-label={`Remove ${d}`}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -388,32 +388,32 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
                   value={newDepartment}
                   onChange={(e) => setNewDepartment(e.target.value)}
                   placeholder="Add department..."
-                  className="flex-1 h-8 px-2.5 rounded-lg border border-slate-200"
+                  className="flex-1 min-w-0 h-8 px-2.5 rounded-lg border border-[#E2E6EE] bg-white text-[#0F1728] placeholder:text-[#8A94A6] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
                 />
                 <button
                   type="button"
                   onClick={handleAddDepartment}
-                  className="px-3 h-8 rounded-lg bg-[#0B1530] text-white inline-flex items-center gap-1 cursor-pointer"
+                  className="px-3 h-8 rounded-lg bg-[#0F1B38] hover:bg-[#1A2B52] text-white inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Add</span>
                 </button>
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-100">
-              <span className="font-semibold text-[#64748B]">Active Batches</span>
+            <div className="pt-3 border-t border-[#EEF1F6]">
+              <span className="font-semibold text-[#667085]">Active Batches</span>
               <div className="mt-2 space-y-1.5">
                 {adminSettings.batches.map((b) => (
                   <div
                     key={b}
-                    className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#F5F7FC] border border-slate-200/70"
+                    className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#F7F8FA] border border-[#E2E6EE]"
                   >
-                    <span className="font-mono font-medium text-[#0B1530]">{b}</span>
+                    <span className="font-mono tabular-nums font-medium text-[#0F1728]">{b}</span>
                     <button
                       type="button"
                       onClick={() => handleRemoveBatch(b)}
-                      className="text-rose-600 hover:text-rose-800 cursor-pointer"
+                      className="text-[#B43232] hover:opacity-80 cursor-pointer"
                       aria-label={`Remove ${b}`}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -427,14 +427,14 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
                   value={newBatch}
                   onChange={(e) => setNewBatch(e.target.value)}
                   placeholder="e.g., BATCH-W27-ENG-01"
-                  className="flex-1 h-8 px-2.5 font-mono rounded-lg border border-slate-200"
+                  className="flex-1 min-w-0 h-8 px-2.5 font-mono rounded-lg border border-[#E2E6EE] bg-white text-[#0F1728] placeholder:text-[#8A94A6] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
                 />
                 <button
                   type="button"
                   onClick={handleAddBatch}
-                  className="px-3 h-8 rounded-lg bg-[#0B1530] text-white inline-flex items-center gap-1 cursor-pointer"
+                  className="px-3 h-8 rounded-lg bg-[#0F1B38] hover:bg-[#1A2B52] text-white inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Add</span>
                 </button>
               </div>
@@ -444,17 +444,17 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
 
         {/* Holidays, Notification Preferences & Document Templates */}
         <div className="lg:col-span-6 space-y-5">
-          <section className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,21,48,0.04)] space-y-3 text-xs">
-            <h2 className="text-base font-semibold text-[#0B1530] pb-3 border-b border-slate-100">
+          <section className="bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)] space-y-3 text-xs">
+            <h2 className="font-display text-base font-semibold text-[#0F1728] pb-3 border-b border-[#EEF1F6]">
               Observed Holidays
             </h2>
             <div className="space-y-1.5">
               {adminSettings.holidays.map((h) => (
                 <div
                   key={h}
-                  className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#F5F7FC] border border-slate-200/70"
+                  className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#F7F8FA] border border-[#E2E6EE]"
                 >
-                  <span className="font-mono text-[#0B1530]">{h}</span>
+                  <span className="font-mono tabular-nums text-[#0F1728]">{h}</span>
                   <button
                     type="button"
                     onClick={() => {
@@ -463,7 +463,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
                       });
                       showToast('info', `Removed holiday "${h}".`);
                     }}
-                    className="text-rose-600 cursor-pointer"
+                    className="text-[#B43232] hover:opacity-80 cursor-pointer"
                     aria-label={`Remove ${h}`}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -477,20 +477,20 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
                 value={newHoliday}
                 onChange={(e) => setNewHoliday(e.target.value)}
                 placeholder="YYYY-MM-DD · Holiday Name"
-                className="flex-1 h-8 px-2.5 rounded-lg border border-slate-200"
+                className="flex-1 min-w-0 h-8 px-2.5 rounded-lg border border-[#E2E6EE] bg-white text-[#0F1728] placeholder:text-[#8A94A6] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
               />
               <button
                 type="button"
                 onClick={handleAddHoliday}
-                className="px-3 h-8 rounded-lg bg-[#0B1530] text-white cursor-pointer"
+                className="px-3 h-8 rounded-lg bg-[#0F1B38] hover:bg-[#1A2B52] text-white cursor-pointer transition-colors whitespace-nowrap"
               >
                 Add
               </button>
             </div>
           </section>
 
-          <section className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,21,48,0.04)] space-y-3 text-xs">
-            <h2 className="text-base font-semibold text-[#0B1530] pb-3 border-b border-slate-100">
+          <section className="bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)] space-y-3 text-xs">
+            <h2 className="font-display text-base font-semibold text-[#0F1728] pb-3 border-b border-[#EEF1F6]">
               Notification Preferences &amp; Document Templates
             </h2>
 
@@ -517,16 +517,16 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
                     type="checkbox"
                     checked={pref.checked}
                     onChange={(e) => pref.set(e.target.checked)}
-                    className="rounded border-slate-300 text-[#2563EB]"
+                    className="rounded border-[#CBD3E1] text-[#2554C7] focus:ring-[#2554C7]/20"
                   />
-                  <span className="text-[#0B1530]">{pref.label}</span>
+                  <span className="text-[#344054]">{pref.label}</span>
                 </label>
               ))}
             </div>
 
-            <div className="pt-3 border-t border-slate-100 space-y-2.5">
+            <div className="pt-3 border-t border-[#EEF1F6] space-y-2.5">
               <div>
-                <label htmlFor="tpl-offer" className="block font-medium text-[#0B1530] mb-1">
+                <label htmlFor="tpl-offer" className="block font-medium text-[#0F1728] mb-1">
                   Offer Letter Template Header
                 </label>
                 <input
@@ -534,11 +534,11 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
                   type="text"
                   value={offerTemplateTitle}
                   onChange={(e) => setOfferTemplateTitle(e.target.value)}
-                  className="w-full h-9 px-3 rounded-lg border border-slate-200 text-[#0B1530]"
+                  className="w-full h-9 px-3 rounded-lg border border-[#E2E6EE] bg-white text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
                 />
               </div>
               <div>
-                <label htmlFor="tpl-cert" className="block font-medium text-[#0B1530] mb-1">
+                <label htmlFor="tpl-cert" className="block font-medium text-[#0F1728] mb-1">
                   Certificate Template Header
                 </label>
                 <input
@@ -546,13 +546,13 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
                   type="text"
                   value={certTemplateTitle}
                   onChange={(e) => setCertTemplateTitle(e.target.value)}
-                  className="w-full h-9 px-3 rounded-lg border border-slate-200 text-[#0B1530]"
+                  className="w-full h-9 px-3 rounded-lg border border-[#E2E6EE] bg-white text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
                 />
               </div>
               <button
                 type="button"
                 onClick={handleSaveTemplates}
-                className="px-4 py-2 rounded-lg bg-[#6D43E8] hover:bg-[#5b35cb] text-white font-medium cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-[#6D54CF] hover:bg-[#5A42B8] text-white font-medium cursor-pointer transition-colors whitespace-nowrap"
               >
                 Save Template &amp; Preferences (Demo)
               </button>

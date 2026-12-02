@@ -1,8 +1,8 @@
-import React, { useMemo, useState } from 'react';
-import { ExternalLink, Github, Globe, History, RotateCw } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ExternalLink, Github, Globe, History, Linkedin, RotateCw, Video } from 'lucide-react';
 import { usePortalState } from '../../context/PortalStateContext';
 import { SubmissionItem } from '../../types/portal';
-import { isValidHttpUrl } from '../../utils/validation';
+import { incrementVersion, isValidHttpUrl } from '../../utils/validation';
 import { DemoNoticeBanner } from '../common/DemoNoticeBanner';
 import { StatusText, StatusTone } from '../common/StatusText';
 import { PageHeader } from '../layout/PageHeader';
@@ -21,16 +21,9 @@ const STATUS_TONE: Record<SubmissionItem['status'], StatusTone> = {
   Rejected: 'danger',
 };
 
-function incrementVersion(version: string): string {
-  const match = version.match(/^v(\d+)\.(\d+)$/i);
-  if (!match) return 'v1.1';
-  const major = Number(match[1]);
-  const minor = Number(match[2]) + 1;
-  return `v${major}.${minor}`;
-}
-
 export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDashboard }) => {
-  const { internSubmissions, resubmitInternSubmission, showToast } = usePortalState();
+  const { internSubmissions, resubmitInternSubmission, isAccountDeactivated, showToast } =
+    usePortalState();
 
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('All');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
@@ -40,6 +33,8 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
   const [resubmitNotes, setResubmitNotes] = useState('');
   const [resubmitGithub, setResubmitGithub] = useState('');
   const [resubmitLive, setResubmitLive] = useState('');
+  const [resubmitVideo, setResubmitVideo] = useState('');
+  const [resubmitLinkedIn, setResubmitLinkedIn] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -54,6 +49,14 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
   const selectedSubmission =
     filteredSubmissions.find((s) => s.id === selectedId) ?? filteredSubmissions[0] ?? null;
 
+  useEffect(() => {
+    if (!selectedSubmission) return;
+    setResubmitGithub(selectedSubmission.githubUrl);
+    setResubmitLive(selectedSubmission.liveUrl);
+    setResubmitVideo(selectedSubmission.fridayVideoUrl ?? '');
+    setResubmitLinkedIn(selectedSubmission.linkedInProofUrl ?? '');
+  }, [selectedSubmission]);
+
   const canResubmit =
     selectedSubmission?.status === 'Needs Revision' ||
     selectedSubmission?.status === 'Rejected';
@@ -62,13 +65,15 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
     setSelectedId(item.id);
     setResubmitGithub(item.githubUrl);
     setResubmitLive(item.liveUrl);
+    setResubmitVideo(item.fridayVideoUrl ?? '');
+    setResubmitLinkedIn(item.linkedInProofUrl ?? '');
     setResubmitNotes('');
     setFormError(null);
   };
 
   const handleResubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedSubmission || isSubmitting) return;
+    if (!selectedSubmission || isSubmitting || isAccountDeactivated) return;
 
     if (resubmitGithub.trim() && !isValidHttpUrl(resubmitGithub)) {
       const msg = 'Updated GitHub URL must start with http:// or https://.';
@@ -78,6 +83,18 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
     }
     if (resubmitLive.trim() && !isValidHttpUrl(resubmitLive)) {
       const msg = 'Updated Live Project URL must start with http:// or https://.';
+      setFormError(msg);
+      showToast('error', msg);
+      return;
+    }
+    if (resubmitVideo.trim() && !isValidHttpUrl(resubmitVideo)) {
+      const msg = 'Updated Friday Video URL must start with http:// or https://.';
+      setFormError(msg);
+      showToast('error', msg);
+      return;
+    }
+    if (resubmitLinkedIn.trim() && !isValidHttpUrl(resubmitLinkedIn)) {
+      const msg = 'Updated LinkedIn Proof URL must start with http:// or https://.';
       setFormError(msg);
       showToast('error', msg);
       return;
@@ -102,10 +119,17 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
       selectedSubmission.id,
       resubmitGithub.trim(),
       resubmitLive.trim(),
-      resubmitNotes.trim()
+      resubmitNotes.trim(),
+      {
+        fridayVideoUrl: resubmitVideo.trim() || undefined,
+        linkedInProofUrl: resubmitLinkedIn.trim() || undefined,
+      }
     );
     setResubmitNotes('');
-    showToast('success', `Resubmitted "${selectedSubmission.title}" as ${nextVersion} (Demo).`);
+    showToast(
+      'success',
+      `Resubmitted "${selectedSubmission.title}" as ${nextVersion} and synced to Admin review queue.`
+    );
     window.setTimeout(() => setIsSubmitting(false), 350);
   };
 
@@ -122,7 +146,7 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
 
       {/* Filters */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap items-center p-1 bg-white rounded-lg border border-slate-200">
+        <div className="inline-flex flex-wrap items-center p-1 bg-white rounded-lg border border-[#E2E6EE]">
           {(['All', 'Daily Report', 'Weekly Deliverable'] as TypeFilter[]).map((tab) => (
             <button
               key={tab}
@@ -130,8 +154,8 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
               onClick={() => setTypeFilter(tab)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                 typeFilter === tab
-                  ? 'bg-[#0B1530] text-white'
-                  : 'text-[#64748B] hover:text-[#0B1530]'
+                  ? 'bg-[#0F1B38] text-white'
+                  : 'text-[#667085] hover:text-[#0F1728]'
               }`}
             >
               {tab}
@@ -139,7 +163,7 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
           ))}
         </div>
 
-        <div className="inline-flex flex-wrap items-center p-1 bg-white rounded-lg border border-slate-200">
+        <div className="inline-flex flex-wrap items-center p-1 bg-white rounded-lg border border-[#E2E6EE]">
           {(['All', 'Accepted', 'Under Review', 'Needs Revision', 'Rejected'] as StatusFilter[]).map(
             (tab) => (
               <button
@@ -148,8 +172,8 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
                 onClick={() => setStatusFilter(tab)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                   statusFilter === tab
-                    ? 'bg-[#6D43E8] text-white'
-                    : 'text-[#64748B] hover:text-[#0B1530]'
+                    ? 'bg-[#6D54CF] text-white'
+                    : 'text-[#667085] hover:text-[#0F1728]'
                 }`}
               >
                 {tab}
@@ -162,11 +186,11 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
       {filteredSubmissions.length > 0 ? (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
           {/* Submissions Table */}
-          <section className="xl:col-span-7 bg-white rounded-xl border border-slate-200/90 shadow-[0_1px_2px_rgba(11,21,48,0.04)] overflow-hidden">
+          <section className="xl:col-span-7 bg-white rounded-xl border border-[#E2E6EE] shadow-[0_1px_2px_rgba(15,23,40,0.03)] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-[#F5F7FC]/70 text-xs font-semibold text-[#64748B]">
+                  <tr className="border-b border-[#E2E6EE] bg-[#F3F5F9]/75 text-xs font-semibold text-[#667085]">
                     <th className="py-3 px-5">Submission</th>
                     <th className="py-3 px-3">Ver.</th>
                     <th className="py-3 px-4">Submitted</th>
@@ -174,7 +198,7 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
                     <th className="py-3 px-5">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-sm">
+                <tbody className="divide-y divide-[#EEF1F6] text-sm">
                   {filteredSubmissions.map((item) => {
                     const isSelected = item.id === selectedSubmission?.id;
                     return (
@@ -182,22 +206,22 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
                         key={item.id}
                         onClick={() => handleSelectRow(item)}
                         className={`cursor-pointer transition-colors ${
-                          isSelected ? 'bg-[#2563EB]/[0.05]' : 'hover:bg-[#F5F7FC]/60'
+                          isSelected ? 'bg-[#2554C7]/[0.05]' : 'hover:bg-[#F7F8FA]'
                         }`}
                       >
                         <td className="py-3.5 px-5">
-                          <div className="font-medium text-[#0B1530]">{item.title}</div>
-                          <div className="text-xs text-[#64748B] mt-0.5">
+                          <div className="font-medium text-[#0F1728]">{item.title}</div>
+                          <div className="text-xs text-[#667085] mt-0.5">
                             {item.submissionType} · Week {item.weekNumber}
                           </div>
                         </td>
-                        <td className="py-3.5 px-3 font-mono text-xs tabular-nums text-[#0B1530] whitespace-nowrap">
+                        <td className="py-3.5 px-3 font-mono text-xs tabular-nums text-[#0F1728] whitespace-nowrap">
                           {item.version}
                         </td>
-                        <td className="py-3.5 px-4 text-xs tabular-nums text-[#64748B] whitespace-nowrap">
+                        <td className="py-3.5 px-4 font-mono text-xs tabular-nums text-[#667085] whitespace-nowrap">
                           {item.submittedAt}
                         </td>
-                        <td className="py-3.5 px-3 text-right font-mono text-xs tabular-nums font-semibold text-[#0B1530] whitespace-nowrap">
+                        <td className="py-3.5 px-3 text-right font-mono text-xs tabular-nums font-semibold text-[#0F1728] whitespace-nowrap">
                           {item.score !== null ? `${item.score}/100` : '—'}
                         </td>
                         <td className="py-3.5 px-5 whitespace-nowrap">
@@ -213,9 +237,9 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
 
           {/* Submission Details, Resubmission & Version History */}
           {selectedSubmission && (
-            <section className="xl:col-span-5 bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,21,48,0.04)] space-y-5">
-              <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
-                <span className="text-xs font-medium text-[#64748B] tabular-nums">
+            <section className="xl:col-span-5 bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)] space-y-5">
+              <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#EEF1F6]">
+                <span className="text-xs font-medium text-[#667085] tabular-nums">
                   {selectedSubmission.submissionType} · {selectedSubmission.version}
                 </span>
                 <StatusText
@@ -225,18 +249,18 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
               </div>
 
               <div>
-                <h2 className="text-base font-semibold text-[#0B1530]">
+                <h2 className="font-display text-base font-semibold text-[#0F1728]">
                   {selectedSubmission.title}
                 </h2>
-                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#64748B] tabular-nums">
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#667085] tabular-nums">
                   <span>Submitted: {selectedSubmission.submittedAt}</span>
                   <span>Reviewer: {selectedSubmission.reviewer}</span>
                 </div>
               </div>
 
-              <div className="rounded-lg bg-[#F5F7FC] border border-slate-200/70 p-4">
-                <h3 className="text-xs font-semibold text-[#0B1530]">Reviewer Feedback</h3>
-                <p className="mt-1 text-xs text-[#64748B] leading-relaxed">
+              <div className="rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] p-4">
+                <h3 className="text-xs font-semibold text-[#0F1728]">Reviewer Feedback</h3>
+                <p className="mt-1 text-xs text-[#344054] leading-relaxed">
                   {selectedSubmission.feedback}
                 </p>
               </div>
@@ -247,7 +271,7 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
                     href={selectedSubmission.githubUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[#2563EB] hover:underline"
+                    className="inline-flex items-center gap-1.5 text-[#2554C7] hover:underline"
                   >
                     <Github className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>GitHub Link</span>
@@ -259,10 +283,34 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
                     href={selectedSubmission.liveUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[#2563EB] hover:underline"
+                    className="inline-flex items-center gap-1.5 text-[#2554C7] hover:underline"
                   >
                     <Globe className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Live Preview Link</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+                {selectedSubmission.fridayVideoUrl && (
+                  <a
+                    href={selectedSubmission.fridayVideoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[#6D54CF] hover:underline"
+                  >
+                    <Video className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Friday Demo Video</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+                {selectedSubmission.linkedInProofUrl && (
+                  <a
+                    href={selectedSubmission.linkedInProofUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[#2554C7] hover:underline"
+                  >
+                    <Linkedin className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>LinkedIn Proof</span>
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 )}
@@ -273,11 +321,11 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
                 <form
                   onSubmit={handleResubmit}
                   noValidate
-                  className="pt-4 border-t border-slate-100 space-y-3"
+                  className="pt-4 border-t border-[#EEF1F6] space-y-3"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-xs font-semibold text-[#0B1530] flex items-center gap-1.5">
-                      <RotateCw className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
+                    <h3 className="text-xs font-semibold text-[#0F1728] flex items-center gap-1.5">
+                      <RotateCw className="w-3.5 h-3.5 text-[#2554C7]" aria-hidden="true" />
                       <span>
                         Resubmit Deliverable ({selectedSubmission.version} &rarr;{' '}
                         {incrementVersion(selectedSubmission.version)})
@@ -286,7 +334,7 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
                   </div>
 
                   <div>
-                    <label htmlFor="resub-gh" className="block text-[11px] font-medium text-[#64748B] mb-1">
+                    <label htmlFor="resub-gh" className="block text-[11px] font-medium text-[#667085] mb-1">
                       Updated GitHub URL
                     </label>
                     <input
@@ -298,12 +346,12 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
                         setFormError(null);
                       }}
                       placeholder="https://github.com/..."
-                      className="w-full h-9 px-3 text-xs rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
+                      className="w-full h-9 px-3 text-xs rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="resub-live" className="block text-[11px] font-medium text-[#64748B] mb-1">
+                    <label htmlFor="resub-live" className="block text-[11px] font-medium text-[#667085] mb-1">
                       Updated Live Project URL
                     </label>
                     <input
@@ -315,12 +363,49 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
                         setFormError(null);
                       }}
                       placeholder="https://preview..."
-                      className="w-full h-9 px-3 text-xs rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
+                      className="w-full h-9 px-3 text-xs rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
                     />
                   </div>
 
+                  {selectedSubmission.submissionType === 'Weekly Deliverable' && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label htmlFor="resub-video" className="block text-[11px] font-medium text-[#667085] mb-1">
+                          Friday Demo Video URL
+                        </label>
+                        <input
+                          id="resub-video"
+                          type="url"
+                          value={resubmitVideo}
+                          onChange={(e) => {
+                            setResubmitVideo(e.target.value);
+                            setFormError(null);
+                          }}
+                          placeholder="https://video-demo.example/..."
+                          className="w-full h-9 px-3 text-xs rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="resub-linkedin" className="block text-[11px] font-medium text-[#667085] mb-1">
+                          LinkedIn Proof URL
+                        </label>
+                        <input
+                          id="resub-linkedin"
+                          type="url"
+                          value={resubmitLinkedIn}
+                          onChange={(e) => {
+                            setResubmitLinkedIn(e.target.value);
+                            setFormError(null);
+                          }}
+                          placeholder="https://linkedin.com/posts/..."
+                          className="w-full h-9 px-3 text-xs rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
+                        />
+                      </div>
+                    </div>
+                  )}
+
                   <div>
-                    <label htmlFor="resub-notes" className="block text-[11px] font-medium text-[#64748B] mb-1">
+                    <label htmlFor="resub-notes" className="block text-[11px] font-medium text-[#667085] mb-1">
                       Revision Summary Notes (min. 10 characters) *
                     </label>
                     <textarea
@@ -332,27 +417,27 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
                         setFormError(null);
                       }}
                       placeholder="Describe what was fixed in response to reviewer feedback..."
-                      className="w-full p-2.5 text-xs rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
+                      className="w-full p-2.5 text-xs rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
                     />
                   </div>
 
                   {formError && (
-                    <p className="text-[11px] text-rose-700 font-medium">{formError}</p>
+                    <p className="text-[11px] text-[#B43232] font-medium">{formError}</p>
                   )}
 
                   <button
                     type="submit"
-                    disabled={isSubmitting}
-                    className="w-full py-2 px-4 rounded-lg bg-[#2563EB] hover:bg-[#1d4ed8] disabled:opacity-50 text-white text-xs font-medium transition-colors cursor-pointer"
+                    disabled={isSubmitting || isAccountDeactivated}
+                    className="w-full py-2 px-4 rounded-lg bg-[#2554C7] hover:bg-[#1D44A6] disabled:opacity-50 text-white text-xs font-medium transition-colors cursor-pointer disabled:cursor-not-allowed"
                   >
-                    {isSubmitting ? 'Staging...' : 'Stage Resubmission (Demo Only)'}
+                    {isSubmitting ? 'Resubmitting...' : 'Resubmit Deliverable (Demo)'}
                   </button>
                 </form>
               )}
 
               {/* Previous Submission History */}
-              <div className="pt-4 border-t border-slate-100">
-                <h3 className="text-xs font-semibold text-[#64748B] flex items-center gap-1.5 mb-3">
+              <div className="pt-4 border-t border-[#EEF1F6]">
+                <h3 className="text-xs font-semibold text-[#667085] flex items-center gap-1.5 mb-3">
                   <History className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Version &amp; Submission History</span>
                 </h3>
@@ -360,10 +445,10 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
                   {selectedSubmission.history.map((hist) => (
                     <li
                       key={`${selectedSubmission.id}-${hist.version}`}
-                      className="rounded-lg border border-slate-200/80 p-3 text-xs"
+                      className="rounded-lg border border-[#E2E6EE] p-3 text-xs"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono font-semibold text-[#0B1530] tabular-nums">
+                        <span className="font-mono font-semibold text-[#0F1728] tabular-nums">
                           {hist.version}
                         </span>
                         <StatusText
@@ -371,11 +456,11 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
                           tone={STATUS_TONE[hist.reviewerStatus]}
                         />
                       </div>
-                      <div className="text-[11px] text-[#64748B] mt-1 tabular-nums">
+                      <div className="text-[11px] font-mono text-[#667085] mt-1 tabular-nums">
                         {hist.submittedAt}
                       </div>
-                      <p className="text-[#0B1530] mt-1.5">{hist.notes}</p>
-                      <p className="text-[#64748B] mt-1">Reviewer: {hist.reviewerComment}</p>
+                      <p className="text-[#0F1728] mt-1.5">{hist.notes}</p>
+                      <p className="text-[#667085] mt-1">Reviewer: {hist.reviewerComment}</p>
                     </li>
                   ))}
                 </ol>
@@ -384,9 +469,9 @@ export const SubmissionsView: React.FC<SubmissionsViewProps> = ({ onNavigateDash
           )}
         </div>
       ) : (
-        <section className="bg-white rounded-xl border border-slate-200/90 p-10 text-center">
-          <p className="text-sm font-semibold text-[#0B1530]">No submissions match these filters</p>
-          <p className="text-xs text-[#64748B] mt-1">
+        <section className="bg-white rounded-xl border border-[#E2E6EE] p-10 text-center">
+          <p className="text-sm font-semibold text-[#0F1728]">No submissions match these filters</p>
+          <p className="text-xs text-[#667085] mt-1">
             Adjust the submission type or status filters to inspect your deliverables.
           </p>
         </section>

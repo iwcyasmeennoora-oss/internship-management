@@ -20,32 +20,32 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   actions,
 }) => {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-6 pb-5 border-b border-[#E2E6EE] flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-[#64748B] mb-1.5">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-[#667085] mb-1.5">
           {onNavigateDashboard ? (
             <button
               type="button"
               onClick={onNavigateDashboard}
-              className="hover:text-[#0B1530] transition-colors cursor-pointer focus:outline-none focus-visible:underline"
+              className="font-medium hover:text-[#0F1728] transition-colors cursor-pointer focus:outline-none focus-visible:underline"
             >
               {breadcrumbRoot}
             </button>
           ) : (
-            <span>{breadcrumbRoot}</span>
+            <span className="font-medium">{breadcrumbRoot}</span>
           )}
-          <ChevronRight className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-          <span className="text-[#0B1530] font-medium truncate">{breadcrumbSection}</span>
+          <ChevronRight className="w-3.5 h-3.5 text-[#98A2B3]" aria-hidden="true" />
+          <span className="text-[#0F1728] font-medium truncate">{breadcrumbSection}</span>
         </nav>
-        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#0B1530]">
+        <h1 className="font-display text-[23px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-tight text-[#0F1728]">
           {title}
         </h1>
-        <p className="text-sm text-[#64748B] mt-1 max-w-2xl">
+        <p className="text-sm text-[#667085] mt-1.5 max-w-2xl leading-relaxed">
           {subtitle}
         </p>
       </div>
       {actions && (
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto sm:shrink-0">
           {actions}
         </div>
       )}

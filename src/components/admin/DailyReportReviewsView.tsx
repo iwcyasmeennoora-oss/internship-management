@@ -98,7 +98,7 @@ export const DailyReportReviewsView: React.FC<DailyReportReviewsViewProps> = ({
 
       <DemoNoticeBanner message="Decisions recorded here synchronize back to the Intern Daily Reports & Notifications views. Request Revision and Reject require at least 10 characters of feedback." />
 
-      <div className="inline-flex flex-wrap items-center p-1 bg-white rounded-lg border border-slate-200">
+      <div className="inline-flex flex-wrap items-center p-1 bg-white rounded-lg border border-[#E2E6EE]">
         {(['Pending Review', 'Needs Revision', 'Accepted', 'Rejected', 'All'] as ReviewFilter[]).map(
           (tab) => (
             <button
@@ -106,7 +106,7 @@ export const DailyReportReviewsView: React.FC<DailyReportReviewsViewProps> = ({
               type="button"
               onClick={() => setFilter(tab)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                filter === tab ? 'bg-[#0B1530] text-white' : 'text-[#64748B] hover:text-[#0B1530]'
+                filter === tab ? 'bg-[#0F1B38] text-white' : 'text-[#667085] hover:text-[#0F1728]'
               }`}
             >
               {tab}
@@ -118,7 +118,7 @@ export const DailyReportReviewsView: React.FC<DailyReportReviewsViewProps> = ({
       {filtered.length > 0 ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Queue List */}
-          <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200/90 shadow-[0_1px_2px_rgba(11,21,48,0.04)] divide-y divide-slate-100 overflow-hidden">
+          <div className="lg:col-span-5 bg-white rounded-xl border border-[#E2E6EE] shadow-[0_1px_2px_rgba(15,23,40,0.03)] divide-y divide-[#EEF1F6] overflow-hidden">
             {filtered.map((item) => {
               const isSelected = item.id === activeReport?.id;
               return (
@@ -131,19 +131,19 @@ export const DailyReportReviewsView: React.FC<DailyReportReviewsViewProps> = ({
                     setReasonError(null);
                   }}
                   className={`w-full p-4 sm:p-5 text-left transition-colors cursor-pointer ${
-                    isSelected ? 'bg-[#6D43E8]/[0.05]' : 'hover:bg-[#F5F7FC]/70'
+                    isSelected ? 'bg-[#6D54CF]/[0.06]' : 'hover:bg-[#F7F8FA]'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2 text-xs text-[#64748B] tabular-nums">
-                    <span>
-                      {item.internName} · {item.reportDate}
+                  <div className="flex items-center justify-between gap-2 text-xs text-[#667085] font-mono tabular-nums">
+                    <span className="font-sans">
+                      {item.internName} · <span className="font-mono">{item.reportDate}</span>
                     </span>
                     <StatusText label={item.status} tone={STATUS_TONE[item.status]} />
                   </div>
-                  <h2 className="text-sm font-semibold text-[#0B1530] mt-1.5">
+                  <h2 className="font-display text-sm font-semibold text-[#0F1728] mt-1.5">
                     {item.assignedTask}
                   </h2>
-                  <p className="text-xs text-[#64748B] mt-1 line-clamp-2">{item.workCompleted}</p>
+                  <p className="text-xs text-[#667085] mt-1 line-clamp-2">{item.workCompleted}</p>
                 </button>
               );
             })}
@@ -151,14 +151,14 @@ export const DailyReportReviewsView: React.FC<DailyReportReviewsViewProps> = ({
 
           {/* Detail & Review Actions */}
           {activeReport && (
-            <section className="lg:col-span-7 bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,21,48,0.04)] space-y-5">
-              <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+            <section className="lg:col-span-7 bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)] space-y-5">
+              <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#EEF1F6]">
                 <div>
-                  <div className="text-xs text-[#64748B] tabular-nums">
+                  <div className="text-xs text-[#667085] tabular-nums">
                     {activeReport.internName} · {activeReport.department} ({activeReport.batch}) ·{' '}
-                    {activeReport.reportDate}
+                    <span className="font-mono">{activeReport.reportDate}</span>
                   </div>
-                  <h2 className="text-base font-semibold text-[#0B1530] mt-1">
+                  <h2 className="font-display text-base font-semibold text-[#0F1728] mt-1">
                     {activeReport.assignedTask}
                   </h2>
                 </div>
@@ -167,28 +167,28 @@ export const DailyReportReviewsView: React.FC<DailyReportReviewsViewProps> = ({
 
               <div className="space-y-4 text-xs">
                 <div>
-                  <h3 className="font-semibold text-[#64748B]">Work Completed</h3>
-                  <p className="mt-1 text-sm text-[#0B1530] leading-relaxed">
+                  <h3 className="font-semibold text-[#667085]">Work Completed</h3>
+                  <p className="mt-1 text-sm text-[#344054] leading-relaxed">
                     {activeReport.workCompleted}
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <h3 className="font-semibold text-[#64748B]">Skills Learned</h3>
-                    <p className="mt-1 text-[#0B1530]">
+                    <h3 className="font-semibold text-[#667085]">Skills Learned</h3>
+                    <p className="mt-1 text-[#0F1728]">
                       {activeReport.skillsLearned.join(' · ') || 'None listed'}
                     </p>
                   </div>
                   <div>
-                    <h3 className="font-semibold text-[#64748B]">Blockers</h3>
-                    <p className="mt-1 text-[#0B1530]">{activeReport.blockers}</p>
+                    <h3 className="font-semibold text-[#667085]">Blockers</h3>
+                    <p className="mt-1 text-[#0F1728]">{activeReport.blockers}</p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                  <div className="rounded-lg bg-[#F5F7FC] border border-slate-200/70 p-3">
-                    <span className="text-[11px] font-medium text-[#64748B] flex items-center gap-1.5">
+                  <div className="rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] p-3">
+                    <span className="text-[11px] font-medium text-[#667085] flex items-center gap-1.5">
                       <Github className="w-3.5 h-3.5" />
                       GitHub Link
                     </span>
@@ -197,19 +197,19 @@ export const DailyReportReviewsView: React.FC<DailyReportReviewsViewProps> = ({
                         href={activeReport.githubUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-1 text-[#2563EB] hover:underline inline-flex items-center gap-1 break-all"
+                        className="mt-1 text-[#2554C7] hover:text-[#1D44A6] hover:underline inline-flex items-center gap-1 break-all"
                       >
                         <span>{activeReport.githubUrl}</span>
                         <ExternalLink className="w-3 h-3 shrink-0" />
                       </a>
                     ) : (
-                      <p className="mt-1 text-[#64748B]">Not provided</p>
+                      <p className="mt-1 text-[#667085]">Not provided</p>
                     )}
                   </div>
 
-                  <div className="rounded-lg bg-[#F5F7FC] border border-slate-200/70 p-3">
-                    <span className="text-[11px] font-medium text-[#64748B] flex items-center gap-1.5">
-                      <Globe className="w-3.5 h-3.5 text-[#2563EB]" />
+                  <div className="rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] p-3">
+                    <span className="text-[11px] font-medium text-[#667085] flex items-center gap-1.5">
+                      <Globe className="w-3.5 h-3.5 text-[#2554C7]" />
                       Live Preview URL
                     </span>
                     {activeReport.liveUrl ? (
@@ -217,38 +217,38 @@ export const DailyReportReviewsView: React.FC<DailyReportReviewsViewProps> = ({
                         href={activeReport.liveUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-1 text-[#2563EB] hover:underline inline-flex items-center gap-1 break-all"
+                        className="mt-1 text-[#2554C7] hover:text-[#1D44A6] hover:underline inline-flex items-center gap-1 break-all"
                       >
                         <span>{activeReport.liveUrl}</span>
                         <ExternalLink className="w-3 h-3 shrink-0" />
                       </a>
                     ) : (
-                      <p className="mt-1 text-amber-700 font-medium">Missing Live URL</p>
+                      <p className="mt-1 text-[#9C5B11] font-medium">Missing Live URL</p>
                     )}
                   </div>
                 </div>
 
                 {/* Evidence Preview Area */}
-                <div className="rounded-lg border border-slate-200 p-3.5 bg-[#F5F7FC]/60">
-                  <h3 className="font-semibold text-[#0B1530]">Evidence Preview</h3>
-                  <p className="mt-1 text-[#64748B]">{activeReport.evidenceSummary}</p>
+                <div className="rounded-lg border border-[#E2E6EE] p-3.5 bg-[#F7F8FA]">
+                  <h3 className="font-semibold text-[#0F1728]">Evidence Preview</h3>
+                  <p className="mt-1 text-[#344054]">{activeReport.evidenceSummary}</p>
                 </div>
 
                 {/* Previous Versions */}
                 {activeReport.previousVersions.length > 0 && (
                   <div>
-                    <h3 className="font-semibold text-[#64748B] mb-2">Previous Versions</h3>
+                    <h3 className="font-semibold text-[#667085] mb-2">Previous Versions</h3>
                     <div className="space-y-1.5">
                       {activeReport.previousVersions.map((ver) => (
                         <div
                           key={ver.version}
-                          className="rounded-lg border border-slate-200/70 px-3 py-2 flex justify-between gap-2"
+                          className="rounded-lg border border-[#E2E6EE] px-3 py-2 flex justify-between gap-2"
                         >
-                          <span className="font-mono font-semibold text-[#0B1530]">
+                          <span className="font-mono font-semibold text-[#0F1728]">
                             {ver.version}
                           </span>
-                          <span className="text-[#64748B] flex-1">{ver.note}</span>
-                          <span className="font-mono text-[#64748B] tabular-nums">{ver.date}</span>
+                          <span className="text-[#344054] flex-1">{ver.note}</span>
+                          <span className="font-mono text-[#667085] tabular-nums">{ver.date}</span>
                         </div>
                       ))}
                     </div>
@@ -257,10 +257,10 @@ export const DailyReportReviewsView: React.FC<DailyReportReviewsViewProps> = ({
               </div>
 
               {/* Reviewer Decision Area */}
-              <div className="pt-4 border-t border-slate-100 space-y-3">
+              <div className="pt-4 border-t border-[#EEF1F6] space-y-3">
                 <label
                   htmlFor="admin-rep-feedback"
-                  className="block text-xs font-semibold text-[#0B1530]"
+                  className="block text-xs font-semibold text-[#0F1728]"
                 >
                   Reviewer Feedback / Written Reason (Min 10 chars for Request Revision &amp; Reject)
                 </label>
@@ -273,17 +273,17 @@ export const DailyReportReviewsView: React.FC<DailyReportReviewsViewProps> = ({
                     setReasonError(null);
                   }}
                   placeholder="Enter mentor review notes or required revision details..."
-                  className="w-full p-3 text-xs rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
+                  className="w-full p-3 text-xs rounded-lg border border-[#E2E6EE] bg-white text-[#0F1728] placeholder:text-[#8A94A6] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
                 />
                 {reasonError && (
-                  <p className="text-xs text-rose-700 font-medium">{reasonError}</p>
+                  <p className="text-xs text-[#B43232] font-medium">{reasonError}</p>
                 )}
 
                 <div className="flex flex-wrap gap-2.5">
                   <button
                     type="button"
                     onClick={() => handleAction('Accepted')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#127A5A] hover:bg-[#0E6449] text-white text-xs font-medium cursor-pointer transition-colors whitespace-nowrap"
                   >
                     <Check className="w-3.5 h-3.5" />
                     <span>Accept</span>
@@ -291,7 +291,7 @@ export const DailyReportReviewsView: React.FC<DailyReportReviewsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => handleAction('Needs Revision')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#B46914] hover:bg-[#9C5B11] text-white text-xs font-medium cursor-pointer transition-colors whitespace-nowrap"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Request Revision</span>
@@ -299,7 +299,7 @@ export const DailyReportReviewsView: React.FC<DailyReportReviewsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => handleAction('Rejected')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#C23B3B] hover:bg-[#A62E2E] text-white text-xs font-medium cursor-pointer transition-colors whitespace-nowrap"
                   >
                     <XCircle className="w-3.5 h-3.5" />
                     <span>Reject</span>
@@ -310,9 +310,9 @@ export const DailyReportReviewsView: React.FC<DailyReportReviewsViewProps> = ({
           )}
         </div>
       ) : (
-        <section className="bg-white rounded-xl border border-slate-200/90 p-10 text-center">
-          <p className="text-sm font-semibold text-[#0B1530]">No reports in &ldquo;{filter}&rdquo;</p>
-          <p className="text-xs text-[#64748B] mt-1">
+        <section className="bg-white rounded-xl border border-[#E2E6EE] p-10 text-center shadow-[0_1px_2px_rgba(15,23,40,0.03)]">
+          <p className="font-display text-sm font-semibold text-[#0F1728]">No reports in &ldquo;{filter}&rdquo;</p>
+          <p className="text-xs text-[#667085] mt-1">
             Choose another review queue filter to view processed reports.
           </p>
         </section>

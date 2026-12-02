@@ -195,6 +195,9 @@ function PortalShell() {
   const pendingAdminReportsCount = adminReports.filter(
     (r) => r.status === 'Pending Review'
   ).length;
+  const pendingAdminWeeklyCount = adminWeeklySubmissions.filter(
+    (w) => w.status === 'Pending Review'
+  ).length;
 
   const renderInternSection = () => {
     switch (activeInternSection) {
@@ -377,6 +380,7 @@ function PortalShell() {
       onMarkNotificationRead={markNotificationRead}
       onMarkAllNotificationsRead={handleMarkAllReadWithToast}
       pendingAdminCount={pendingAdminReportsCount}
+      pendingWeeklyCount={pendingAdminWeeklyCount}
     >
       {workspaceMode === 'admin' ? renderAdminSection() : renderInternSection()}
     </PortalLayout>

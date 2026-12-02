@@ -113,24 +113,34 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
     return next;
   };
 
-  const buildDraftPack = (): AdminTaskPack => ({
-    id: `pack-demo-${Date.now()}`,
-    title: title.trim() || `Week ${weekNumber} Task Pack`,
-    description: description.trim(),
-    department: department as AdminDepartment | 'All Departments',
-    batch: batch.trim(),
-    selectedInterns,
-    weekNumber,
-    startDate,
-    endDate,
-    dailyInstructions,
-    requireGithub,
-    requireLiveUrl,
-    requireFridayDemo,
-    requireLinkedIn,
-    rubric: rubric.trim(),
-    publishedLabel: `Demo Published · Week ${weekNumber}`,
-  });
+  const buildDraftPack = (published = true): AdminTaskPack => {
+    const selectedInternIds = interns
+      .filter((i) => selectedInterns.includes(i.name))
+      .map((i) => i.id);
+
+    return {
+      id: `pack-demo-${Date.now()}`,
+      title: title.trim() || `Week ${weekNumber} Task Pack`,
+      description: description.trim(),
+      department: department as AdminDepartment | 'All Departments',
+      batch: batch.trim(),
+      selectedInternIds,
+      selectedInterns,
+      weekNumber,
+      startDate,
+      endDate,
+      dailyInstructions,
+      requireGithub,
+      requireLiveUrl,
+      requireFridayDemo,
+      requireLinkedIn,
+      rubric: rubric.trim(),
+      published,
+      publishedLabel: published
+        ? `Published · Week ${weekNumber}`
+        : `Unpublished Draft · Week ${weekNumber}`,
+    };
+  };
 
   const handleTogglePreview = () => {
     if (!previewMode) {
@@ -145,20 +155,25 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
     setPreviewMode((prev) => !prev);
   };
 
-  const handlePublish = () => {
+  const handlePublish = (published = true) => {
     const nextErrors = validatePack();
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
       setPreviewMode(false);
-      showToast('error', 'Resolve task pack validation errors before publishing.');
+      showToast('error', 'Resolve task pack validation errors before saving.');
       return;
     }
 
-    const newPack = buildDraftPack();
+    const newPack = buildDraftPack(published);
     onPublishPack(newPack);
     setPreviewMode(false);
     setErrors({});
-    showToast('success', `Published "${newPack.title}" to the task pack catalog (Demo).`);
+    showToast(
+      published ? 'success' : 'info',
+      published
+        ? `Published "${newPack.title}" to assigned Intern Weekly Tasks (Demo).`
+        : `Saved "${newPack.title}" as an unpublished draft (not visible to interns).`
+    );
   };
 
   const draftPreview = buildDraftPack();
@@ -175,9 +190,9 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
           <button
             type="button"
             onClick={handleTogglePreview}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-[#F5F7FC] text-xs sm:text-sm font-medium text-[#0B1530] cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#E2E6EE] bg-white hover:bg-[#F7F8FA] text-xs sm:text-sm font-medium text-[#0F1728] cursor-pointer whitespace-nowrap transition-colors"
           >
-            <Eye className="w-4 h-4 text-[#2563EB]" />
+            <Eye className="w-4 h-4 text-[#2554C7]" />
             <span>{previewMode ? 'Back to Builder' : 'Preview Task Pack'}</span>
           </button>
         }
@@ -186,35 +201,39 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
       <DemoNoticeBanner message="Task pack previews and publishing validate locally and persist to browser demonstration state only." />
 
       {previewMode ? (
-        <section className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,21,48,0.04)] space-y-5">
-          <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+        <section className="bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)] space-y-5">
+          <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#EEF1F6]">
             <div>
-              <div className="text-xs font-medium text-[#6D43E8]">
+              <div className="text-xs font-medium text-[#6D54CF]">
                 Task Pack Preview · Week {draftPreview.weekNumber}
               </div>
-              <h2 className="text-lg font-semibold text-[#0B1530] mt-1">{draftPreview.title}</h2>
-              <p className="text-xs text-[#64748B] mt-1 tabular-nums">
-                {draftPreview.department} · {draftPreview.batch} · {draftPreview.startDate} →{' '}
-                {draftPreview.endDate}
+              <h2 className="font-display text-lg font-semibold text-[#0F1728] mt-1">
+                {draftPreview.title}
+              </h2>
+              <p className="text-xs text-[#667085] mt-1 tabular-nums">
+                {draftPreview.department} · <span className="font-mono">{draftPreview.batch}</span> ·{' '}
+                <span className="font-mono">
+                  {draftPreview.startDate} → {draftPreview.endDate}
+                </span>
               </p>
             </div>
             <StatusText label="Preview Ready" tone="info" />
           </div>
 
-          <p className="text-sm text-[#0B1530] leading-relaxed">{draftPreview.description}</p>
+          <p className="text-sm text-[#344054] leading-relaxed">{draftPreview.description}</p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div className="rounded-lg bg-[#F5F7FC] border border-slate-200/70 p-4">
-              <div className="font-semibold text-[#0B1530] mb-1">Assigned Interns</div>
-              <p className="text-[#64748B]">
+            <div className="rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] p-4">
+              <div className="font-semibold text-[#0F1728] mb-1">Assigned Interns</div>
+              <p className="text-[#667085]">
                 {draftPreview.selectedInterns.length > 0
                   ? draftPreview.selectedInterns.join(', ')
                   : 'All interns in selected batch'}
               </p>
             </div>
-            <div className="rounded-lg bg-[#F5F7FC] border border-slate-200/70 p-4">
-              <div className="font-semibold text-[#0B1530] mb-1">Required Deliverable Links</div>
-              <p className="text-[#64748B]">
+            <div className="rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] p-4">
+              <div className="font-semibold text-[#0F1728] mb-1">Required Deliverable Links</div>
+              <p className="text-[#667085]">
                 {[
                   draftPreview.requireGithub && 'GitHub Repo',
                   draftPreview.requireLiveUrl && 'Live Project URL',
@@ -228,49 +247,56 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold text-[#64748B] mb-2">
+            <h3 className="text-xs font-semibold text-[#667085] mb-2">
               Monday–Friday Schedule
             </h3>
-            <div className="divide-y divide-slate-100 border border-slate-200/80 rounded-lg">
+            <div className="divide-y divide-[#EEF1F6] border border-[#E2E6EE] rounded-lg">
               {draftPreview.dailyInstructions.map((row) => (
                 <div
                   key={row.day}
                   className="p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs"
                 >
                   <div>
-                    <span className="font-semibold text-[#0B1530]">{row.day}: </span>
-                    <span className="text-[#64748B]">{row.instruction}</span>
+                    <span className="font-semibold text-[#0F1728]">{row.day}: </span>
+                    <span className="text-[#344054]">{row.instruction}</span>
                   </div>
                   <div className="flex items-center gap-3 shrink-0 tabular-nums">
-                    <span className={row.mandatory ? 'text-[#6D43E8] font-medium' : 'text-[#64748B]'}>
+                    <span className={row.mandatory ? 'text-[#6D54CF] font-medium' : 'text-[#8A94A6]'}>
                       {row.mandatory ? 'Mandatory' : 'Optional'}
                     </span>
-                    <span className="font-mono text-[#0B1530]">{row.deadline}</span>
+                    <span className="font-mono text-[#0F1728]">{row.deadline}</span>
                   </div>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="rounded-lg bg-[#F5F7FC] border border-slate-200/70 p-4 text-xs">
-            <span className="font-semibold text-[#0B1530]">Evaluation Rubric: </span>
-            <span className="text-[#64748B]">{draftPreview.rubric}</span>
+          <div className="rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] p-4 text-xs">
+            <span className="font-semibold text-[#0F1728]">Evaluation Rubric: </span>
+            <span className="text-[#344054]">{draftPreview.rubric}</span>
           </div>
 
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex flex-wrap justify-end gap-3 pt-2">
             <button
               type="button"
               onClick={() => setPreviewMode(false)}
-              className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-medium text-[#0B1530] cursor-pointer"
+              className="px-4 py-2 rounded-lg border border-[#E2E6EE] bg-white hover:bg-[#F7F8FA] text-xs font-medium text-[#0F1728] cursor-pointer transition-colors whitespace-nowrap"
             >
               Edit Fields
             </button>
             <button
               type="button"
-              onClick={handlePublish}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1d4ed8] text-white text-xs font-medium cursor-pointer"
+              onClick={() => handlePublish(false)}
+              className="px-4 py-2 rounded-lg border border-[#E2E6EE] bg-[#F7F8FA] hover:bg-[#EEF1F6] text-xs font-medium text-[#0F1728] cursor-pointer transition-colors whitespace-nowrap"
             >
-              <Send className="w-3.5 h-3.5" />
+              Save Unpublished Draft
+            </button>
+            <button
+              type="button"
+              onClick={() => handlePublish(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0F1B38] hover:bg-[#1A2B52] text-white text-xs font-medium cursor-pointer transition-colors whitespace-nowrap"
+            >
+              <Send className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Publish Task Pack (Demo)</span>
             </button>
           </div>
@@ -278,15 +304,17 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
       ) : (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
           {/* Builder Form */}
-          <section className="xl:col-span-8 bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,21,48,0.04)] space-y-5">
-            <div className="flex items-center gap-2 pb-4 border-b border-slate-100">
-              <FilePlus2 className="w-4 h-4 text-[#2563EB]" />
-              <h2 className="text-base font-semibold text-[#0B1530]">Task Pack Configuration</h2>
+          <section className="xl:col-span-8 bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)] space-y-5">
+            <div className="flex items-center gap-2 pb-4 border-b border-[#EEF1F6]">
+              <FilePlus2 className="w-4 h-4 text-[#2554C7]" aria-hidden="true" />
+              <h2 className="font-display text-base font-semibold text-[#0F1728]">
+                Task Pack Configuration
+              </h2>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
-                <label htmlFor="tb-title" className="block text-xs font-medium text-[#0B1530] mb-1">
+                <label htmlFor="tb-title" className="block text-xs font-medium text-[#0F1728] mb-1">
                   Task Pack Title *
                 </label>
                 <input
@@ -297,13 +325,13 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
                     setTitle(e.target.value);
                     setErrors((prev) => ({ ...prev, title: '' }));
                   }}
-                  className="w-full h-9 px-3 text-sm rounded-lg border border-slate-200 text-[#0B1530]"
+                  className="w-full h-9 px-3 text-sm rounded-lg border border-[#E2E6EE] bg-white text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
                 />
-                {errors.title && <p className="text-[11px] text-rose-700 mt-1">{errors.title}</p>}
+                {errors.title && <p className="text-[11px] text-[#B43232] mt-1">{errors.title}</p>}
               </div>
 
               <div className="sm:col-span-2">
-                <label htmlFor="tb-desc" className="block text-xs font-medium text-[#0B1530] mb-1">
+                <label htmlFor="tb-desc" className="block text-xs font-medium text-[#0F1728] mb-1">
                   Description *
                 </label>
                 <textarea
@@ -314,22 +342,22 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
                     setDescription(e.target.value);
                     setErrors((prev) => ({ ...prev, description: '' }));
                   }}
-                  className="w-full p-2.5 text-sm rounded-lg border border-slate-200 text-[#0B1530]"
+                  className="w-full p-2.5 text-sm rounded-lg border border-[#E2E6EE] bg-white text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
                 />
                 {errors.description && (
-                  <p className="text-[11px] text-rose-700 mt-1">{errors.description}</p>
+                  <p className="text-[11px] text-[#B43232] mt-1">{errors.description}</p>
                 )}
               </div>
 
               <div>
-                <label htmlFor="tb-dept" className="block text-xs font-medium text-[#0B1530] mb-1">
+                <label htmlFor="tb-dept" className="block text-xs font-medium text-[#0F1728] mb-1">
                   Department
                 </label>
                 <select
                   id="tb-dept"
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
-                  className="w-full h-9 px-2.5 text-xs rounded-lg border border-slate-200 bg-white text-[#0B1530]"
+                  className="w-full h-9 px-2.5 text-xs rounded-lg border border-[#E2E6EE] bg-white text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
                 >
                   {departmentOptions.map((d) => (
                     <option key={d} value={d}>
@@ -340,14 +368,14 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
               </div>
 
               <div>
-                <label htmlFor="tb-batch" className="block text-xs font-medium text-[#0B1530] mb-1">
+                <label htmlFor="tb-batch" className="block text-xs font-medium text-[#0F1728] mb-1">
                   Batch
                 </label>
                 <select
                   id="tb-batch"
                   value={batch}
                   onChange={(e) => setBatch(e.target.value)}
-                  className="w-full h-9 px-2.5 text-xs font-mono rounded-lg border border-slate-200 bg-white text-[#0B1530]"
+                  className="w-full h-9 px-2.5 text-xs font-mono rounded-lg border border-[#E2E6EE] bg-white text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
                 >
                   {batchOptions.map((b) => (
                     <option key={b} value={b}>
@@ -359,7 +387,7 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:col-span-2">
                 <div>
-                  <label htmlFor="tb-week" className="block text-xs font-medium text-[#0B1530] mb-1">
+                  <label htmlFor="tb-week" className="block text-xs font-medium text-[#0F1728] mb-1">
                     Week # (1–24)
                   </label>
                   <input
@@ -372,14 +400,14 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
                       setWeekNumber(Number(e.target.value) || 0);
                       setErrors((prev) => ({ ...prev, weekNumber: '' }));
                     }}
-                    className="w-full h-9 px-3 text-xs font-mono rounded-lg border border-slate-200 text-[#0B1530]"
+                    className="w-full h-9 px-3 text-xs font-mono tabular-nums rounded-lg border border-[#E2E6EE] bg-white text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
                   />
                   {errors.weekNumber && (
-                    <p className="text-[11px] text-rose-700 mt-1">{errors.weekNumber}</p>
+                    <p className="text-[11px] text-[#B43232] mt-1">{errors.weekNumber}</p>
                   )}
                 </div>
                 <div>
-                  <label htmlFor="tb-start" className="block text-xs font-medium text-[#0B1530] mb-1">
+                  <label htmlFor="tb-start" className="block text-xs font-medium text-[#0F1728] mb-1">
                     Start Date
                   </label>
                   <input
@@ -390,11 +418,11 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
                       setStartDate(e.target.value);
                       setErrors((prev) => ({ ...prev, dates: '' }));
                     }}
-                    className="w-full h-9 px-2.5 text-xs rounded-lg border border-slate-200 text-[#0B1530]"
+                    className="w-full h-9 px-2.5 text-xs font-mono tabular-nums rounded-lg border border-[#E2E6EE] bg-white text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
                   />
                 </div>
                 <div>
-                  <label htmlFor="tb-end" className="block text-xs font-medium text-[#0B1530] mb-1">
+                  <label htmlFor="tb-end" className="block text-xs font-medium text-[#0F1728] mb-1">
                     End Date
                   </label>
                   <input
@@ -405,16 +433,16 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
                       setEndDate(e.target.value);
                       setErrors((prev) => ({ ...prev, dates: '' }));
                     }}
-                    className="w-full h-9 px-2.5 text-xs rounded-lg border border-slate-200 text-[#0B1530]"
+                    className="w-full h-9 px-2.5 text-xs font-mono tabular-nums rounded-lg border border-[#E2E6EE] bg-white text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
                   />
-                  {errors.dates && <p className="text-[11px] text-rose-700 mt-1">{errors.dates}</p>}
+                  {errors.dates && <p className="text-[11px] text-[#B43232] mt-1">{errors.dates}</p>}
                 </div>
               </div>
             </div>
 
             {/* Selected Interns */}
             <div>
-              <span className="block text-xs font-medium text-[#0B1530] mb-2">
+              <span className="block text-xs font-medium text-[#0F1728] mb-2">
                 Selected Interns
               </span>
               <div className="flex flex-wrap gap-2">
@@ -425,10 +453,10 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
                       key={int.id}
                       type="button"
                       onClick={() => toggleIntern(int.name)}
-                      className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                         checked
-                          ? 'bg-[#2563EB]/10 border-[#2563EB]/40 text-[#2563EB]'
-                          : 'bg-[#F5F7FC] border-slate-200 text-[#64748B]'
+                          ? 'bg-[#2554C7]/[0.08] border-[#2554C7]/35 text-[#2554C7]'
+                          : 'bg-[#F7F8FA] border-[#E2E6EE] text-[#667085] hover:text-[#0F1728]'
                       }`}
                     >
                       {int.name}
@@ -440,16 +468,16 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
 
             {/* Monday-Friday Instructions */}
             <div>
-              <span className="block text-xs font-medium text-[#0B1530] mb-2">
+              <span className="block text-xs font-medium text-[#0F1728] mb-2">
                 Monday to Friday Instructions &amp; Deadlines
               </span>
               <div className="space-y-2.5">
                 {dailyInstructions.map((row, idx) => (
                   <div
                     key={row.day}
-                    className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-[#F5F7FC] p-2.5 rounded-lg border border-slate-200/70"
+                    className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-[#F7F8FA] p-2.5 rounded-lg border border-[#E2E6EE]"
                   >
-                    <span className="sm:col-span-2 text-xs font-semibold text-[#0B1530]">
+                    <span className="sm:col-span-2 text-xs font-semibold text-[#0F1728]">
                       {row.day}
                     </span>
                     <input
@@ -460,22 +488,22 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
                         updateDailyRow(idx, { instruction: e.target.value });
                         setErrors((prev) => ({ ...prev, daily: '' }));
                       }}
-                      className="sm:col-span-6 h-8 px-2.5 text-xs rounded border border-slate-200 bg-white text-[#0B1530]"
+                      className="sm:col-span-6 h-8 px-2.5 text-xs rounded border border-[#E2E6EE] bg-white text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
                     />
                     <input
                       type="text"
                       aria-label={`${row.day} deadline`}
                       value={row.deadline}
                       onChange={(e) => updateDailyRow(idx, { deadline: e.target.value })}
-                      className="sm:col-span-2 h-8 px-2 text-xs font-mono rounded border border-slate-200 bg-white text-[#0B1530]"
+                      className="sm:col-span-2 h-8 px-2 text-xs font-mono tabular-nums rounded border border-[#E2E6EE] bg-white text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
                     />
                     <button
                       type="button"
                       onClick={() => updateDailyRow(idx, { mandatory: !row.mandatory })}
-                      className={`sm:col-span-2 h-8 px-2 text-xs font-medium rounded border cursor-pointer ${
+                      className={`sm:col-span-2 h-8 px-2 text-xs font-medium rounded border cursor-pointer transition-colors whitespace-nowrap ${
                         row.mandatory
-                          ? 'bg-white border-[#6D43E8]/40 text-[#6D43E8]'
-                          : 'bg-white border-slate-200 text-[#64748B]'
+                          ? 'bg-white border-[#6D54CF]/35 text-[#6D54CF]'
+                          : 'bg-white border-[#E2E6EE] text-[#667085]'
                       }`}
                     >
                       {row.mandatory ? 'Mandatory' : 'Optional'}
@@ -483,12 +511,12 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
                   </div>
                 ))}
               </div>
-              {errors.daily && <p className="text-[11px] text-rose-700 mt-1">{errors.daily}</p>}
+              {errors.daily && <p className="text-[11px] text-[#B43232] mt-1">{errors.daily}</p>}
             </div>
 
             {/* Deliverable Requirements Toggles */}
             <div>
-              <span className="block text-xs font-medium text-[#0B1530] mb-2">
+              <span className="block text-xs font-medium text-[#0F1728] mb-2">
                 Deliverable Artifact Requirements
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
@@ -500,22 +528,22 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
                 ].map((opt) => (
                   <label
                     key={opt.label}
-                    className="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-[#F5F7FC]"
+                    className="flex items-center gap-2.5 p-2.5 rounded-lg border border-[#E2E6EE] cursor-pointer hover:bg-[#F7F8FA] transition-colors"
                   >
                     <input
                       type="checkbox"
                       checked={opt.checked}
                       onChange={(e) => opt.set(e.target.checked)}
-                      className="rounded border-slate-300 text-[#2563EB]"
+                      className="rounded border-[#CBD3E1] text-[#2554C7] focus:ring-[#2554C7]/20"
                     />
-                    <span className="text-[#0B1530] font-medium">{opt.label}</span>
+                    <span className="text-[#0F1728] font-medium">{opt.label}</span>
                   </label>
                 ))}
               </div>
             </div>
 
             <div>
-              <label htmlFor="tb-rubric" className="block text-xs font-medium text-[#0B1530] mb-1">
+              <label htmlFor="tb-rubric" className="block text-xs font-medium text-[#0F1728] mb-1">
                 Evaluation Rubric *
               </label>
               <textarea
@@ -526,50 +554,61 @@ export const WeeklyTaskBuilderView: React.FC<WeeklyTaskBuilderViewProps> = ({
                   setRubric(e.target.value);
                   setErrors((prev) => ({ ...prev, rubric: '' }));
                 }}
-                className="w-full p-2.5 text-xs rounded-lg border border-slate-200 text-[#0B1530]"
+                className="w-full p-2.5 text-xs rounded-lg border border-[#E2E6EE] bg-white text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
               />
-              {errors.rubric && <p className="text-[11px] text-rose-700 mt-1">{errors.rubric}</p>}
+              {errors.rubric && <p className="text-[11px] text-[#B43232] mt-1">{errors.rubric}</p>}
             </div>
 
             <div className="pt-2 flex flex-wrap justify-end gap-3">
               <button
                 type="button"
                 onClick={handleTogglePreview}
-                className="px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-[#F5F7FC] text-xs font-medium text-[#0B1530] cursor-pointer"
+                className="px-4 py-2 rounded-lg border border-[#E2E6EE] bg-white hover:bg-[#F7F8FA] text-xs font-medium text-[#0F1728] cursor-pointer transition-colors whitespace-nowrap"
               >
                 Preview Before Publishing
               </button>
               <button
                 type="button"
-                onClick={handlePublish}
-                className="px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1d4ed8] text-white text-xs font-medium cursor-pointer"
+                onClick={() => handlePublish(false)}
+                className="px-4 py-2 rounded-lg border border-[#E2E6EE] bg-[#F7F8FA] hover:bg-[#EEF1F6] text-xs font-medium text-[#0F1728] cursor-pointer transition-colors whitespace-nowrap"
+              >
+                Save Unpublished Draft
+              </button>
+              <button
+                type="button"
+                onClick={() => handlePublish(true)}
+                className="px-4 py-2 rounded-lg bg-[#0F1B38] hover:bg-[#1A2B52] text-white text-xs font-medium cursor-pointer transition-colors whitespace-nowrap"
               >
                 Publish Task Pack (Demo)
               </button>
             </div>
           </section>
 
-          {/* Existing Published Packs */}
-          <section className="xl:col-span-4 bg-white rounded-xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(11,21,48,0.04)] space-y-4">
-            <h2 className="text-base font-semibold text-[#0B1530] pb-3 border-b border-slate-100">
-              Published Task Packs ({taskPacks.length})
+          {/* Existing Published & Draft Packs */}
+          <section className="xl:col-span-4 bg-white rounded-xl border border-[#E2E6EE] p-5 shadow-[0_1px_2px_rgba(15,23,40,0.03)] space-y-4">
+            <h2 className="font-display text-base font-semibold text-[#0F1728] pb-3 border-b border-[#EEF1F6]">
+              Task Pack Catalog ({taskPacks.length})
             </h2>
             <div className="space-y-3">
               {taskPacks.map((pack) => (
                 <article
                   key={pack.id}
-                  className="rounded-lg border border-slate-200/80 p-4 space-y-1.5 text-xs"
+                  className="rounded-lg border border-[#E2E6EE] hover:border-[#C9D2E3] p-4 space-y-1.5 text-xs transition-colors"
                 >
-                  <div className="flex justify-between gap-2 text-[#6D43E8] font-medium">
-                    <span>Week {pack.weekNumber}</span>
-                    <span>{pack.publishedLabel}</span>
+                  <div className="flex justify-between gap-2 font-medium">
+                    <span className="text-[#6D54CF] font-mono tabular-nums">Week {pack.weekNumber}</span>
+                    <StatusText
+                      label={pack.published === false ? 'Unpublished Draft' : pack.publishedLabel}
+                      tone={pack.published === false ? 'neutral' : 'success'}
+                    />
                   </div>
-                  <h3 className="text-sm font-semibold text-[#0B1530]">{pack.title}</h3>
-                  <p className="text-[#64748B]">
-                    {pack.department} · {pack.batch}
+                  <h3 className="font-display text-sm font-semibold text-[#0F1728]">{pack.title}</h3>
+                  <p className="text-[#667085]">
+                    {pack.department} · <span className="font-mono">{pack.batch}</span>
                   </p>
-                  <p className="text-[#64748B] tabular-nums">
-                    {pack.startDate} → {pack.endDate} · {pack.selectedInterns.length} interns
+                  <p className="text-[#8A94A6] font-mono tabular-nums">
+                    {pack.startDate} → {pack.endDate} ·{' '}
+                    <span className="font-sans">{pack.selectedInterns.length} interns</span>
                   </p>
                 </article>
               ))}

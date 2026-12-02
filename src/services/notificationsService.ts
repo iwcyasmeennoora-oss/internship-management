@@ -67,10 +67,19 @@ export const DEFAULT_ADMIN_SETTINGS: AdminSettingsState = {
 
 const NOTIFICATIONS_KEY = 'intern_notifications';
 const ACTIVITIES_KEY = 'intern_activities';
-const RESOURCES_KEY = 'intern_learning_resources';
+const RESOURCE_PROGRESS_KEY = 'intern_resource_progress';
 const ADMIN_ANNOUNCEMENTS_KEY = 'admin_announcements';
 const ADMIN_RESOURCES_KEY = 'admin_learning_resources';
 const ADMIN_SETTINGS_KEY = 'admin_settings';
+
+export const DEFAULT_RESOURCE_PROGRESS: Record<string, number> = {
+  'a-res-1': 100,
+  'a-res-2': 80,
+  'a-res-3': 100,
+  'a-res-4': 100,
+  'a-res-5': 45,
+  'a-res-6': 60,
+};
 
 export const notificationsService = {
   getNotifications(): PortalNotificationItem[] {
@@ -96,12 +105,19 @@ export const notificationsService = {
   },
 
   getInternResources(): LearningResourceItem[] {
-    return readDemoStorage<LearningResourceItem[]>(RESOURCES_KEY, SAMPLE_LEARNING_RESOURCES);
+    return SAMPLE_LEARNING_RESOURCES;
   },
 
-  saveInternResources(items: LearningResourceItem[]): LearningResourceItem[] {
-    writeDemoStorage(RESOURCES_KEY, items);
-    return items;
+  getResourceProgress(): Record<string, number> {
+    return readDemoStorage<Record<string, number>>(
+      RESOURCE_PROGRESS_KEY,
+      DEFAULT_RESOURCE_PROGRESS
+    );
+  },
+
+  saveResourceProgress(progress: Record<string, number>): Record<string, number> {
+    writeDemoStorage(RESOURCE_PROGRESS_KEY, progress);
+    return progress;
   },
 
   getAdminAnnouncements(): AdminAnnouncementRecord[] {

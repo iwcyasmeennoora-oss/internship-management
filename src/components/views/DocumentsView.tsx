@@ -19,8 +19,20 @@ const ACK_TONE: Record<PortalDocumentItem['acknowledgement'], StatusTone> = {
   'Pending Completion': 'neutral',
 };
 
+function getIssuanceTone(status: PortalDocumentItem['issuanceStatus']): StatusTone {
+  if (status === 'Issued') return 'success';
+  if (status === 'Revoked') return 'danger';
+  return 'warning';
+}
+
 export const DocumentsView: React.FC<DocumentsViewProps> = ({ onNavigateDashboard }) => {
-  const { internDocuments, acknowledgeInternDocument, showToast } = usePortalState();
+  const {
+    internProfile,
+    isAccountDeactivated,
+    internDocuments,
+    acknowledgeInternDocument,
+    showToast,
+  } = usePortalState();
   const [category, setCategory] = useState<DocCategoryFilter>('All');
   const [previewDocId, setPreviewDocId] = useState<string | null>(null);
 
@@ -82,6 +94,10 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onNavigateDashboar
   };
 
   const handleAcknowledge = (doc: PortalDocumentItem) => {
+    if (isAccountDeactivated) {
+      showToast('error', 'Account is deactivated. Document acknowledgement is disabled.');
+      return;
+    }
     acknowledgeInternDocument(doc.id);
     showToast('success', `Marked "${doc.title}" as acknowledged (Demo).`);
   };
@@ -99,40 +115,41 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onNavigateDashboar
 
       {/* Highlighted Status Cards: Offer Letter & Internship Certificate */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div className="bg-white rounded-xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(11,21,48,0.04)] flex flex-col justify-between gap-4">
+        <div className="bg-white rounded-xl border border-[#E2E6EE] p-5 shadow-[0_1px_2px_rgba(15,23,40,0.03)] flex flex-col justify-between gap-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <span className="text-xs font-medium text-[#64748B]">Offer Letter Status</span>
-              <h2 className="text-base font-semibold text-[#0B1530] mt-1">
+              <span className="text-xs font-medium text-[#667085]">Offer Letter Status</span>
+              <h2 className="font-display text-base font-semibold text-[#0F1728] mt-1">
                 {offerLetterDoc?.title ?? 'Official Internship Offer Letter'}
               </h2>
             </div>
             <StatusText
-              label={offerLetterDoc?.issuanceStatus ?? 'Issued'}
-              tone={offerLetterDoc?.issuanceStatus === 'Issued' ? 'success' : 'warning'}
+              label={offerLetterDoc?.issuanceStatus ?? 'Not Yet Issued'}
+              tone={getIssuanceTone(offerLetterDoc?.issuanceStatus ?? 'Not Yet Issued')}
             />
           </div>
-          <p className="text-xs text-[#64748B] leading-relaxed">
+          <p className="text-xs text-[#344054] leading-relaxed">
             {offerLetterDoc?.availabilityNote}
           </p>
-          <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-mono text-[#64748B] tabular-nums">
+          <div className="pt-3 border-t border-[#EEF1F6] flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-mono text-[#667085] tabular-nums">
               {offerLetterDoc?.fileType} · {offerLetterDoc?.fileSize}
+              {offerLetterDoc?.verificationCode ? ` · ${offerLetterDoc.verificationCode}` : ''}
             </span>
             {offerLetterDoc && offerLetterDoc.issuanceStatus === 'Issued' ? (
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setPreviewDocId(offerLetterDoc.id)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-[#F5F7FC] text-[#0B1530] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E2E6EE] bg-white hover:bg-[#F7F8FA] text-[#0F1728] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <Eye className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
+                  <Eye className="w-3.5 h-3.5 text-[#2554C7]" aria-hidden="true" />
                   <span>Preview</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDemoDownload(offerLetterDoc)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1d4ed8] text-white text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#2554C7] hover:bg-[#1D44A6] text-white text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Download Demo</span>
@@ -142,52 +159,54 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onNavigateDashboar
               <button
                 type="button"
                 disabled
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 text-slate-400 text-xs font-medium cursor-not-allowed whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#F3F5F9] text-[#667085] text-xs font-medium cursor-not-allowed whitespace-nowrap"
               >
                 <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Not Yet Issued</span>
+                <span>{offerLetterDoc?.issuanceStatus ?? 'Not Yet Issued'}</span>
               </button>
             )}
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(11,21,48,0.04)] flex flex-col justify-between gap-4">
+        <div className="bg-white rounded-xl border border-[#E2E6EE] p-5 shadow-[0_1px_2px_rgba(15,23,40,0.03)] flex flex-col justify-between gap-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <span className="text-xs font-medium text-[#64748B]">
+              <span className="text-xs font-medium text-[#667085]">
                 Internship Certificate Status
               </span>
-              <h2 className="text-base font-semibold text-[#0B1530] mt-1">
+              <h2 className="font-display text-base font-semibold text-[#0F1728] mt-1">
                 {certificateDoc?.title ?? 'Internship Completion Certificate'}
               </h2>
             </div>
             <StatusText
-              label={certificateDoc?.issuanceStatus ?? 'Not Yet Issued'}
-              tone={certificateDoc?.issuanceStatus === 'Issued' ? 'success' : 'warning'}
+              label={certificateDoc?.issuanceStatus ?? 'Pending Issue'}
+              tone={getIssuanceTone(certificateDoc?.issuanceStatus ?? 'Pending Issue')}
             />
           </div>
-          <p className="text-xs text-[#64748B] leading-relaxed">
+          <p className="text-xs text-[#344054] leading-relaxed">
             {certificateDoc?.availabilityNote}
           </p>
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
-            <span className="text-xs text-[#64748B] inline-flex items-center gap-1.5">
-              <Award className="w-3.5 h-3.5 text-[#6D43E8]" aria-hidden="true" />
-              <span>Week 06 / 12 completed</span>
+          <div className="pt-3 border-t border-[#EEF1F6] flex flex-wrap items-center justify-between gap-3">
+            <span className="text-xs text-[#667085] inline-flex items-center gap-1.5 tabular-nums">
+              <Award className="w-3.5 h-3.5 text-[#6D54CF]" aria-hidden="true" />
+              <span>
+                Week {String(internProfile.currentWeek).padStart(2, '0')} / {internProfile.totalWeeks} completed
+              </span>
             </span>
             {certificateDoc && certificateDoc.issuanceStatus === 'Issued' ? (
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setPreviewDocId(certificateDoc.id)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-[#F5F7FC] text-[#0B1530] text-xs font-medium cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E2E6EE] bg-white hover:bg-[#F7F8FA] text-[#0F1728] text-xs font-medium cursor-pointer whitespace-nowrap"
                 >
-                  <Eye className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
+                  <Eye className="w-3.5 h-3.5 text-[#2554C7]" aria-hidden="true" />
                   <span>Preview</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDemoDownload(certificateDoc)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1d4ed8] text-white text-xs font-medium cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#2554C7] hover:bg-[#1D44A6] text-white text-xs font-medium cursor-pointer whitespace-nowrap"
                 >
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Download Demo</span>
@@ -197,10 +216,10 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onNavigateDashboar
               <button
                 type="button"
                 disabled
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 text-slate-400 text-xs font-medium cursor-not-allowed whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#F3F5F9] text-[#667085] text-xs font-medium cursor-not-allowed whitespace-nowrap"
               >
                 <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Not Yet Issued</span>
+                <span>{certificateDoc?.issuanceStatus ?? 'Pending Issue'}</span>
               </button>
             )}
           </div>
@@ -209,7 +228,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onNavigateDashboar
 
       {/* Filter Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap items-center p-1 bg-white rounded-lg border border-slate-200">
+        <div className="inline-flex flex-wrap items-center p-1 bg-white rounded-lg border border-[#E2E6EE]">
           {(
             [
               'All',
@@ -227,8 +246,8 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onNavigateDashboar
               onClick={() => setCategory(tab)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                 category === tab
-                  ? 'bg-[#0B1530] text-white'
-                  : 'text-[#64748B] hover:text-[#0B1530]'
+                  ? 'bg-[#0F1B38] text-white'
+                  : 'text-[#667085] hover:text-[#0F1728]'
               }`}
             >
               {tab}
@@ -245,32 +264,32 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onNavigateDashboar
             return (
               <article
                 key={doc.id}
-                className="bg-white rounded-xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(11,21,48,0.04)] flex flex-col justify-between gap-4"
+                className="bg-white rounded-xl border border-[#E2E6EE] p-5 shadow-[0_1px_2px_rgba(15,23,40,0.03)] flex flex-col justify-between gap-4"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3 min-w-0">
                       <FileText
-                        className="w-5 h-5 text-[#2563EB] shrink-0 mt-0.5"
+                        className="w-5 h-5 text-[#2554C7] shrink-0 mt-0.5"
                         aria-hidden="true"
                       />
                       <div className="min-w-0">
-                        <h3 className="text-sm font-semibold text-[#0B1530]">{doc.title}</h3>
-                        <p className="text-xs text-[#64748B] mt-0.5 tabular-nums">
+                        <h3 className="text-sm font-semibold text-[#0F1728]">{doc.title}</h3>
+                        <p className="text-xs text-[#667085] mt-0.5 font-mono tabular-nums">
                           {doc.category} · {doc.fileType} · {doc.fileSize} · {doc.updatedAt}
                         </p>
                       </div>
                     </div>
                     <StatusText
-                      label={isIssued ? doc.acknowledgement : 'Not Yet Issued'}
-                      tone={isIssued ? ACK_TONE[doc.acknowledgement] : 'warning'}
+                      label={isIssued ? doc.acknowledgement : doc.issuanceStatus}
+                      tone={isIssued ? ACK_TONE[doc.acknowledgement] : getIssuanceTone(doc.issuanceStatus)}
                     />
                   </div>
-                  <p className="mt-3 text-xs text-[#64748B] leading-relaxed">{doc.summary}</p>
+                  <p className="mt-3 text-xs text-[#344054] leading-relaxed">{doc.summary}</p>
                 </div>
 
-                <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] text-[#64748B] truncate max-w-[220px]">
+                <div className="pt-3 border-t border-[#EEF1F6] flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] text-[#667085] min-w-0 flex-1">
                     {doc.availabilityNote}
                   </span>
                   {isIssued ? (
@@ -278,8 +297,9 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onNavigateDashboar
                       {doc.acknowledgement === 'Action Required' && (
                         <button
                           type="button"
+                          disabled={isAccountDeactivated}
                           onClick={() => handleAcknowledge(doc)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-xs font-medium text-emerald-800 cursor-pointer whitespace-nowrap"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#127A5A]/[0.07] border border-[#127A5A]/22 hover:bg-[#127A5A]/[0.14] disabled:opacity-50 disabled:cursor-not-allowed text-xs font-medium text-[#127A5A] cursor-pointer whitespace-nowrap"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Acknowledge</span>
@@ -288,17 +308,17 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onNavigateDashboar
                       <button
                         type="button"
                         onClick={() => setPreviewDocId(doc.id)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-[#F5F7FC] text-xs font-medium text-[#0B1530] cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E2E6EE] bg-white hover:bg-[#F7F8FA] text-xs font-medium text-[#0F1728] cursor-pointer whitespace-nowrap"
                       >
-                        <Eye className="w-3.5 h-3.5 text-[#6D43E8]" aria-hidden="true" />
+                        <Eye className="w-3.5 h-3.5 text-[#6D54CF]" aria-hidden="true" />
                         <span>Preview</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDemoDownload(doc)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-[#F5F7FC] text-xs font-medium text-[#0B1530] transition-colors cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E2E6EE] bg-white hover:bg-[#F7F8FA] text-xs font-medium text-[#0F1728] transition-colors cursor-pointer whitespace-nowrap"
                       >
-                        <Download className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
+                        <Download className="w-3.5 h-3.5 text-[#2554C7]" aria-hidden="true" />
                         <span>Download</span>
                       </button>
                     </div>
@@ -306,10 +326,10 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onNavigateDashboar
                     <button
                       type="button"
                       disabled
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-400 text-xs font-medium cursor-not-allowed shrink-0 whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F3F5F9] text-[#667085] text-xs font-medium cursor-not-allowed shrink-0 whitespace-nowrap"
                     >
                       <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Pending Issuance</span>
+                      <span>{doc.issuanceStatus}</span>
                     </button>
                   )}
                 </div>
@@ -318,9 +338,9 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onNavigateDashboar
           })}
         </div>
       ) : (
-        <section className="bg-white rounded-xl border border-slate-200/90 p-10 text-center">
-          <p className="text-sm font-semibold text-[#0B1530]">No documents in this category</p>
-          <p className="text-xs text-[#64748B] mt-1">
+        <section className="bg-white rounded-xl border border-[#E2E6EE] p-10 text-center">
+          <p className="text-sm font-semibold text-[#0F1728]">No documents in this category</p>
+          <p className="text-xs text-[#667085] mt-1">
             Choose &ldquo;All&rdquo; to see issued cohort documents and certificate status.
           </p>
         </section>
@@ -329,29 +349,29 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onNavigateDashboar
       {/* Document Preview Modal */}
       {previewDoc && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1530]/60 backdrop-blur-[1px]"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F1728]/45 backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="doc-preview-title"
           onClick={() => setPreviewDocId(null)}
         >
           <div
-            className="w-full max-w-lg bg-white rounded-xl border border-slate-200 shadow-xl overflow-hidden"
+            className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white rounded-xl border border-[#E2E6EE] shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-4 border-b border-slate-100 flex items-start justify-between gap-3">
+            <div className="px-5 py-4 border-b border-[#EEF1F6] flex items-start justify-between gap-3">
               <div>
-                <div className="text-[11px] font-medium text-[#2563EB]">
+                <div className="text-[11px] font-medium text-[#2554C7]">
                   {previewDoc.category} · {previewDoc.fileType}
                 </div>
-                <h2 id="doc-preview-title" className="text-base font-semibold text-[#0B1530] mt-0.5">
+                <h2 id="doc-preview-title" className="font-display text-base font-semibold text-[#0F1728] mt-0.5">
                   {previewDoc.title}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setPreviewDocId(null)}
-                className="p-1.5 rounded-lg text-[#64748B] hover:text-[#0B1530] hover:bg-slate-100 cursor-pointer"
+                className="p-1.5 rounded-lg text-[#667085] hover:text-[#0F1728] hover:bg-[#F3F5F9] cursor-pointer"
                 aria-label="Close document preview"
               >
                 <X className="w-4 h-4" />
@@ -359,49 +379,83 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onNavigateDashboar
             </div>
 
             <div className="p-5 space-y-4">
-              <div className="rounded-lg bg-[#F5F7FC] border border-slate-200/80 p-4 space-y-2.5 text-xs">
+              <div className="rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] p-4 space-y-2.5 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#64748B]">Issuance Status</span>
+                  <span className="text-[#667085]">Issuance Status</span>
                   <StatusText
                     label={previewDoc.issuanceStatus}
-                    tone={previewDoc.issuanceStatus === 'Issued' ? 'success' : 'warning'}
+                    tone={getIssuanceTone(previewDoc.issuanceStatus)}
                   />
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#64748B]">Acknowledgement</span>
+                  <span className="text-[#667085]">Acknowledgement</span>
                   <StatusText
                     label={previewDoc.acknowledgement}
                     tone={ACK_TONE[previewDoc.acknowledgement]}
                   />
                 </div>
+                {previewDoc.verificationCode && (
+                  <div className="flex items-center justify-between gap-2 tabular-nums">
+                    <span className="text-[#667085]">Verification Ref</span>
+                    <span className="font-mono text-[#0F1728]">
+                      {previewDoc.verificationCode}
+                      {previewDoc.verificationStatus && previewDoc.verificationStatus !== 'Not Applicable'
+                        ? ` (${previewDoc.verificationStatus})`
+                        : ''}
+                    </span>
+                  </div>
+                )}
                 <div className="flex items-center justify-between gap-2 tabular-nums">
-                  <span className="text-[#64748B]">Last Updated</span>
-                  <span className="font-mono text-[#0B1530]">{previewDoc.updatedAt}</span>
+                  <span className="text-[#667085]">Last Updated</span>
+                  <span className="font-mono text-[#0F1728]">{previewDoc.updatedAt}</span>
                 </div>
                 <div className="flex items-center justify-between gap-2 tabular-nums">
-                  <span className="text-[#64748B]">Document Size</span>
-                  <span className="font-mono text-[#0B1530]">{previewDoc.fileSize}</span>
+                  <span className="text-[#667085]">Document Size</span>
+                  <span className="font-mono text-[#0F1728]">{previewDoc.fileSize}</span>
                 </div>
               </div>
 
               <div>
-                <h3 className="text-xs font-semibold text-[#0B1530]">Document Preview Summary</h3>
-                <p className="mt-1.5 text-xs text-[#64748B] leading-relaxed">
+                <h3 className="text-xs font-semibold text-[#0F1728]">Document Preview Summary</h3>
+                <p className="mt-1.5 text-xs text-[#344054] leading-relaxed">
                   {previewDoc.summary}
                 </p>
-                <p className="mt-2 text-xs text-[#0B1530] bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2">
+                <p className="mt-2 text-xs text-[#0F1728] bg-[#F7F8FA] border border-[#E2E6EE] rounded-lg px-3 py-2">
                   {previewDoc.availabilityNote}
                 </p>
               </div>
+
+              {previewDoc.history && previewDoc.history.length > 0 && (
+                <div>
+                  <h3 className="text-xs font-semibold text-[#0F1728] mb-2">Issuance History</h3>
+                  <div className="space-y-1.5">
+                    {previewDoc.history.map((h, idx) => (
+                      <div
+                        key={`${previewDoc.id}-hist-${idx}`}
+                        className="rounded-lg border border-[#E2E6EE] px-3 py-2 text-[11px]"
+                      >
+                        <div className="flex justify-between font-medium text-[#0F1728]">
+                          <span>
+                            {h.status} · {h.actor}
+                          </span>
+                          <span className="font-mono text-[#667085]">{h.timestamp}</span>
+                        </div>
+                        <p className="text-[#667085] mt-0.5">{h.note}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
-            <div className="px-5 py-3.5 bg-[#F5F7FC] border-t border-slate-200/80 flex flex-wrap items-center justify-end gap-2">
+            <div className="px-5 py-3.5 bg-[#F7F8FA] border-t border-[#E2E6EE] flex flex-wrap items-center justify-end gap-2">
               {previewDoc.issuanceStatus === 'Issued' &&
                 previewDoc.acknowledgement === 'Action Required' && (
                   <button
                     type="button"
+                    disabled={isAccountDeactivated}
                     onClick={() => handleAcknowledge(previewDoc)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-medium cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#127A5A] hover:bg-[#0F654A] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-medium cursor-pointer"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Mark Acknowledged</span>
@@ -411,7 +465,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onNavigateDashboar
                 <button
                   type="button"
                   onClick={() => handleDemoDownload(previewDoc)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1d4ed8] text-white text-xs font-medium cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#2554C7] hover:bg-[#1D44A6] text-white text-xs font-medium cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Download Demo Copy</span>
@@ -420,7 +474,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onNavigateDashboar
               <button
                 type="button"
                 onClick={() => setPreviewDocId(null)}
-                className="px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-[#0B1530] cursor-pointer"
+                className="px-3.5 py-2 rounded-lg border border-[#E2E6EE] bg-white hover:bg-[#F7F8FA] text-xs font-medium text-[#0F1728] cursor-pointer"
               >
                 Close
               </button>

@@ -22,6 +22,7 @@ import {
  */
 
 export const SAMPLE_INTERN_PROFILE: InternProfile = {
+  internId: 'int-101',
   fullName: 'Daniel Mercer',
   email: 'daniel.mercer@sample-university.edu',
   phone: '+1 (415) 555-0148',
@@ -190,8 +191,12 @@ export const SAMPLE_NOVEMBER_CALENDAR: AttendanceCalendarDay[] = [
 export const SAMPLE_DAILY_REPORTS: DailyReportItem[] = [
   {
     id: 'rep-107',
+    internId: 'int-101',
     date: 'Dec 01, 2026',
+    isoDate: '2026-12-01',
     weekNumber: 6,
+    version: 'v1.0',
+    previousVersions: [],
     title: 'Phase 2 Profile & Attendance Interactive Views',
     assignedTask: 'Build Intern Profile, Attendance Calendar & Correction Forms',
     summary:
@@ -212,8 +217,12 @@ export const SAMPLE_DAILY_REPORTS: DailyReportItem[] = [
   },
   {
     id: 'rep-106',
+    internId: 'int-101',
     date: 'Nov 30, 2026',
+    isoDate: '2026-11-30',
     weekNumber: 6,
+    version: 'v1.0',
+    previousVersions: [],
     title: 'Navigation Shell & Responsive Breakpoint Audit',
     assignedTask: 'Finalize Phase 1 Portal Navigation & Dashboard Views',
     summary:
@@ -235,8 +244,12 @@ export const SAMPLE_DAILY_REPORTS: DailyReportItem[] = [
   },
   {
     id: 'rep-105',
+    internId: 'int-101',
     date: 'Nov 27, 2026',
+    isoDate: '2026-11-27',
     weekNumber: 5,
+    version: 'v1.0',
+    previousVersions: [],
     title: 'Dashboard KPI Hierarchy & Data Contracts',
     assignedTask: 'Implement Reusable KPI Summary Cards & Chart Geometry',
     summary:
@@ -257,8 +270,12 @@ export const SAMPLE_DAILY_REPORTS: DailyReportItem[] = [
   },
   {
     id: 'rep-104',
+    internId: 'int-101',
     date: 'Nov 25, 2026',
+    isoDate: '2026-11-25',
     weekNumber: 5,
+    version: 'v1.0',
+    previousVersions: [],
     title: 'Accessibility & Form State Refinement',
     assignedTask: 'Audit Table Sorting & Tabular Numeral Alignment',
     summary:
@@ -280,8 +297,20 @@ export const SAMPLE_DAILY_REPORTS: DailyReportItem[] = [
   },
   {
     id: 'rep-103',
+    internId: 'int-101',
     date: 'Nov 23, 2026',
+    isoDate: '2026-11-23',
     weekNumber: 5,
+    version: 'v1.1',
+    previousVersions: [
+      {
+        version: 'v1.0',
+        date: 'Nov 23, 2026',
+        summary: 'Initial card hairline border and spacing specification draft.',
+        reviewStatus: 'Needs Revision',
+        reviewerFeedback: 'Expand deliverable summary with token names.',
+      },
+    ],
     title: 'Design System Spacing & Card Surface Standardization',
     assignedTask: 'Document Reusable UI Token Specifications',
     summary:
@@ -303,8 +332,12 @@ export const SAMPLE_DAILY_REPORTS: DailyReportItem[] = [
   },
   {
     id: 'rep-102',
+    internId: 'int-101',
     date: 'Nov 18, 2026',
+    isoDate: '2026-11-18',
     weekNumber: 4,
+    version: 'v1.0',
+    previousVersions: [],
     title: 'Initial Static Prototype Scaffold',
     assignedTask: 'Submit Baseline Portal Layout Draft',
     summary:
@@ -326,6 +359,7 @@ export const SAMPLE_DAILY_REPORTS: DailyReportItem[] = [
 export const SAMPLE_WEEKLY_TASKS: WeeklyTaskItem[] = [
   {
     id: 'tsk-601',
+    packId: 'pack-w6',
     dayOfWeek: 'Monday',
     title: 'Architect Phase 2 Profile & Attendance Modules',
     track: 'Frontend Systems',
@@ -344,9 +378,12 @@ export const SAMPLE_WEEKLY_TASKS: WeeklyTaskItem[] = [
     liveUrl: 'https://preview-sample.vireleo.example/profile',
     videoRequired: false,
     videoUrl: '',
+    linkedInRequired: false,
+    linkedInProofUrl: '',
   },
   {
     id: 'tsk-602',
+    packId: 'pack-w6',
     dayOfWeek: 'Tuesday',
     title: 'Implement Daily Reports Composer & Status Workflow',
     track: 'Frontend Systems',
@@ -365,9 +402,12 @@ export const SAMPLE_WEEKLY_TASKS: WeeklyTaskItem[] = [
     liveUrl: 'https://preview-sample.vireleo.example/reports',
     videoRequired: false,
     videoUrl: '',
+    linkedInRequired: false,
+    linkedInProofUrl: '',
   },
   {
     id: 'tsk-603',
+    packId: 'pack-w6',
     dayOfWeek: 'Wednesday',
     title: 'Build Submissions Resubmit Flow & Version History',
     track: 'Frontend Systems',
@@ -386,9 +426,12 @@ export const SAMPLE_WEEKLY_TASKS: WeeklyTaskItem[] = [
     liveUrl: '',
     videoRequired: false,
     videoUrl: '',
+    linkedInRequired: false,
+    linkedInProofUrl: '',
   },
   {
     id: 'tsk-604',
+    packId: 'pack-w6',
     dayOfWeek: 'Thursday',
     title: '6-Metric Performance Analytics & Document Status Center',
     track: 'Data Visualization',
@@ -407,9 +450,12 @@ export const SAMPLE_WEEKLY_TASKS: WeeklyTaskItem[] = [
     liveUrl: '',
     videoRequired: false,
     videoUrl: '',
+    linkedInRequired: false,
+    linkedInProofUrl: '',
   },
   {
     id: 'tsk-605',
+    packId: 'pack-w6',
     dayOfWeek: 'Friday',
     title: 'Week 6 Friday Demo Walkthrough & Recorded Video Package',
     track: 'Engineering Review',
@@ -428,9 +474,12 @@ export const SAMPLE_WEEKLY_TASKS: WeeklyTaskItem[] = [
     liveUrl: 'https://preview-sample.vireleo.example/week6-demo',
     videoRequired: true,
     videoUrl: '',
+    linkedInRequired: false,
+    linkedInProofUrl: '',
   },
   {
     id: 'tsk-606',
+    packId: 'pack-w6',
     dayOfWeek: 'Friday',
     title: 'Optional: Keyboard Shortcut Reference Sheet',
     track: 'Design Engineering',
@@ -449,12 +498,15 @@ export const SAMPLE_WEEKLY_TASKS: WeeklyTaskItem[] = [
     liveUrl: '',
     videoRequired: false,
     videoUrl: '',
+    linkedInRequired: false,
+    linkedInProofUrl: '',
   },
 ];
 
 export const SAMPLE_SUBMISSIONS: SubmissionItem[] = [
   {
     id: 'sub-01',
+    internId: 'int-101',
     title: 'Week 5 Frontend Component Architecture Brief',
     submissionType: 'Weekly Deliverable',
     category: 'Technical Deliverable',
@@ -486,6 +538,8 @@ export const SAMPLE_SUBMISSIONS: SubmissionItem[] = [
   },
   {
     id: 'sub-02',
+    internId: 'int-101',
+    sourceReportId: 'rep-103',
     title: 'Design System Spacing & Card Surface Standardization',
     submissionType: 'Daily Report',
     category: 'Daily Engineering Report',
@@ -517,6 +571,7 @@ export const SAMPLE_SUBMISSIONS: SubmissionItem[] = [
   },
   {
     id: 'sub-03',
+    internId: 'int-101',
     title: 'Mid-Term Milestone Proposal & Scope Plan',
     submissionType: 'Weekly Deliverable',
     category: 'Milestone Plan',
@@ -541,6 +596,8 @@ export const SAMPLE_SUBMISSIONS: SubmissionItem[] = [
   },
   {
     id: 'sub-04',
+    internId: 'int-101',
+    sourceReportId: 'rep-102',
     title: 'Week 4 Initial Static Prototype Scaffold',
     submissionType: 'Daily Report',
     category: 'Daily Engineering Report',
@@ -565,6 +622,7 @@ export const SAMPLE_SUBMISSIONS: SubmissionItem[] = [
   },
   {
     id: 'sub-05',
+    internId: 'int-101',
     title: 'Week 4 Responsive Grid Audit & Checklist',
     submissionType: 'Weekly Deliverable',
     category: 'Quality Assurance',
@@ -757,18 +815,31 @@ export const SAMPLE_ANNOUNCEMENTS: AnnouncementItem[] = [
 export const SAMPLE_DOCUMENTS: PortalDocumentItem[] = [
   {
     id: 'doc-offer',
+    internId: 'int-101',
+    adminDocumentId: 'adoc-1',
     title: 'Official Internship Offer Letter — Fall 2026',
     category: 'Offer & Status',
-    updatedAt: 'Oct 12, 2026',
+    updatedAt: 'Nov 10, 2026',
     fileType: 'PDF',
     fileSize: '610 KB',
     issuanceStatus: 'Issued',
     acknowledgement: 'Acknowledged',
+    verificationCode: 'VRL-OFR-2026-101',
+    verificationStatus: 'Not Applicable',
     summary: 'Formal offer confirmation detailing internship dates, cohort assignment, and mentorship track.',
-    availabilityNote: 'Issued and signed on Oct 12, 2026.',
+    availabilityNote: 'Issued and signed on Nov 10, 2026 (VRL-OFR-2026-101).',
+    history: [
+      {
+        timestamp: '2026-11-10',
+        actor: 'Elena Rostova (Admin)',
+        status: 'Issued',
+        note: 'Official offer letter issued following trial approval.',
+      },
+    ],
   },
   {
     id: 'doc-1',
+    internId: 'int-101',
     title: 'VIRELEO Fall 2026 Internship Handbook',
     category: 'Onboarding',
     updatedAt: 'Oct 20, 2026',
@@ -781,6 +852,7 @@ export const SAMPLE_DOCUMENTS: PortalDocumentItem[] = [
   },
   {
     id: 'doc-2',
+    internId: 'int-101',
     title: 'Mid-Term & Final Evaluation Rubric',
     category: 'Evaluation',
     updatedAt: 'Nov 18, 2026',
@@ -793,6 +865,7 @@ export const SAMPLE_DOCUMENTS: PortalDocumentItem[] = [
   },
   {
     id: 'doc-3',
+    internId: 'int-101',
     title: 'Engineering Daily Report Structure Guide',
     category: 'Template',
     updatedAt: 'Nov 02, 2026',
@@ -805,6 +878,7 @@ export const SAMPLE_DOCUMENTS: PortalDocumentItem[] = [
   },
   {
     id: 'doc-4',
+    internId: 'int-101',
     title: 'Confidentiality & Acceptable Use Policy',
     category: 'Policy',
     updatedAt: 'Oct 26, 2026',
@@ -817,15 +891,20 @@ export const SAMPLE_DOCUMENTS: PortalDocumentItem[] = [
   },
   {
     id: 'doc-cert',
+    internId: 'int-101',
+    adminDocumentId: 'adoc-5',
     title: 'Internship Completion Certificate',
     category: 'Certificate',
     updatedAt: 'Pending Jan 15, 2027',
     fileType: 'PDF',
     fileSize: '—',
-    issuanceStatus: 'Not Yet Issued',
+    issuanceStatus: 'Pending Issue',
     acknowledgement: 'Pending Completion',
+    verificationCode: 'VRL-CERT-2026-101',
+    verificationStatus: 'Not Applicable',
     summary: 'Official certificate verifying successful completion of the 12-week VIRELEO engineering internship.',
-    availabilityNote: 'Not yet issued. Generated after Week 12 final evaluation sign-off.',
+    availabilityNote: 'Pending Admin issuance after final evaluation sign-off.',
+    history: [],
   },
 ];
 

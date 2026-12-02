@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { Download } from 'lucide-react';
 import { usePortalState } from '../../context/PortalStateContext';
+import { SAMPLE_WEEKLY_ATTENDANCE } from '../../data/samplePortalData';
 import { performanceService } from '../../services/performanceService';
-import { AdminDepartment } from '../../types/admin';
+import { AdminDepartment, AdminInternPerformanceRow } from '../../types/admin';
 import { PageHeader } from '../layout/PageHeader';
 
 interface PerformanceAnalyticsViewProps {
@@ -12,11 +13,81 @@ interface PerformanceAnalyticsViewProps {
 export const PerformanceAnalyticsView: React.FC<PerformanceAnalyticsViewProps> = ({
   onNavigateDashboard,
 }) => {
-  const { adminSettings, showToast } = usePortalState();
-  const allRows = useMemo(() => performanceService.getAdminPerformanceRows(), []);
+  const { adminInterns, internWeeklyTasks, attendanceSession, adminSettings, showToast } =
+    usePortalState();
+
+  const allRows = useMemo<AdminInternPerformanceRow[]>(() => {
+    const baselineByInternId = new Map(
+      performanceService
+        .getAdminPerformanceRows()
+        .map((row) => [row.internId ?? row.internName, row])
+    );
+
+    const completedTasks = internWeeklyTasks.filter((t) => t.internMarkedComplete).length;
+    const totalTasks = internWeeklyTasks.length;
+    const liveDanTaskPct =
+      17 + totalTasks > 0
+        ? Number((((17 + completedTasks) / (17 + totalTasks)) * 100).toFixed(1))
+        : 91.0;
+
+    const baseDaysPresent = Math.round(
+      SAMPLE_WEEKLY_ATTENDANCE.reduce((sum, w) => sum + w.daysPresent, 0)
+    );
+    const baseDaysScheduled = SAMPLE_WEEKLY_ATTENDANCE.reduce(
+      (sum, w) => sum + w.daysScheduled,
+      0
+    );
+    const liveExtra =
+      attendanceSession.clockState === 'clocked-in' ||
+      attendanceSession.clockState === 'clocked-out'
+        ? 1
+        : 0;
+    const liveDanAttPct = Number(
+      (((baseDaysPresent + liveExtra) / (baseDaysScheduled + liveExtra)) * 100).toFixed(1)
+    );
+
+    return adminInterns.map((intern) => {
+      const existing = baselineByInternId.get(intern.id);
+      if (existing) {
+        const isDaniel = intern.id === 'int-101';
+        return {
+          ...existing,
+          internId: intern.id,
+          internName: intern.name,
+          department: intern.department,
+          batch: intern.batch,
+          attendanceTrend: isDaniel ? liveDanAttPct : intern.attendanceRate,
+          taskCompletion: isDaniel ? liveDanTaskPct : existing.taskCompletion,
+          overallScore: intern.overallScore,
+        };
+      }
+      const base = Math.round(intern.overallScore);
+      return {
+        id: `perf-${intern.id}`,
+        internId: intern.id,
+        internName: intern.name,
+        department: intern.department,
+        batch: intern.batch,
+        attendanceTrend: intern.attendanceRate,
+        taskCompletion: Math.min(100, Math.max(50, base)),
+        punctuality: Math.min(100, Math.max(50, Math.round(intern.attendanceRate))),
+        submissionQuality: base,
+        technicalQuality: base,
+        communication: base,
+        consistency: base,
+        overallScore: intern.overallScore,
+      };
+    });
+  }, [adminInterns, attendanceSession.clockState, internWeeklyTasks]);
+
   const departmentTabs = useMemo(
-    () => ['All', ...adminSettings.departments],
-    [adminSettings.departments]
+    () => [
+      'All',
+      ...Array.from(
+        new Set([...adminSettings.departments, ...allRows.map((r) => r.department)])
+      ),
+    ],
+    [adminSettings.departments, allRows]
   );
 
   const [deptFilter, setDeptFilter] = useState<'All' | AdminDepartment | string>('All');
@@ -111,7 +182,7 @@ export const PerformanceAnalyticsView: React.FC<PerformanceAnalyticsViewProps> =
           <button
             type="button"
             onClick={handleExport}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B1530] hover:bg-[#111C36] text-white text-xs sm:text-sm font-medium cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0F1B38] hover:bg-[#1A2B52] text-white text-xs sm:text-sm font-medium cursor-pointer whitespace-nowrap transition-colors"
           >
             <Download className="w-4 h-4" />
             <span>Export Analytics (Demo)</span>
@@ -121,14 +192,14 @@ export const PerformanceAnalyticsView: React.FC<PerformanceAnalyticsViewProps> =
 
       {/* Filters */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap items-center p-1 bg-white rounded-lg border border-slate-200">
+        <div className="inline-flex flex-wrap max-w-full items-center p-1 bg-white rounded-lg border border-[#E2E6EE]">
           {departmentTabs.map((dept) => (
             <button
               key={dept}
               type="button"
               onClick={() => setDeptFilter(dept)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                deptFilter === dept ? 'bg-[#0B1530] text-white' : 'text-[#64748B] hover:text-[#0B1530]'
+                deptFilter === dept ? 'bg-[#0F1B38] text-white' : 'text-[#667085] hover:text-[#0F1728]'
               }`}
             >
               {dept === 'All' ? 'All Departments' : dept}
@@ -136,12 +207,12 @@ export const PerformanceAnalyticsView: React.FC<PerformanceAnalyticsViewProps> =
           ))}
         </div>
 
-        <div className="inline-flex items-center p-1 bg-white rounded-lg border border-slate-200">
+        <div className="inline-flex flex-wrap max-w-full items-center p-1 bg-white rounded-lg border border-[#E2E6EE]">
           <button
             type="button"
             onClick={() => setDateWindow('full-cohort')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
-              dateWindow === 'full-cohort' ? 'bg-[#2563EB] text-white' : 'text-[#64748B]'
+            className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer transition-colors whitespace-nowrap ${
+              dateWindow === 'full-cohort' ? 'bg-[#2554C7] text-white' : 'text-[#667085] hover:text-[#0F1728]'
             }`}
           >
             Full Cohort Term
@@ -149,8 +220,8 @@ export const PerformanceAnalyticsView: React.FC<PerformanceAnalyticsViewProps> =
           <button
             type="button"
             onClick={() => setDateWindow('last-30')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
-              dateWindow === 'last-30' ? 'bg-[#2563EB] text-white' : 'text-[#64748B]'
+            className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer transition-colors whitespace-nowrap ${
+              dateWindow === 'last-30' ? 'bg-[#2554C7] text-white' : 'text-[#667085] hover:text-[#0F1728]'
             }`}
           >
             Last 30 Days
@@ -160,11 +231,11 @@ export const PerformanceAnalyticsView: React.FC<PerformanceAnalyticsViewProps> =
 
       {/* Department & Batch Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <section className="lg:col-span-7 bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,21,48,0.04)]">
-          <h2 className="text-base font-semibold text-[#0B1530]">
+        <section className="lg:col-span-7 bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)]">
+          <h2 className="font-display text-base font-semibold text-[#0F1728]">
             Department Performance, Attendance &amp; Task Trends
           </h2>
-          <p className="text-xs text-[#64748B] mt-0.5 mb-5">
+          <p className="text-xs text-[#667085] mt-0.5 mb-5">
             {dateWindow === 'last-30' ? '30-day rolling snapshot' : 'Cohort cumulative averages'}
           </p>
 
@@ -172,59 +243,59 @@ export const PerformanceAnalyticsView: React.FC<PerformanceAnalyticsViewProps> =
             {deptAverages.map((d) => (
               <div key={d.department} className="space-y-1.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-[#0B1530]">{d.department}</span>
-                  <span className="font-mono tabular-nums text-[#64748B]">
+                  <span className="font-semibold text-[#0F1728]">{d.department}</span>
+                  <span className="font-mono tabular-nums text-[#667085]">
                     Score {d.avgScore.toFixed(1)} · Att {d.avgAttendance.toFixed(1)}% · Tasks{' '}
                     {d.avgTasks.toFixed(1)}%
                   </span>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
-                  <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-                    <div className="h-full bg-[#6D43E8]" style={{ width: `${d.avgScore}%` }} />
+                  <div className="h-2 bg-[#F3F5F9] rounded-full overflow-hidden">
+                    <div className="h-full bg-[#6D54CF]" style={{ width: `${d.avgScore}%` }} />
                   </div>
-                  <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-                    <div className="h-full bg-[#2563EB]" style={{ width: `${d.avgAttendance}%` }} />
+                  <div className="h-2 bg-[#F3F5F9] rounded-full overflow-hidden">
+                    <div className="h-full bg-[#2554C7]" style={{ width: `${d.avgAttendance}%` }} />
                   </div>
-                  <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-                    <div className="h-full bg-emerald-600" style={{ width: `${d.avgTasks}%` }} />
+                  <div className="h-2 bg-[#F3F5F9] rounded-full overflow-hidden">
+                    <div className="h-full bg-[#127A5A]" style={{ width: `${d.avgTasks}%` }} />
                   </div>
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="mt-5 pt-3 border-t border-slate-100 flex flex-wrap gap-4 text-[11px] text-[#64748B]">
+          <div className="mt-5 pt-3 border-t border-[#EEF1F6] flex flex-wrap gap-4 text-[11px] text-[#667085]">
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#6D43E8]" /> Performance Score
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#6D54CF]" /> Performance Score
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#2563EB]" /> Attendance Trend
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#2554C7]" /> Attendance Trend
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-emerald-600" /> Task Completion Trend
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#127A5A]" /> Task Completion Trend
             </span>
           </div>
         </section>
 
-        <section className="lg:col-span-5 bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,21,48,0.04)]">
-          <h2 className="text-base font-semibold text-[#0B1530]">Batch Performance</h2>
-          <p className="text-xs text-[#64748B] mt-0.5 mb-5">
+        <section className="lg:col-span-5 bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)]">
+          <h2 className="font-display text-base font-semibold text-[#0F1728]">Batch Performance</h2>
+          <p className="text-xs text-[#667085] mt-0.5 mb-5">
             Composite score comparison across active &amp; completed cohorts
           </p>
 
           <div className="space-y-4">
             {batchAverages.map((b) => (
-              <div key={b.batch} className="rounded-lg bg-[#F5F7FC] border border-slate-200/70 p-3.5">
+              <div key={b.batch} className="rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] p-3.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-mono font-semibold text-[#0B1530]">{b.batch}</span>
-                  <span className="font-mono font-semibold text-[#2563EB] tabular-nums">
+                  <span className="font-mono font-semibold text-[#0F1728]">{b.batch}</span>
+                  <span className="font-mono font-semibold text-[#2554C7] tabular-nums">
                     {b.avgScore.toFixed(1)} / 100
                   </span>
                 </div>
-                <div className="mt-2 w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                  <div className="h-full bg-[#2563EB]" style={{ width: `${b.avgScore}%` }} />
+                <div className="mt-2 w-full h-1.5 bg-[#E2E6EE] rounded-full overflow-hidden">
+                  <div className="h-full bg-[#2554C7]" style={{ width: `${b.avgScore}%` }} />
                 </div>
-                <p className="mt-1.5 text-[11px] text-[#64748B] tabular-nums">
+                <p className="mt-1.5 text-[11px] text-[#667085] tabular-nums">
                   {b.count} sample intern record{b.count === 1 ? '' : 's'}
                 </p>
               </div>
@@ -234,15 +305,15 @@ export const PerformanceAnalyticsView: React.FC<PerformanceAnalyticsViewProps> =
       </div>
 
       {/* Performance by Intern Table */}
-      <section className="bg-white rounded-xl border border-slate-200/90 shadow-[0_1px_2px_rgba(11,21,48,0.04)] overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-100">
-          <h2 className="text-base font-semibold text-[#0B1530]">Performance by Intern</h2>
+      <section className="bg-white rounded-xl border border-[#E2E6EE] shadow-[0_1px_2px_rgba(15,23,40,0.03)] overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#EEF1F6]">
+          <h2 className="font-display text-base font-semibold text-[#0F1728]">Performance by Intern</h2>
         </div>
         {rows.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-[#F5F7FC]/70 text-xs font-semibold text-[#64748B]">
+                <tr className="border-b border-[#E2E6EE] bg-[#F3F5F9]/80 text-xs font-semibold text-[#667085]">
                   <th className="py-3 px-5">Intern</th>
                   <th className="py-3 px-3 text-right">Att%</th>
                   <th className="py-3 px-3 text-right">Tasks%</th>
@@ -254,23 +325,23 @@ export const PerformanceAnalyticsView: React.FC<PerformanceAnalyticsViewProps> =
                   <th className="py-3 px-5 text-right">Overall</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-xs">
+              <tbody className="divide-y divide-[#EEF1F6] text-xs">
                 {rows.map((r) => (
-                  <tr key={r.id} className="hover:bg-[#F5F7FC]/50">
+                  <tr key={r.id} className="hover:bg-[#F7F8FA] transition-colors">
                     <td className="py-3 px-5">
-                      <div className="font-medium text-sm text-[#0B1530]">{r.internName}</div>
-                      <div className="text-[#64748B]">
-                        {r.department} · {r.batch}
+                      <div className="font-medium text-sm text-[#0F1728]">{r.internName}</div>
+                      <div className="text-[#667085]">
+                        {r.department} · <span className="font-mono">{r.batch}</span>
                       </div>
                     </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums">{r.attendanceTrend.toFixed(1)}%</td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums">{r.taskCompletion.toFixed(0)}%</td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums">{r.punctuality}</td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums">{r.submissionQuality}</td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums">{r.technicalQuality}</td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums">{r.communication}</td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums">{r.consistency}</td>
-                    <td className="py-3 px-5 text-right font-mono font-semibold text-[#6D43E8] tabular-nums">
+                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[#344054]">{r.attendanceTrend.toFixed(1)}%</td>
+                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[#344054]">{r.taskCompletion.toFixed(0)}%</td>
+                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[#344054]">{r.punctuality}</td>
+                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[#344054]">{r.submissionQuality}</td>
+                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[#344054]">{r.technicalQuality}</td>
+                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[#344054]">{r.communication}</td>
+                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[#344054]">{r.consistency}</td>
+                    <td className="py-3 px-5 text-right font-mono font-semibold text-[#6D54CF] tabular-nums">
                       {r.overallScore.toFixed(1)}
                     </td>
                   </tr>
@@ -279,7 +350,7 @@ export const PerformanceAnalyticsView: React.FC<PerformanceAnalyticsViewProps> =
             </table>
           </div>
         ) : (
-          <div className="p-8 text-center text-xs text-[#64748B]">
+          <div className="p-8 text-center text-xs text-[#667085]">
             No performance analytics records match &ldquo;{deptFilter}&rdquo;.
           </div>
         )}

@@ -18,6 +18,7 @@ export interface NavItem {
 }
 
 export interface InternProfile {
+  internId?: string;
   fullName: string;
   email: string;
   phone: string;
@@ -36,7 +37,7 @@ export interface InternProfile {
   startDate: string;
   endDate: string;
   workMode: string;
-  accountStatus: 'Active Cohort Member' | 'Onboarding' | 'Completed';
+  accountStatus: 'Active Cohort Member' | 'Onboarding' | 'Completed' | 'Deactivated';
   githubUrl: string;
   linkedinUrl: string;
 }
@@ -82,7 +83,7 @@ export interface LeaveRequestDemo {
   leaveType: 'Academic Exam' | 'Medical' | 'Personal';
   reason: string;
   submittedLabel: string;
-  status: 'Demo Pending Review';
+  status: 'Demo Pending Review' | 'Approved' | 'Rejected';
 }
 
 export interface AttendanceCorrectionDemo {
@@ -92,7 +93,7 @@ export interface AttendanceCorrectionDemo {
   requestedCheckOut: string;
   reason: string;
   submittedLabel: string;
-  status: 'Demo Pending Review';
+  status: 'Demo Pending Review' | 'Approved' | 'Rejected';
 }
 
 export type DailyReportStatus =
@@ -103,9 +104,19 @@ export type DailyReportStatus =
   | 'Needs Revision'
   | 'Rejected';
 
+export interface DailyReportVersionSnapshot {
+  version: string;
+  date: string;
+  summary: string;
+  reviewStatus?: DailyReportStatus;
+  reviewerFeedback?: string;
+}
+
 export interface DailyReportItem {
   id: string;
+  internId?: string;
   date: string;
+  isoDate?: string;
   weekNumber: number;
   title: string;
   assignedTask: string;
@@ -121,10 +132,13 @@ export interface DailyReportItem {
   additionalNotes: string;
   reviewStatus: DailyReportStatus;
   reviewerFeedback?: string;
+  version?: string;
+  previousVersions?: DailyReportVersionSnapshot[];
 }
 
 export interface WeeklyTaskItem {
   id: string;
+  packId?: string;
   dayOfWeek: 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday';
   title: string;
   track: string;
@@ -135,13 +149,15 @@ export interface WeeklyTaskItem {
   priority: 'High' | 'Medium' | 'Low';
   status: 'In Progress' | 'In Review' | 'Completed' | 'Scheduled';
   internMarkedComplete: boolean;
-  reviewerStatus: 'Pending Review' | 'Accepted' | 'Needs Revision' | 'Not Submitted';
+  reviewerStatus: 'Pending Review' | 'Accepted' | 'Needs Revision' | 'Rejected' | 'Not Submitted';
   estimatedHours: number;
   description: string;
   githubUrl: string;
   liveUrl: string;
   videoRequired: boolean;
   videoUrl: string;
+  linkedInRequired?: boolean;
+  linkedInProofUrl?: string;
 }
 
 export interface SubmissionVersionHistory {
@@ -154,6 +170,10 @@ export interface SubmissionVersionHistory {
 
 export interface SubmissionItem {
   id: string;
+  internId?: string;
+  sourceReportId?: string;
+  sourceWeeklyPackId?: string;
+  sourceAdminSubmissionId?: string;
   title: string;
   submissionType: 'Daily Report' | 'Weekly Deliverable';
   category: string;
@@ -166,6 +186,8 @@ export interface SubmissionItem {
   feedback: string;
   githubUrl: string;
   liveUrl: string;
+  fridayVideoUrl?: string;
+  linkedInProofUrl?: string;
   history: SubmissionVersionHistory[];
 }
 
@@ -214,15 +236,20 @@ export interface AnnouncementItem {
 
 export interface PortalDocumentItem {
   id: string;
+  internId?: string;
+  adminDocumentId?: string;
   title: string;
   category: 'Offer & Status' | 'Onboarding' | 'Policy' | 'Template' | 'Evaluation' | 'Certificate';
   updatedAt: string;
   fileType: string;
   fileSize: string;
-  issuanceStatus: 'Issued' | 'Not Yet Issued';
+  issuanceStatus: 'Issued' | 'Pending Issue' | 'Not Yet Issued' | 'Revoked';
   acknowledgement: 'Acknowledged' | 'Reference Only' | 'Action Required' | 'Pending Completion';
   summary: string;
   availabilityNote: string;
+  verificationCode?: string;
+  verificationStatus?: 'Active' | 'Suspended' | 'Not Applicable';
+  history?: { timestamp: string; actor: string; status: string; note: string }[];
 }
 
 export type NotificationCategory =
@@ -262,3 +289,4 @@ export interface LearningResourceItem {
   guideHighlights: string[];
   referencePath: string;
 }
+

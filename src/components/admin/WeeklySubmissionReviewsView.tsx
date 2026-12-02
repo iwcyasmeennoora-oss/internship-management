@@ -59,14 +59,43 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
         );
       }
     });
-    if (!active.githubUrl) missing.push('GitHub repository link missing');
-    if (!active.liveUrl) missing.push('Live project link missing');
-    if (!active.fridayVideoUrl) missing.push('Friday demo video link missing');
-    if (active.linkedInRequired && !active.linkedInProofUrl) {
+    const githubReq = active.githubRequired !== false;
+    const liveReq = active.liveRequired !== false;
+    const fridayReq = active.fridayDemoRequired !== false;
+    const linkedInReq = Boolean(active.linkedInRequired);
+
+    if (githubReq && !active.githubUrl) missing.push('GitHub repository link missing');
+    if (liveReq && !active.liveUrl) missing.push('Live project link missing');
+    if (fridayReq && !active.fridayVideoUrl) missing.push('Friday demo video link missing');
+    if (linkedInReq && !active.linkedInProofUrl) {
       missing.push('LinkedIn proof link missing (configured as required)');
     }
     return missing;
   }, [active]);
+
+  const handleToggleChecklistApproval = (day: string) => {
+    if (!active) return;
+    const targetRow = active.checklist.find((c) => c.day === day);
+    if (!targetRow) return;
+    if (!targetRow.completed && !targetRow.approved) {
+      showToast(
+        'error',
+        `Cannot approve ${day}: intern has not marked this task complete yet.`
+      );
+      return;
+    }
+    const nextApproved = !targetRow.approved;
+    onUpdateSubmission({
+      ...active,
+      checklist: active.checklist.map((c) =>
+        c.day === day ? { ...c, approved: nextApproved } : c
+      ),
+    });
+    showToast(
+      'info',
+      `${day} checklist item ${nextApproved ? 'approved' : 'unapproved'} for ${active.internName}.`
+    );
+  };
 
   const applyDecision = (
     item: AdminWeeklySubmissionItem,
@@ -81,6 +110,7 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
           date: '2026-12-01',
           reviewer: 'Elena Rostova (Admin)',
           status: nextStatus,
+          version: item.version ?? 'v1.0',
           comment:
             trimmed ||
             (nextStatus === 'Accepted'
@@ -99,6 +129,14 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
 
   const handleDecision = (nextStatus: 'Accepted' | 'Needs Revision' | 'Rejected') => {
     if (!active) return;
+
+    if (nextStatus === 'Accepted' && missingMandatoryItems.length > 0) {
+      const msg = `Cannot accept Week ${active.weekNumber}: ${missingMandatoryItems.length} mandatory requirement${missingMandatoryItems.length === 1 ? ' is' : 's are'} incomplete or unapproved.`;
+      setReasonError(msg);
+      showToast('error', msg);
+      return;
+    }
+
     const trimmed = reason.trim();
     if ((nextStatus === 'Needs Revision' || nextStatus === 'Rejected') && trimmed.length < 10) {
       setReasonError(
@@ -135,7 +173,7 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
 
       <DemoNoticeBanner message="Weekly submission approvals, revision requests, and rejections validate locally and persist to browser demonstration state." />
 
-      <div className="inline-flex flex-wrap items-center p-1 bg-white rounded-lg border border-slate-200">
+      <div className="inline-flex flex-wrap max-w-full items-center p-1 bg-white rounded-lg border border-[#E2E6EE]">
         {(['All', 'Pending Review', 'Needs Revision', 'Accepted', 'Rejected'] as StatusFilter[]).map(
           (tab) => (
             <button
@@ -143,7 +181,7 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
               type="button"
               onClick={() => setFilter(tab)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                filter === tab ? 'bg-[#0B1530] text-white' : 'text-[#64748B] hover:text-[#0B1530]'
+                filter === tab ? 'bg-[#0F1B38] text-white' : 'text-[#667085] hover:text-[#0F1728]'
               }`}
             >
               {tab}
@@ -155,7 +193,7 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
       {filtered.length > 0 ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Queue */}
-          <div className="lg:col-span-4 bg-white rounded-xl border border-slate-200/90 shadow-[0_1px_2px_rgba(11,21,48,0.04)] divide-y divide-slate-100 overflow-hidden">
+          <div className="lg:col-span-4 bg-white rounded-xl border border-[#E2E6EE] shadow-[0_1px_2px_rgba(15,23,40,0.03)] divide-y divide-[#EEF1F6] overflow-hidden">
             {filtered.map((item) => {
               const isSelected = item.id === active?.id;
               return (
@@ -168,16 +206,18 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
                     setReasonError(null);
                   }}
                   className={`w-full p-4 text-left transition-colors cursor-pointer ${
-                    isSelected ? 'bg-[#6D43E8]/[0.05]' : 'hover:bg-[#F5F7FC]/70'
+                    isSelected ? 'bg-[#6D54CF]/[0.06]' : 'hover:bg-[#F7F8FA]'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2 text-xs text-[#64748B] tabular-nums">
+                  <div className="flex items-center justify-between gap-2 text-xs text-[#667085] font-mono tabular-nums">
                     <span>Week {item.weekNumber}</span>
                     <StatusText label={item.status} tone={STATUS_TONE[item.status]} />
                   </div>
-                  <h2 className="text-sm font-semibold text-[#0B1530] mt-1">{item.internName}</h2>
-                  <p className="text-xs text-[#64748B] mt-0.5">
-                    {item.department} · {item.batch}
+                  <h2 className="font-display text-sm font-semibold text-[#0F1728] mt-1">
+                    {item.internName}
+                  </h2>
+                  <p className="text-xs text-[#667085] mt-0.5">
+                    {item.department} · <span className="font-mono">{item.batch}</span>
                   </p>
                 </button>
               );
@@ -186,17 +226,17 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
 
           {/* Detail Inspection */}
           {active && (
-            <section className="lg:col-span-8 bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,21,48,0.04)] space-y-5">
-              <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+            <section className="lg:col-span-8 bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)] space-y-5">
+              <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#EEF1F6]">
                 <div>
-                  <div className="text-xs text-[#64748B] tabular-nums">
-                    Week {active.weekNumber} Submission · {active.submittedAt}
+                  <div className="text-xs text-[#667085] font-mono tabular-nums">
+                    Week {active.weekNumber} Submission · {active.version ?? 'v1.0'} · {active.submittedAt}
                   </div>
-                  <h2 className="text-lg font-semibold text-[#0B1530] mt-0.5">
+                  <h2 className="font-display text-lg font-semibold text-[#0F1728] mt-0.5">
                     {active.internName}
                   </h2>
-                  <p className="text-xs text-[#64748B]">
-                    {active.department} · {active.batch}
+                  <p className="text-xs text-[#667085]">
+                    {active.department} · <span className="font-mono">{active.batch}</span>
                   </p>
                 </div>
                 <StatusText label={active.status} tone={STATUS_TONE[active.status]} />
@@ -204,16 +244,16 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
 
               {/* Missing Mandatory Alert */}
               {missingMandatoryItems.length > 0 && (
-                <div className="rounded-lg bg-amber-50 border border-amber-200 p-4 text-xs">
-                  <div className="font-semibold text-amber-900 flex items-center gap-1.5">
-                    <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
+                <div className="rounded-lg bg-[#B46914]/[0.08] border border-[#B46914]/25 p-4 text-xs">
+                  <div className="font-semibold text-[#9C5B11] flex items-center gap-1.5">
+                    <AlertCircle className="w-4 h-4 text-[#B46914] shrink-0" />
                     <span>
-                      Missing or Unapproved Mandatory Items ({missingMandatoryItems.length})
+                      Accept Blocked — Missing or Unapproved Mandatory Items ({missingMandatoryItems.length})
                     </span>
                   </div>
-                  <ul className="mt-2 space-y-1 text-amber-800 list-disc pl-5">
-                    {missingMandatoryItems.map((msg, idx) => (
-                      <li key={idx}>{msg}</li>
+                  <ul className="mt-2 space-y-1 text-[#9C5B11] list-disc pl-5">
+                    {missingMandatoryItems.map((msg) => (
+                      <li key={msg}>{msg}</li>
                     ))}
                   </ul>
                 </div>
@@ -221,25 +261,27 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
 
               {/* Monday-Friday Checklist */}
               <div>
-                <h3 className="text-xs font-semibold text-[#64748B] mb-2">
-                  Monday–Friday Checklist
+                <h3 className="text-xs font-semibold text-[#667085] mb-2">
+                  Monday–Friday Checklist (Toggle Reviewer Approval per Row)
                 </h3>
-                <div className="divide-y divide-slate-100 border border-slate-200/80 rounded-lg">
+                <div className="divide-y divide-[#EEF1F6] border border-[#E2E6EE] rounded-lg">
                   {active.checklist.map((row) => (
                     <div
                       key={row.day}
                       className="p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs"
                     >
                       <div>
-                        <span className="font-semibold text-[#0B1530]">{row.day}: </span>
-                        <span className="text-[#0B1530]">{row.taskTitle}</span>
-                        {row.mandatory && (
-                          <span className="ml-2 text-[11px] font-medium text-[#6D43E8]">
-                            Mandatory
-                          </span>
-                        )}
+                        <span className="font-semibold text-[#0F1728]">{row.day}: </span>
+                        <span className="text-[#344054]">{row.taskTitle}</span>
+                        <span
+                          className={`ml-2 text-[11px] font-medium ${
+                            row.mandatory ? 'text-[#6D54CF]' : 'text-[#8A94A6]'
+                          }`}
+                        >
+                          {row.mandatory ? 'Mandatory' : 'Optional'}
+                        </span>
                       </div>
-                      <div className="flex items-center gap-3 shrink-0">
+                      <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                         <StatusText
                           label={row.completed ? 'Intern Complete' : 'Incomplete'}
                           tone={row.completed ? 'info' : 'danger'}
@@ -248,6 +290,25 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
                           label={row.approved ? 'Approved' : 'Not Approved'}
                           tone={row.approved ? 'success' : 'warning'}
                         />
+                        <button
+                          type="button"
+                          onClick={() => handleToggleChecklistApproval(row.day)}
+                          disabled={!row.completed && !row.approved}
+                          title={
+                            !row.completed && !row.approved
+                              ? 'Intern must mark task complete first'
+                              : row.approved
+                                ? 'Unapprove checklist row'
+                                : 'Approve checklist row'
+                          }
+                          className={`px-2.5 py-1 rounded-md border text-[11px] font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap ${
+                            row.approved
+                              ? 'bg-[#127A5A]/[0.07] border-[#127A5A]/22 text-[#127A5A] hover:bg-[#127A5A]/[0.12]'
+                              : 'bg-white border-[#E2E6EE] text-[#0F1728] hover:bg-[#F7F8FA]'
+                          }`}
+                        >
+                          {row.approved ? 'Unapprove' : 'Approve Row'}
+                        </button>
                       </div>
                     </div>
                   ))}
@@ -256,8 +317,8 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
 
               {/* Required Links */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="rounded-lg bg-[#F5F7FC] border border-slate-200/70 p-3">
-                  <div className="text-[#64748B] flex items-center gap-1.5">
+                <div className="rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] p-3">
+                  <div className="text-[#667085] flex items-center gap-1.5">
                     <Github className="w-3.5 h-3.5" />
                     <span>GitHub Repository</span>
                   </div>
@@ -266,19 +327,19 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
                       href={active.githubUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-1 text-[#2563EB] hover:underline inline-flex items-center gap-1 break-all"
+                      className="mt-1 text-[#2554C7] hover:text-[#1D44A6] hover:underline inline-flex items-center gap-1 break-all"
                     >
                       <span>{active.githubUrl}</span>
                       <ExternalLink className="w-3 h-3 shrink-0" />
                     </a>
                   ) : (
-                    <p className="mt-1 text-rose-700 font-medium">Missing GitHub link</p>
+                    <p className="mt-1 text-[#B43232] font-medium">Missing GitHub link</p>
                   )}
                 </div>
 
-                <div className="rounded-lg bg-[#F5F7FC] border border-slate-200/70 p-3">
-                  <div className="text-[#64748B] flex items-center gap-1.5">
-                    <Globe className="w-3.5 h-3.5 text-[#2563EB]" />
+                <div className="rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] p-3">
+                  <div className="text-[#667085] flex items-center gap-1.5">
+                    <Globe className="w-3.5 h-3.5 text-[#2554C7]" />
                     <span>Live Project Link</span>
                   </div>
                   {active.liveUrl ? (
@@ -286,19 +347,19 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
                       href={active.liveUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-1 text-[#2563EB] hover:underline inline-flex items-center gap-1 break-all"
+                      className="mt-1 text-[#2554C7] hover:text-[#1D44A6] hover:underline inline-flex items-center gap-1 break-all"
                     >
                       <span>{active.liveUrl}</span>
                       <ExternalLink className="w-3 h-3 shrink-0" />
                     </a>
                   ) : (
-                    <p className="mt-1 text-rose-700 font-medium">Missing Live link</p>
+                    <p className="mt-1 text-[#B43232] font-medium">Missing Live link</p>
                   )}
                 </div>
 
-                <div className="rounded-lg bg-[#F5F7FC] border border-slate-200/70 p-3">
-                  <div className="text-[#64748B] flex items-center gap-1.5">
-                    <Video className="w-3.5 h-3.5 text-[#6D43E8]" />
+                <div className="rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] p-3">
+                  <div className="text-[#667085] flex items-center gap-1.5">
+                    <Video className="w-3.5 h-3.5 text-[#6D54CF]" />
                     <span>Friday Video Link</span>
                   </div>
                   {active.fridayVideoUrl ? (
@@ -306,20 +367,20 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
                       href={active.fridayVideoUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-1 text-[#2563EB] hover:underline inline-flex items-center gap-1 break-all"
+                      className="mt-1 text-[#2554C7] hover:text-[#1D44A6] hover:underline inline-flex items-center gap-1 break-all"
                     >
                       <span>{active.fridayVideoUrl}</span>
                       <ExternalLink className="w-3 h-3 shrink-0" />
                     </a>
                   ) : (
-                    <p className="mt-1 text-rose-700 font-medium">Missing Friday Video link</p>
+                    <p className="mt-1 text-[#B43232] font-medium">Missing Friday Video link</p>
                   )}
                 </div>
 
                 {active.linkedInRequired && (
-                  <div className="rounded-lg bg-[#F5F7FC] border border-slate-200/70 p-3">
-                    <div className="text-[#64748B] flex items-center gap-1.5">
-                      <Linkedin className="w-3.5 h-3.5 text-[#2563EB]" />
+                  <div className="rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] p-3">
+                    <div className="text-[#667085] flex items-center gap-1.5">
+                      <Linkedin className="w-3.5 h-3.5 text-[#2554C7]" />
                       <span>LinkedIn Proof (Required)</span>
                     </div>
                     {active.linkedInProofUrl ? (
@@ -327,13 +388,13 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
                         href={active.linkedInProofUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-1 text-[#2563EB] hover:underline inline-flex items-center gap-1 break-all"
+                        className="mt-1 text-[#2554C7] hover:text-[#1D44A6] hover:underline inline-flex items-center gap-1 break-all"
                       >
                         <span>{active.linkedInProofUrl}</span>
                         <ExternalLink className="w-3 h-3 shrink-0" />
                       </a>
                     ) : (
-                      <p className="mt-1 text-rose-700 font-medium">Missing LinkedIn proof</p>
+                      <p className="mt-1 text-[#B43232] font-medium">Missing LinkedIn proof</p>
                     )}
                   </div>
                 )}
@@ -342,17 +403,20 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
               {/* Feedback History */}
               {active.feedbackHistory.length > 0 && (
                 <div>
-                  <h3 className="text-xs font-semibold text-[#64748B] mb-2">Feedback History</h3>
+                  <h3 className="text-xs font-semibold text-[#667085] mb-2">Feedback History</h3>
                   <div className="space-y-2">
                     {active.feedbackHistory.map((fb, idx) => (
-                      <div key={idx} className="rounded-lg border border-slate-200/80 p-3 text-xs">
-                        <div className="flex justify-between font-medium text-[#0B1530] tabular-nums">
+                      <div
+                        key={`${active.id}-fb-${fb.date}-${idx}`}
+                        className="rounded-lg border border-[#E2E6EE] p-3 text-xs"
+                      >
+                        <div className="flex flex-wrap justify-between gap-2 font-medium text-[#0F1728] tabular-nums">
                           <span>
                             {fb.reviewer} · {fb.status}
                           </span>
-                          <span className="text-[#64748B]">{fb.date}</span>
+                          <span className="font-mono text-[#667085]">{fb.date}</span>
                         </div>
-                        <p className="text-[#64748B] mt-1">{fb.comment}</p>
+                        <p className="text-[#344054] mt-1">{fb.comment}</p>
                       </div>
                     ))}
                   </div>
@@ -360,8 +424,8 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
               )}
 
               {/* Actions */}
-              <div className="pt-4 border-t border-slate-100 space-y-3">
-                <label htmlFor="wsub-reason" className="block text-xs font-semibold text-[#0B1530]">
+              <div className="pt-4 border-t border-[#EEF1F6] space-y-3">
+                <label htmlFor="wsub-reason" className="block text-xs font-semibold text-[#0F1728]">
                   Reviewer Comment / Reason (Min 10 chars for Request Revision &amp; Reject)
                 </label>
                 <textarea
@@ -373,23 +437,26 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
                     setReasonError(null);
                   }}
                   placeholder="Provide feedback or cite missing checklist items..."
-                  className="w-full p-2.5 text-xs rounded-lg border border-slate-200 text-[#0B1530]"
+                  className="w-full p-2.5 text-xs rounded-lg border border-[#E2E6EE] bg-white text-[#0F1728] placeholder:text-[#8A94A6] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12 transition-colors"
                 />
-                {reasonError && <p className="text-xs text-rose-700 font-medium">{reasonError}</p>}
+                {reasonError && <p className="text-xs text-[#B43232] font-medium">{reasonError}</p>}
 
-                <div className="flex flex-wrap gap-2.5">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
+                    disabled={missingMandatoryItems.length > 0}
                     onClick={() => handleDecision('Accepted')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#127A5A] hover:bg-[#0E6449] disabled:bg-[#E2E6EE] disabled:text-[#8A94A6] disabled:cursor-not-allowed text-white text-xs font-medium cursor-pointer transition-colors whitespace-nowrap"
                   >
                     <Check className="w-3.5 h-3.5" />
-                    <span>Accept</span>
+                    <span>
+                      {missingMandatoryItems.length > 0 ? 'Accept Blocked' : 'Accept'}
+                    </span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDecision('Needs Revision')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#B46914] hover:bg-[#9C5B11] text-white text-xs font-medium cursor-pointer transition-colors whitespace-nowrap"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Request Revision</span>
@@ -397,18 +464,23 @@ export const WeeklySubmissionReviewsView: React.FC<WeeklySubmissionReviewsViewPr
                   <button
                     type="button"
                     onClick={() => handleDecision('Rejected')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#C23B3B] hover:bg-[#A62E2E] text-white text-xs font-medium cursor-pointer transition-colors whitespace-nowrap"
                   >
                     <XCircle className="w-3.5 h-3.5" />
                     <span>Reject</span>
                   </button>
                 </div>
+                {missingMandatoryItems.length > 0 && (
+                  <p className="text-[11px] text-[#9C5B11]">
+                    Approve all completed mandatory rows and ensure required links are attached before accepting.
+                  </p>
+                )}
               </div>
             </section>
           )}
         </div>
       ) : (
-        <section className="bg-white rounded-xl border border-slate-200/90 p-10 text-center text-xs text-[#64748B]">
+        <section className="bg-white rounded-xl border border-[#E2E6EE] p-10 text-center text-xs text-[#667085] shadow-[0_1px_2px_rgba(15,23,40,0.03)]">
           No weekly submissions match this filter.
         </section>
       )}

@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { Edit3, ExternalLink, FilePlus2, Github, Globe, X } from 'lucide-react';
+import { Edit3, ExternalLink, FilePlus2, Github, Globe, History, X } from 'lucide-react';
 import { usePortalState } from '../../context/PortalStateContext';
 import { DailyReportItem, DailyReportStatus } from '../../types/portal';
-import { isValidHttpUrl } from '../../utils/validation';
+import { isValidHttpUrl, toIsoDateString } from '../../utils/validation';
 import { DemoNoticeBanner } from '../common/DemoNoticeBanner';
 import { StatusText, StatusTone } from '../common/StatusText';
 import { PageHeader } from '../layout/PageHeader';
@@ -33,7 +33,8 @@ const FILTER_TABS: ReportStatusFilter[] = [
 ];
 
 export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDashboard }) => {
-  const { internDailyReports, saveInternDailyReport, showToast } = usePortalState();
+  const { internDailyReports, saveInternDailyReport, isAccountDeactivated, showToast } =
+    usePortalState();
 
   const [statusFilter, setStatusFilter] = useState<ReportStatusFilter>('All');
   const [selectedId, setSelectedId] = useState<string>(internDailyReports[0]?.id ?? '');
@@ -80,6 +81,10 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
   };
 
   const handleOpenNewComposer = () => {
+    if (isAccountDeactivated) {
+      showToast('error', 'Account is deactivated. Reactivate in Admin to compose reports.');
+      return;
+    }
     if (composerOpen) {
       setComposerOpen(false);
       resetFormFields();
@@ -90,8 +95,12 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
   };
 
   const handleEditReport = (rep: DailyReportItem) => {
+    if (isAccountDeactivated) {
+      showToast('error', 'Account is deactivated. Editing is disabled.');
+      return;
+    }
     setEditingReportId(rep.id);
-    setReportDate(rep.date.includes('-') ? rep.date : '2026-12-01');
+    setReportDate(toIsoDateString(rep.isoDate ?? rep.date, '2026-12-01'));
     setAssignedTask(rep.assignedTask);
     setWorkCompleted(rep.summary);
     setWorkInProgress(rep.workInProgress);
@@ -107,7 +116,7 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
   };
 
   const handleCreateOrUpdateReport = (targetStatus: 'Draft' | 'Submitted') => {
-    if (isSaving) return;
+    if (isSaving || isAccountDeactivated) return;
 
     if (!reportDate) {
       const msg = 'Please select a Report Date.';
@@ -149,7 +158,7 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
     const duplicateSameDateTask = internDailyReports.some(
       (r) =>
         r.id !== editingReportId &&
-        r.date === reportDate &&
+        toIsoDateString(r.isoDate ?? r.date) === reportDate &&
         r.assignedTask.trim().toLowerCase() === assignedTask.trim().toLowerCase()
     );
     if (duplicateSameDateTask) {
@@ -162,10 +171,19 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
     setIsSaving(true);
     setFormError(null);
 
+    const existingReport = editingReportId
+      ? internDailyReports.find((r) => r.id === editingReportId)
+      : undefined;
+
     const newItem: DailyReportItem = {
       id: editingReportId ?? `rep-demo-${Date.now()}`,
+      internId: existingReport?.internId ?? 'int-101',
       date: reportDate,
-      weekNumber: 6,
+      isoDate: reportDate,
+      weekNumber: existingReport?.weekNumber ?? 6,
+      version: existingReport?.version ?? 'v1.0',
+      previousVersions: existingReport?.previousVersions ?? [],
+      reviewerFeedback: existingReport?.reviewerFeedback,
       title: assignedTask.trim(),
       assignedTask: assignedTask.trim(),
       summary: workCompleted.trim(),
@@ -193,7 +211,7 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
     showToast(
       'success',
       targetStatus === 'Submitted'
-        ? 'Daily report submitted in demo state and queued in Admin Daily Report Reviews.'
+        ? 'Daily report submitted in demo state and synced with Admin Daily Report Reviews.'
         : 'Daily report draft saved in local browser storage.'
     );
     window.setTimeout(() => setIsSaving(false), 350);
@@ -209,8 +227,9 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
         actions={
           <button
             type="button"
+            disabled={isAccountDeactivated}
             onClick={handleOpenNewComposer}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1d4ed8] text-white text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#2554C7] hover:bg-[#1D44A6] disabled:bg-[#E2E6EE] disabled:text-[#667085] text-white text-xs sm:text-sm font-medium transition-colors cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
           >
             {composerOpen ? (
               <>
@@ -230,15 +249,15 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
       <DemoNoticeBanner message="Daily report drafts and submissions persist locally in browser demo storage. Submitted reports appear in Admin Daily Report Reviews for demonstration." />
 
       {composerOpen && (
-        <section className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,21,48,0.04)]">
-          <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
+        <section className="bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)]">
+          <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#EEF1F6]">
             <div>
-              <h2 className="text-base font-semibold text-[#0B1530]">
+              <h2 className="font-display text-base font-semibold text-[#0F1728]">
                 {editingReportId
                   ? 'Update Daily Report (Demo)'
                   : 'Daily Engineering Report Composer (Demo)'}
               </h2>
-              <p className="text-xs text-[#64748B] mt-0.5">
+              <p className="text-xs text-[#667085] mt-0.5">
                 Fill out daily task outcomes, valid URLs, and evidence notes before saving or submitting
               </p>
             </div>
@@ -246,7 +265,7 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
 
           <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="dr-date" className="block text-xs font-medium text-[#0B1530] mb-1">
+              <label htmlFor="dr-date" className="block text-xs font-medium text-[#0F1728] mb-1">
                 Report Date *
               </label>
               <input
@@ -257,12 +276,12 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
                   setReportDate(e.target.value);
                   setFormError(null);
                 }}
-                className="w-full h-9 px-3 text-sm rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
+                className="w-full h-9 px-3 text-sm rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
               />
             </div>
 
             <div>
-              <label htmlFor="dr-task" className="block text-xs font-medium text-[#0B1530] mb-1">
+              <label htmlFor="dr-task" className="block text-xs font-medium text-[#0F1728] mb-1">
                 Assigned Task *
               </label>
               <input
@@ -274,12 +293,12 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
                   setFormError(null);
                 }}
                 placeholder="e.g., Implement Attendance Calendar & Correction Form"
-                className="w-full h-9 px-3 text-sm rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
+                className="w-full h-9 px-3 text-sm rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
               />
             </div>
 
             <div className="md:col-span-2">
-              <label htmlFor="dr-completed" className="block text-xs font-medium text-[#0B1530] mb-1">
+              <label htmlFor="dr-completed" className="block text-xs font-medium text-[#0F1728] mb-1">
                 Work Completed (min. 15 characters) *
               </label>
               <textarea
@@ -291,12 +310,12 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
                   setFormError(null);
                 }}
                 placeholder="Summarize completed deliverables and pull requests..."
-                className="w-full p-3 text-sm rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
+                className="w-full p-3 text-sm rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
               />
             </div>
 
             <div>
-              <label htmlFor="dr-wip" className="block text-xs font-medium text-[#0B1530] mb-1">
+              <label htmlFor="dr-wip" className="block text-xs font-medium text-[#0F1728] mb-1">
                 Work In Progress
               </label>
               <input
@@ -305,12 +324,12 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
                 value={workInProgress}
                 onChange={(e) => setWorkInProgress(e.target.value)}
                 placeholder="Ongoing implementation items..."
-                className="w-full h-9 px-3 text-sm rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
+                className="w-full h-9 px-3 text-sm rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
               />
             </div>
 
             <div>
-              <label htmlFor="dr-skills" className="block text-xs font-medium text-[#0B1530] mb-1">
+              <label htmlFor="dr-skills" className="block text-xs font-medium text-[#0F1728] mb-1">
                 Skills Learned (comma-separated)
               </label>
               <input
@@ -319,12 +338,12 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
                 value={skillsLearned}
                 onChange={(e) => setSkillsLearned(e.target.value)}
                 placeholder="e.g., TypeScript Unions, WCAG Contrast"
-                className="w-full h-9 px-3 text-sm rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
+                className="w-full h-9 px-3 text-sm rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
               />
             </div>
 
             <div>
-              <label htmlFor="dr-blockers" className="block text-xs font-medium text-[#0B1530] mb-1">
+              <label htmlFor="dr-blockers" className="block text-xs font-medium text-[#0F1728] mb-1">
                 Challenges or Blockers
               </label>
               <input
@@ -333,12 +352,12 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
                 value={blockers}
                 onChange={(e) => setBlockers(e.target.value)}
                 placeholder="Any dependencies or technical blockers..."
-                className="w-full h-9 px-3 text-sm rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
+                className="w-full h-9 px-3 text-sm rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
               />
             </div>
 
             <div>
-              <label htmlFor="dr-next" className="block text-xs font-medium text-[#0B1530] mb-1">
+              <label htmlFor="dr-next" className="block text-xs font-medium text-[#0F1728] mb-1">
                 Next Steps
               </label>
               <input
@@ -347,12 +366,12 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
                 value={nextSteps}
                 onChange={(e) => setNextSteps(e.target.value)}
                 placeholder="Planned focus for next workday..."
-                className="w-full h-9 px-3 text-sm rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
+                className="w-full h-9 px-3 text-sm rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
               />
             </div>
 
             <div>
-              <label htmlFor="dr-github" className="block text-xs font-medium text-[#0B1530] mb-1">
+              <label htmlFor="dr-github" className="block text-xs font-medium text-[#0F1728] mb-1">
                 GitHub URL
               </label>
               <input
@@ -364,12 +383,12 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
                   setFormError(null);
                 }}
                 placeholder="https://github.com/..."
-                className="w-full h-9 px-3 text-sm rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
+                className="w-full h-9 px-3 text-sm rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
               />
             </div>
 
             <div>
-              <label htmlFor="dr-live" className="block text-xs font-medium text-[#0B1530] mb-1">
+              <label htmlFor="dr-live" className="block text-xs font-medium text-[#0F1728] mb-1">
                 Live Project URL
               </label>
               <input
@@ -381,12 +400,12 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
                   setFormError(null);
                 }}
                 placeholder="https://preview..."
-                className="w-full h-9 px-3 text-sm rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
+                className="w-full h-9 px-3 text-sm rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
               />
             </div>
 
             <div>
-              <label htmlFor="dr-evidence" className="block text-xs font-medium text-[#0B1530] mb-1">
+              <label htmlFor="dr-evidence" className="block text-xs font-medium text-[#0F1728] mb-1">
                 Evidence Section
               </label>
               <input
@@ -398,12 +417,12 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
                   setFormError(null);
                 }}
                 placeholder="Screenshot notes, test run, or PR check summary..."
-                className="w-full h-9 px-3 text-sm rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
+                className="w-full h-9 px-3 text-sm rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
               />
             </div>
 
             <div>
-              <label htmlFor="dr-notes" className="block text-xs font-medium text-[#0B1530] mb-1">
+              <label htmlFor="dr-notes" className="block text-xs font-medium text-[#0F1728] mb-1">
                 Additional Notes
               </label>
               <input
@@ -412,19 +431,19 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
                 value={additionalNotes}
                 onChange={(e) => setAdditionalNotes(e.target.value)}
                 placeholder="Optional context for mentor review..."
-                className="w-full h-9 px-3 text-sm rounded-lg border border-slate-200 text-[#0B1530] focus:outline-none focus:border-[#2563EB]"
+                className="w-full h-9 px-3 text-sm rounded-lg border border-[#E2E6EE] text-[#0F1728] focus:outline-none focus:border-[#2554C7] focus:ring-2 focus:ring-[#2554C7]/12"
               />
             </div>
           </div>
 
-          {formError && <p className="mt-3 text-xs text-rose-700 font-medium">{formError}</p>}
+          {formError && <p className="mt-3 text-xs text-[#B43232] font-medium">{formError}</p>}
 
-          <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap justify-end gap-3">
+          <div className="mt-5 pt-4 border-t border-[#EEF1F6] flex flex-wrap justify-end gap-3">
             <button
               type="button"
               onClick={() => handleCreateOrUpdateReport('Draft')}
               disabled={isSaving}
-              className="px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50 text-xs font-medium text-[#0B1530] cursor-pointer"
+              className="px-4 py-2 rounded-lg border border-[#E2E6EE] bg-white hover:bg-[#F7F8FA] disabled:opacity-50 text-xs font-medium text-[#0F1728] cursor-pointer"
             >
               Save Local Draft (Demo)
             </button>
@@ -432,7 +451,7 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
               type="button"
               onClick={() => handleCreateOrUpdateReport('Submitted')}
               disabled={isSaving}
-              className="px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1d4ed8] disabled:opacity-50 text-white text-xs font-medium cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-[#2554C7] hover:bg-[#1D44A6] disabled:opacity-50 text-white text-xs font-medium cursor-pointer"
             >
               Submit Daily Report (Demo)
             </button>
@@ -442,7 +461,7 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
 
       {/* Status Filter Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap items-center p-1 bg-white rounded-lg border border-slate-200">
+        <div className="inline-flex flex-wrap items-center p-1 bg-white rounded-lg border border-[#E2E6EE]">
           {FILTER_TABS.map((tab) => (
             <button
               key={tab}
@@ -450,15 +469,15 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
               onClick={() => setStatusFilter(tab)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                 statusFilter === tab
-                  ? 'bg-[#0B1530] text-white'
-                  : 'text-[#64748B] hover:text-[#0B1530]'
+                  ? 'bg-[#0F1B38] text-white'
+                  : 'text-[#667085] hover:text-[#0F1728]'
               }`}
             >
               {tab}
             </button>
           ))}
         </div>
-        <span className="text-xs text-[#64748B] tabular-nums">
+        <span className="text-xs text-[#667085] font-mono tabular-nums">
           {filteredReports.length} report{filteredReports.length === 1 ? '' : 's'} shown
         </span>
       </div>
@@ -466,7 +485,7 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
       {/* Master-Detail Split */}
       {filteredReports.length > 0 ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200/90 shadow-[0_1px_2px_rgba(11,21,48,0.04)] divide-y divide-slate-100 overflow-hidden">
+          <div className="lg:col-span-5 bg-white rounded-xl border border-[#E2E6EE] shadow-[0_1px_2px_rgba(15,23,40,0.03)] divide-y divide-[#EEF1F6] overflow-hidden">
             {filteredReports.map((report) => {
               const isSelected = activeReport?.id === report.id;
               return (
@@ -475,10 +494,10 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
                   type="button"
                   onClick={() => setSelectedId(report.id)}
                   className={`w-full p-4 sm:p-5 text-left transition-colors cursor-pointer ${
-                    isSelected ? 'bg-[#2563EB]/[0.05]' : 'hover:bg-[#F5F7FC]/70'
+                    isSelected ? 'bg-[#2554C7]/[0.05]' : 'hover:bg-[#F7F8FA]'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2 text-xs text-[#64748B] tabular-nums">
+                  <div className="flex items-center justify-between gap-2 text-xs text-[#667085] tabular-nums">
                     <span>
                       Week {report.weekNumber} · {report.date}
                     </span>
@@ -487,8 +506,8 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
                       tone={STATUS_TONE[report.reviewStatus]}
                     />
                   </div>
-                  <h2 className="text-sm font-semibold text-[#0B1530] mt-1.5">{report.title}</h2>
-                  <p className="text-xs text-[#64748B] mt-1 line-clamp-2 leading-relaxed">
+                  <h2 className="text-sm font-semibold text-[#0F1728] mt-1.5">{report.title}</h2>
+                  <p className="text-xs text-[#667085] mt-1 line-clamp-2 leading-relaxed">
                     {report.summary}
                   </p>
                 </button>
@@ -497,30 +516,37 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
           </div>
 
           {activeReport && (
-            <section className="lg:col-span-7 bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,21,48,0.04)] space-y-5">
-              <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+            <section className="lg:col-span-7 bg-white rounded-xl border border-[#E2E6EE] p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,40,0.03)] space-y-5">
+              <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#EEF1F6]">
                 <div>
-                  <div className="text-xs text-[#64748B] tabular-nums">
-                    Report Date: {activeReport.date} · Week {activeReport.weekNumber}
+                  <div className="text-xs text-[#667085] tabular-nums">
+                    Report Date: {activeReport.date} · Week {activeReport.weekNumber} ·{' '}
+                    {activeReport.version ?? 'v1.0'}
                   </div>
-                  <h2 className="text-lg font-semibold text-[#0B1530] mt-1">
+                  <h2 className="font-display text-lg font-semibold text-[#0F1728] mt-1">
                     {activeReport.title}
                   </h2>
-                  <p className="text-xs text-[#64748B] mt-1">
+                  <p className="text-xs text-[#667085] mt-1">
                     Assigned Task:{' '}
-                    <span className="text-[#0B1530] font-medium">{activeReport.assignedTask}</span>
+                    <span className="text-[#0F1728] font-medium">{activeReport.assignedTask}</span>
                   </p>
                 </div>
                 <div className="flex items-center gap-2.5">
                   {(activeReport.reviewStatus === 'Draft' ||
-                    activeReport.reviewStatus === 'Needs Revision') && (
+                    activeReport.reviewStatus === 'Needs Revision' ||
+                    activeReport.reviewStatus === 'Rejected') && (
                     <button
                       type="button"
+                      disabled={isAccountDeactivated}
                       onClick={() => handleEditReport(activeReport)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-[#F5F7FC] text-xs font-medium text-[#0B1530] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E2E6EE] bg-white hover:bg-[#F7F8FA] disabled:opacity-50 text-xs font-medium text-[#0F1728] cursor-pointer disabled:cursor-not-allowed"
                     >
-                      <Edit3 className="w-3.5 h-3.5 text-[#2563EB]" />
-                      <span>Edit &amp; Submit</span>
+                      <Edit3 className="w-3.5 h-3.5 text-[#2554C7]" />
+                      <span>
+                        {activeReport.reviewStatus === 'Draft'
+                          ? 'Edit & Submit'
+                          : 'Edit & Resubmit'}
+                      </span>
                     </button>
                   )}
                   <StatusText
@@ -532,13 +558,16 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm">
                 <div className="md:col-span-2">
-                  <h3 className="text-xs font-semibold text-[#64748B]">Work Completed</h3>
-                  <p className="mt-1.5 text-[#0B1530] leading-relaxed">{activeReport.summary}</p>
+                  <h3 className="text-xs font-semibold text-[#667085]">Work Completed</h3>
+                  <p className="mt-1.5 text-[#0F1728] leading-relaxed">{activeReport.summary}</p>
                   {activeReport.deliverables.length > 0 && (
                     <ul className="mt-2.5 space-y-1.5">
                       {activeReport.deliverables.map((item, idx) => (
-                        <li key={idx} className="text-xs text-[#0B1530] flex items-start gap-2">
-                          <span className="font-mono text-[#2563EB] tabular-nums">
+                        <li
+                          key={`${activeReport.id}-del-${idx}-${item.slice(0, 16)}`}
+                          className="text-xs text-[#0F1728] flex items-start gap-2"
+                        >
+                          <span className="font-mono text-[#2554C7] tabular-nums">
                             {String(idx + 1).padStart(2, '0')}.
                           </span>
                           <span>{item}</span>
@@ -549,15 +578,15 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-semibold text-[#64748B]">Work In Progress</h3>
-                  <p className="mt-1.5 text-[#0B1530] text-xs leading-relaxed">
+                  <h3 className="text-xs font-semibold text-[#667085]">Work In Progress</h3>
+                  <p className="mt-1.5 text-[#344054] text-xs leading-relaxed">
                     {activeReport.workInProgress}
                   </p>
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-semibold text-[#64748B]">Skills Learned</h3>
-                  <p className="mt-1.5 text-[#0B1530] text-xs leading-relaxed">
+                  <h3 className="text-xs font-semibold text-[#667085]">Skills Learned</h3>
+                  <p className="mt-1.5 text-[#344054] text-xs leading-relaxed">
                     {activeReport.skillsLearned.length > 0
                       ? activeReport.skillsLearned.join(' · ')
                       : 'None listed'}
@@ -565,23 +594,23 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-semibold text-[#64748B]">Challenges or Blockers</h3>
-                  <p className="mt-1.5 text-[#0B1530] text-xs leading-relaxed">
+                  <h3 className="text-xs font-semibold text-[#667085]">Challenges or Blockers</h3>
+                  <p className="mt-1.5 text-[#344054] text-xs leading-relaxed">
                     {activeReport.blockers}
                   </p>
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-semibold text-[#64748B]">Next Steps</h3>
-                  <p className="mt-1.5 text-[#0B1530] text-xs leading-relaxed">
+                  <h3 className="text-xs font-semibold text-[#667085]">Next Steps</h3>
+                  <p className="mt-1.5 text-[#344054] text-xs leading-relaxed">
                     {activeReport.nextSteps}
                   </p>
                 </div>
 
-                <div className="md:col-span-2 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="rounded-lg bg-[#F5F7FC] border border-slate-200/70 p-3">
-                    <div className="text-[11px] font-medium text-[#64748B] flex items-center gap-1.5">
-                      <Github className="w-3.5 h-3.5 text-[#0B1530]" aria-hidden="true" />
+                <div className="md:col-span-2 pt-4 border-t border-[#EEF1F6] grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] p-3">
+                    <div className="text-[11px] font-medium text-[#667085] flex items-center gap-1.5">
+                      <Github className="w-3.5 h-3.5 text-[#0F1728]" aria-hidden="true" />
                       <span>GitHub URL</span>
                     </div>
                     {activeReport.githubUrl ? (
@@ -589,19 +618,19 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
                         href={activeReport.githubUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-1 text-xs font-medium text-[#2563EB] hover:underline inline-flex items-center gap-1 break-all"
+                        className="mt-1 text-xs font-medium text-[#2554C7] hover:underline inline-flex items-center gap-1 break-all"
                       >
                         <span>{activeReport.githubUrl}</span>
                         <ExternalLink className="w-3 h-3 shrink-0" />
                       </a>
                     ) : (
-                      <p className="mt-1 text-xs text-[#64748B]">Not attached</p>
+                      <p className="mt-1 text-xs text-[#667085]">Not attached</p>
                     )}
                   </div>
 
-                  <div className="rounded-lg bg-[#F5F7FC] border border-slate-200/70 p-3">
-                    <div className="text-[11px] font-medium text-[#64748B] flex items-center gap-1.5">
-                      <Globe className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
+                  <div className="rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] p-3">
+                    <div className="text-[11px] font-medium text-[#667085] flex items-center gap-1.5">
+                      <Globe className="w-3.5 h-3.5 text-[#2554C7]" aria-hidden="true" />
                       <span>Live Project URL</span>
                     </div>
                     {activeReport.liveUrl ? (
@@ -609,37 +638,70 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
                         href={activeReport.liveUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-1 text-xs font-medium text-[#2563EB] hover:underline inline-flex items-center gap-1 break-all"
+                        className="mt-1 text-xs font-medium text-[#2554C7] hover:underline inline-flex items-center gap-1 break-all"
                       >
                         <span>{activeReport.liveUrl}</span>
                         <ExternalLink className="w-3 h-3 shrink-0" />
                       </a>
                     ) : (
-                      <p className="mt-1 text-xs text-[#64748B]">Not attached</p>
+                      <p className="mt-1 text-xs text-[#667085]">Not attached</p>
                     )}
                   </div>
                 </div>
 
                 <div className="md:col-span-2">
-                  <h3 className="text-xs font-semibold text-[#64748B]">Evidence Section</h3>
-                  <p className="mt-1 text-xs text-[#0B1530] leading-relaxed">
+                  <h3 className="text-xs font-semibold text-[#667085]">Evidence Section</h3>
+                  <p className="mt-1 text-xs text-[#344054] leading-relaxed">
                     {activeReport.evidenceNote}
                   </p>
                 </div>
 
                 <div className="md:col-span-2">
-                  <h3 className="text-xs font-semibold text-[#64748B]">Additional Notes</h3>
-                  <p className="mt-1 text-xs text-[#0B1530] leading-relaxed">
+                  <h3 className="text-xs font-semibold text-[#667085]">Additional Notes</h3>
+                  <p className="mt-1 text-xs text-[#344054] leading-relaxed">
                     {activeReport.additionalNotes}
                   </p>
                 </div>
 
                 {activeReport.reviewerFeedback && (
-                  <div className="md:col-span-2 rounded-lg bg-[#F5F7FC] border border-slate-200 p-4">
-                    <h3 className="text-xs font-semibold text-[#0B1530]">Reviewer Feedback</h3>
-                    <p className="mt-1 text-xs text-[#64748B] leading-relaxed">
+                  <div className="md:col-span-2 rounded-lg bg-[#F7F8FA] border border-[#E2E6EE] p-4">
+                    <h3 className="text-xs font-semibold text-[#0F1728]">Reviewer Feedback</h3>
+                    <p className="mt-1 text-xs text-[#344054] leading-relaxed">
                       {activeReport.reviewerFeedback}
                     </p>
+                  </div>
+                )}
+
+                {activeReport.previousVersions && activeReport.previousVersions.length > 0 && (
+                  <div className="md:col-span-2 pt-3 border-t border-[#EEF1F6]">
+                    <h3 className="text-xs font-semibold text-[#667085] flex items-center gap-1.5 mb-2">
+                      <History className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Previous Submission Versions ({activeReport.previousVersions.length})</span>
+                    </h3>
+                    <div className="space-y-2">
+                      {activeReport.previousVersions.map((ver) => (
+                        <div
+                          key={`${activeReport.id}-${ver.version}-${ver.date}`}
+                          className="rounded-lg border border-[#E2E6EE] p-3 text-xs space-y-1"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono font-semibold text-[#0F1728]">
+                              {ver.version} · {ver.date}
+                            </span>
+                            {ver.reviewStatus && (
+                              <StatusText
+                                label={ver.reviewStatus}
+                                tone={STATUS_TONE[ver.reviewStatus]}
+                              />
+                            )}
+                          </div>
+                          <p className="text-[#0F1728]">{ver.summary}</p>
+                          {ver.reviewerFeedback && (
+                            <p className="text-[#667085]">Feedback: {ver.reviewerFeedback}</p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
@@ -647,11 +709,11 @@ export const DailyReportsView: React.FC<DailyReportsViewProps> = ({ onNavigateDa
           )}
         </div>
       ) : (
-        <section className="bg-white rounded-xl border border-slate-200/90 p-10 text-center">
-          <p className="text-sm font-semibold text-[#0B1530]">
+        <section className="bg-white rounded-xl border border-[#E2E6EE] p-10 text-center">
+          <p className="text-sm font-semibold text-[#0F1728]">
             No reports with &ldquo;{statusFilter}&rdquo; status
           </p>
-          <p className="text-xs text-[#64748B] mt-1">
+          <p className="text-xs text-[#667085] mt-1">
             Select another filter tab or compose a new daily report draft.
           </p>
         </section>

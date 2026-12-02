@@ -53,6 +53,7 @@ export interface AdminAttendanceEntry {
 
 export interface AdminAttendanceRequest {
   id: string;
+  internId?: string;
   requestType: 'Leave' | 'Correction';
   internName: string;
   department: AdminDepartment;
@@ -66,6 +67,9 @@ export interface AdminAttendanceRequest {
 
 export interface AdminDailyReportReviewItem {
   id: string;
+  internId?: string;
+  reportId?: string;
+  version?: string;
   internName: string;
   department: AdminDepartment;
   batch: string;
@@ -77,7 +81,13 @@ export interface AdminDailyReportReviewItem {
   githubUrl: string;
   liveUrl: string;
   evidenceSummary: string;
-  previousVersions: { version: string; date: string; note: string }[];
+  previousVersions: {
+    version: string;
+    date: string;
+    note: string;
+    status?: string;
+    reviewerFeedback?: string;
+  }[];
   status: 'Pending Review' | 'Accepted' | 'Needs Revision' | 'Rejected';
   reviewerFeedback: string;
 }
@@ -89,6 +99,7 @@ export interface AdminTaskPack {
   department: AdminDepartment | 'All Departments';
   batch: string;
   selectedInterns: string[];
+  selectedInternIds?: string[];
   weekNumber: number;
   startDate: string;
   endDate: string;
@@ -103,11 +114,16 @@ export interface AdminTaskPack {
   requireFridayDemo: boolean;
   requireLinkedIn: boolean;
   rubric: string;
+  published?: boolean;
   publishedLabel: string;
 }
 
 export interface AdminWeeklySubmissionItem {
   id: string;
+  internId?: string;
+  packId?: string;
+  internSubmissionId?: string;
+  version?: string;
   internName: string;
   department: AdminDepartment;
   batch: string;
@@ -120,13 +136,22 @@ export interface AdminWeeklySubmissionItem {
     completed: boolean;
     approved: boolean;
   }[];
+  githubRequired?: boolean;
   githubUrl: string;
+  liveRequired?: boolean;
   liveUrl: string;
+  fridayDemoRequired?: boolean;
   fridayVideoUrl: string;
   linkedInRequired: boolean;
   linkedInProofUrl: string;
   status: 'Pending Review' | 'Accepted' | 'Needs Revision' | 'Rejected';
-  feedbackHistory: { date: string; reviewer: string; status: string; comment: string }[];
+  feedbackHistory: {
+    version?: string;
+    date: string;
+    reviewer: string;
+    status: string;
+    comment: string;
+  }[];
 }
 
 export interface AdminTrialRecord {
@@ -156,10 +181,12 @@ export interface AdminDocumentRecord {
   trialApproved: boolean;
   verificationCode: string;
   verificationStatus: 'Active' | 'Suspended' | 'Not Applicable';
+  history?: { timestamp: string; actor: string; status: string; note: string }[];
 }
 
 export interface AdminInternPerformanceRow {
   id: string;
+  internId?: string;
   internName: string;
   department: AdminDepartment;
   batch: string;
@@ -182,6 +209,8 @@ export interface AdminAnnouncementRecord {
   expiryDate: string;
   message: string;
   author: string;
+  authorRole?: string;
+  priority?: 'Important' | 'Cohort Update';
 }
 
 export interface AdminLearningResourceRecord {
@@ -192,6 +221,10 @@ export interface AdminLearningResourceRecord {
   url: string;
   summary: string;
   updatedAt: string;
+  track?: 'Frontend Architecture' | 'Backend & APIs' | 'Engineering Process' | 'Career Readiness';
+  format?: 'Interactive Guide' | 'Reference Docs' | 'Style Standard' | 'Setup Walkthrough';
+  duration?: string;
+  guideHighlights?: string[];
 }
 
 export interface AuditLogEntry {
@@ -204,3 +237,4 @@ export interface AuditLogEntry {
   previousValue: string;
   updatedValue: string;
 }
+

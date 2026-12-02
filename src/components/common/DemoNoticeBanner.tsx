@@ -9,11 +9,11 @@ export const DemoNoticeBanner: React.FC<DemoNoticeBannerProps> = ({ message }) =
   return (
     <div
       role="status"
-      className="rounded-xl bg-white border border-slate-200/90 px-4 py-3 flex items-start gap-3 text-xs text-[#64748B] shadow-[0_1px_2px_rgba(11,21,48,0.03)]"
+      className="rounded-xl bg-white/85 border border-[#E2E6EE] px-4 py-2.5 flex items-start gap-3 text-xs text-[#667085]"
     >
-      <Info className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" aria-hidden="true" />
+      <Info className="w-4 h-4 text-[#2554C7] shrink-0 mt-0.5" aria-hidden="true" />
       <p className="leading-relaxed">
-        <span className="font-semibold text-[#0B1530]">Frontend Demonstration Mode: </span>
+        <span className="font-semibold text-[#0F1728]">Demo Workspace: </span>
         {message}
       </p>
     </div>
