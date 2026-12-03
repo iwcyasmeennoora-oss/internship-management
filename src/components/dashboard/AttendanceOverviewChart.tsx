@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { PortalSectionId, WeeklyAttendancePoint } from '../../types/portal';
-import { ChartContainer } from '../common/SurfaceCard';
 
 interface AttendanceOverviewChartProps {
   data: WeeklyAttendancePoint[];
@@ -22,11 +21,11 @@ export const AttendanceOverviewChart: React.FC<AttendanceOverviewChartProps> = (
   const totalHours = data.reduce((acc, item) => acc + item.hoursLogged, 0);
 
   // SVG coordinate system
-  const svgW = 540;
-  const svgH = 216;
+  const svgW = 560;
+  const svgH = 224;
   const padL = 38;
-  const padR = 16;
-  const padT = 22;
+  const padR = 14;
+  const padT = 24;
   const padB = 30;
   const plotW = svgW - padL - padR;
   const plotH = svgH - padT - padB;
@@ -36,28 +35,43 @@ export const AttendanceOverviewChart: React.FC<AttendanceOverviewChartProps> = (
   const targetY = baseY - (targetValue / maxValue) * plotH;
   const yTicks = [100, 75, 50, 25];
   const slotWidth = plotW / Math.max(1, data.length);
-  const barWidth = Math.min(34, slotWidth * 0.48);
+  const barWidth = Math.min(36, slotWidth * 0.46);
 
   return (
-    <ChartContainer
-      title="Attendance Overview"
-      subtitle={`Weeks 1–6 · ${totalHours.toFixed(1)} total hours logged across cohort`}
-      className="flex-1"
-      headerAction={
+    <section
+      aria-label="Attendance Overview"
+      className="bg-white rounded-lg border border-[#E8E8E5] p-5 sm:p-6 flex flex-col"
+    >
+      {/* Bespoke Analytical Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#EFEFE9]">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2.5">
+            <h2 className="font-display text-[16px] font-semibold tracking-[-0.01em] text-[#17233B]">
+              Attendance Overview
+            </h2>
+            <span className="text-[11px] font-mono tabular-nums text-[#68738A]">
+              Weeks 1–{data.length}
+            </span>
+          </div>
+          <p className="font-support mt-0.5 text-xs text-[#68738A] tabular-nums">
+            {totalHours.toFixed(1)} total hours logged across cohort
+          </p>
+        </div>
+
         <div
           role="tablist"
           aria-label="Attendance chart metric"
-          className="inline-flex items-center p-1 bg-[#F5F4F0] rounded-lg border border-[#E8E8E5]"
+          className="inline-flex items-center p-0.5 bg-[#F5F4F0] rounded-md border border-[#E8E8E5] self-start sm:self-auto"
         >
           <button
             type="button"
             role="tab"
             aria-selected={mode === 'hours'}
             onClick={() => setMode('hours')}
-            className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+            className={`px-3 py-1 text-xs font-medium rounded-[5px] transition-colors cursor-pointer whitespace-nowrap ${
               mode === 'hours'
-                ? 'bg-white text-[#17233B] shadow-[0_1px_2px_rgba(16,28,54,0.06)] border border-[#E8E8E5]'
-                : 'text-[#68738A] hover:text-[#17233B]'
+                ? 'bg-white text-[#17233B] border border-[#E8E8E5]'
+                : 'text-[#68738A] hover:text-[#17233B] border border-transparent'
             }`}
           >
             Logged Hours
@@ -67,63 +81,42 @@ export const AttendanceOverviewChart: React.FC<AttendanceOverviewChartProps> = (
             role="tab"
             aria-selected={mode === 'rate'}
             onClick={() => setMode('rate')}
-            className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+            className={`px-3 py-1 text-xs font-medium rounded-[5px] transition-colors cursor-pointer whitespace-nowrap ${
               mode === 'rate'
-                ? 'bg-white text-[#17233B] shadow-[0_1px_2px_rgba(16,28,54,0.06)] border border-[#E8E8E5]'
-                : 'text-[#68738A] hover:text-[#17233B]'
+                ? 'bg-white text-[#17233B] border border-[#E8E8E5]'
+                : 'text-[#68738A] hover:text-[#17233B] border border-transparent'
             }`}
           >
             Attendance %
           </button>
         </div>
-      }
-      footer={
-        <>
-          <div className="flex flex-wrap items-center gap-4 text-[#68738A]">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-[2px] bg-[#3157C8]" aria-hidden="true" />
-              Completed Weeks
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-[2px] bg-[#8B78D8]" aria-hidden="true" />
-              Current Week (In Progress)
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onViewDetails('attendance')}
-            className="inline-flex items-center gap-1 font-medium text-[#3157C8] hover:text-[#2646A8] cursor-pointer whitespace-nowrap"
-          >
-            <span>Full attendance log</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </button>
-        </>
-      }
-    >
-      {/* Inline Week Readout Strip */}
-      <div className="py-3 border-b border-[#EFEFE9] flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 text-xs">
-          <span className="font-semibold text-[#17233B]">{selectedPoint.weekLabel}</span>
-          <span className="text-[#D2D4CE]" aria-hidden="true">·</span>
-          <span className="text-[#68738A] tabular-nums">
-            {selectedPoint.daysPresent} / {selectedPoint.daysScheduled} days present
-          </span>
-        </div>
-        <div className="flex items-center gap-4 text-xs font-mono tabular-nums">
-          <span className="text-[#17233B] font-semibold">
-            {selectedPoint.hoursLogged.toFixed(1)} hrs
-            <span className="text-[#68738A] font-normal"> / {selectedPoint.targetHours} target</span>
-          </span>
-          <span className="text-[#D2D4CE]" aria-hidden="true">·</span>
-          <span className="text-[#3157C8] font-semibold">
-            {selectedPoint.attendanceRate}%
-          </span>
-        </div>
       </div>
 
+      {/* Inline Selected Week Readout Strip */}
+      {selectedPoint && (
+        <div className="py-2.5 border-b border-[#EFEFE9] flex flex-wrap items-center justify-between gap-3 bg-[#FAF9F6]/70 -mx-5 sm:-mx-6 px-5 sm:px-6">
+          <div className="flex items-center gap-2 text-xs">
+            <span className="font-semibold text-[#17233B]">{selectedPoint.weekLabel}</span>
+            <span className="text-[#D2D4CE]" aria-hidden="true">·</span>
+            <span className="text-[#68738A] tabular-nums">
+              {selectedPoint.daysPresent} / {selectedPoint.daysScheduled} days present
+            </span>
+          </div>
+          <div className="flex items-center gap-3.5 text-xs font-mono tabular-nums">
+            <span className="text-[#17233B] font-semibold">
+              {selectedPoint.hoursLogged.toFixed(1)} hrs
+              <span className="text-[#68738A] font-normal"> / {selectedPoint.targetHours} target</span>
+            </span>
+            <span className="text-[#D2D4CE]" aria-hidden="true">·</span>
+            <span className="text-[#3157C8] font-semibold">
+              {selectedPoint.attendanceRate}%
+            </span>
+          </div>
+        </div>
+      )}
+
       {/* Responsive SVG Bar Chart */}
-      <div className="mt-4 flex-1 flex flex-col justify-end">
+      <div className="mt-4">
         <svg
           viewBox={`0 0 ${svgW} ${svgH}`}
           className="w-full h-56 overflow-visible"
@@ -142,14 +135,14 @@ export const AttendanceOverviewChart: React.FC<AttendanceOverviewChartProps> = (
                   x2={svgW - padR}
                   y1={y}
                   y2={y}
-                  stroke="#E8E8E5"
+                  stroke="#EFEFE9"
                   strokeDasharray="3 3"
                 />
                 <text
                   x={padL - 8}
                   y={y + 3.5}
                   textAnchor="end"
-                  fontSize="10"
+                  fontSize="10.5"
                   fill="#68738A"
                   className="font-mono tabular-nums"
                 >
@@ -172,12 +165,12 @@ export const AttendanceOverviewChart: React.FC<AttendanceOverviewChartProps> = (
             strokeOpacity="0.45"
             strokeDasharray="4 3"
           />
-          <rect x={svgW - padR - 64} y={targetY - 14} width={64} height={13} fill="#FFFFFF" />
+          <rect x={svgW - padR - 68} y={targetY - 14} width={68} height={13} fill="#FFFFFF" />
           <text
             x={svgW - padR}
             y={targetY - 4}
             textAnchor="end"
-            fontSize="9.5"
+            fontSize="10"
             fontWeight="600"
             fill="#3157C8"
             className="font-mono"
@@ -215,7 +208,6 @@ export const AttendanceOverviewChart: React.FC<AttendanceOverviewChartProps> = (
                 onClick={() => setHoveredWeek(point.weekNumber)}
                 className="cursor-pointer focus:outline-none"
               >
-                {/* Invisible hit column */}
                 <rect
                   x={padL + slotWidth * idx}
                   y={padT}
@@ -224,45 +216,41 @@ export const AttendanceOverviewChart: React.FC<AttendanceOverviewChartProps> = (
                   fill="transparent"
                 />
 
-                {/* Soft hover highlight backdrop */}
                 {isSelected && (
                   <rect
                     x={x - 4}
                     y={padT}
                     width={barWidth + 8}
                     height={plotH}
-                    rx={6}
+                    rx={4}
                     fill="#F5F4F0"
                     fillOpacity="0.65"
                   />
                 )}
 
-                {/* Background track */}
                 <rect
                   x={x}
                   y={padT}
                   width={barWidth}
                   height={plotH}
-                  rx={4}
+                  rx={3}
                   fill="#F5F4F0"
                 />
 
-                {/* Active data bar */}
                 <rect
                   x={x}
                   y={y}
                   width={barWidth}
                   height={barH}
-                  rx={4}
+                  rx={3}
                   fill={fillColor}
                 />
 
-                {/* Value readout */}
                 <text
                   x={centerX}
                   y={y - 6}
                   textAnchor="middle"
-                  fontSize="10.5"
+                  fontSize="11"
                   fontWeight={isSelected ? '600' : '500'}
                   fill={isSelected ? '#17233B' : '#68738A'}
                   className="font-mono tabular-nums"
@@ -270,7 +258,6 @@ export const AttendanceOverviewChart: React.FC<AttendanceOverviewChartProps> = (
                   {mode === 'hours' ? `${point.hoursLogged.toFixed(0)}h` : `${point.attendanceRate}%`}
                 </text>
 
-                {/* X-axis label */}
                 <text
                   x={centerX}
                   y={baseY + 19}
@@ -286,6 +273,29 @@ export const AttendanceOverviewChart: React.FC<AttendanceOverviewChartProps> = (
           })}
         </svg>
       </div>
-    </ChartContainer>
+
+      {/* Footer Legend & Log Action */}
+      <div className="mt-4 pt-3.5 border-t border-[#EFEFE9] flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex flex-wrap items-center gap-4 text-[#68738A]">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-[2px] bg-[#3157C8]" aria-hidden="true" />
+            Completed Weeks
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-[2px] bg-[#8B78D8]" aria-hidden="true" />
+            Current Week (In Progress)
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onViewDetails('attendance')}
+          className="inline-flex items-center gap-1 font-medium text-[#3157C8] hover:text-[#2646A8] cursor-pointer whitespace-nowrap"
+        >
+          <span>Full attendance log</span>
+          <ArrowUpRight className="w-3.5 h-3.5" />
+        </button>
+      </div>
+    </section>
   );
 };

@@ -1,11 +1,10 @@
 import React from 'react';
-import { Award, CalendarCheck, CheckCircle2, Clock } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { usePortalState } from '../../context/PortalStateContext';
 import { SAMPLE_WEEKLY_ATTENDANCE } from '../../data/samplePortalData';
 import { performanceService } from '../../services/performanceService';
 import { InternProfile, PortalSectionId } from '../../types/portal';
 import { StatusText } from '../common/StatusText';
-import { KpiCard } from '../common/SurfaceCard';
 
 interface KpiSummaryGridProps {
   profile: InternProfile;
@@ -69,21 +68,39 @@ export const KpiSummaryGrid: React.FC<KpiSummaryGridProps> = ({ profile, onNavig
   return (
     <section
       aria-label="Internship key metrics"
-      className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5"
+      className="bg-white rounded-lg border border-[#E8E8E5] grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#EFEFE9] overflow-hidden"
     >
-      {/* 1. Current Internship Week — 12-segment cohort timeline */}
-      <KpiCard
-        label="Current Internship Week"
-        value={String(profile.currentWeek).padStart(2, '0')}
-        subValue={`/ ${profile.totalWeeks} weeks`}
-        icon={<Clock className="w-4 h-4 text-[#3157C8]" />}
-        iconWrapperClass="bg-[#3157C8]/[0.08] border border-[#3157C8]/20"
-        status={
-          <span className="text-xs font-mono font-semibold text-[#3157C8] tabular-nums">
-            {weekPercent}% elapsed
+      {/* 1. Primary Metric (5 cols): Internship Week & Overall Progress */}
+      <button
+        type="button"
+        onClick={() => onNavigate('weekly-tasks')}
+        className="lg:col-span-5 p-5 sm:p-6 text-left flex flex-col justify-between gap-5 hover:bg-[#FAF9F6] transition-colors cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3157C8]"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-[#68738A]">
+            Internship Week &amp; Overall Progress
           </span>
-        }
-        indicator={
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-[#3157C8] group-hover:underline whitespace-nowrap">
+            <span>Week {String(profile.currentWeek).padStart(2, '0')} / {profile.totalWeeks}</span>
+            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </span>
+        </div>
+
+        <div className="flex items-baseline justify-between gap-4">
+          <div className="flex items-baseline gap-2.5 tabular-nums">
+            <span className="font-mono text-[38px] sm:text-[44px] leading-none font-semibold tracking-[-0.035em] text-[#17233B]">
+              {weekPercent}%
+            </span>
+            <span className="text-xs font-medium text-[#68738A]">
+              elapsed
+            </span>
+          </div>
+          <span className="font-display text-sm font-semibold text-[#3157C8] tabular-nums">
+            Week {profile.currentWeek} of {profile.totalWeeks}
+          </span>
+        </div>
+
+        <div className="space-y-2">
           <div
             className="grid gap-1"
             style={{ gridTemplateColumns: `repeat(${Math.max(1, profile.totalWeeks)}, minmax(0, 1fr))` }}
@@ -101,24 +118,28 @@ export const KpiSummaryGrid: React.FC<KpiSummaryGridProps> = ({ profile, onNavig
                       ? 'bg-[#3157C8]'
                       : isCurrent
                         ? 'bg-[#8B78D8] ring-1 ring-[#8B78D8]/40'
-                        : 'bg-[#E8E8E5]'
+                        : 'bg-[#EFEFE9]'
                   }`}
                 />
               );
             })}
           </div>
-        }
-        footer={`Midpoint milestone · Ends ${profile.endDate}`}
-        onClick={() => onNavigate('weekly-tasks')}
-      />
+          <p className="font-support text-xs text-[#68738A] tabular-nums">
+            Midpoint milestone · Term {profile.startDate} to {profile.endDate}
+          </p>
+        </div>
+      </button>
 
-      {/* 2. Attendance Summary — threshold progress indicator */}
-      <KpiCard
-        label="Attendance Summary"
-        value={`${attendancePct}%`}
-        icon={<CalendarCheck className="w-4 h-4 text-[#168568]" />}
-        iconWrapperClass="bg-[#168568]/[0.08] border border-[#168568]/20"
-        status={
+      {/* 2. Prominent Secondary Metric (4 cols): Attendance Rate */}
+      <button
+        type="button"
+        onClick={() => onNavigate('attendance')}
+        className="lg:col-span-4 p-5 sm:p-6 bg-[#FAF9F6]/65 text-left flex flex-col justify-between gap-5 hover:bg-[#FAF9F6] transition-colors cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3157C8]"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-[#68738A]">
+            Attendance Cadence
+          </span>
           <StatusText
             variant="inline"
             label={
@@ -130,87 +151,120 @@ export const KpiSummaryGrid: React.FC<KpiSummaryGridProps> = ({ profile, onNavig
             }
             tone="success"
           />
-        }
-        indicator={
-          <div className="relative w-full h-2 bg-[#F5F4F0] rounded-full overflow-hidden border border-[#E8E8E5]">
+        </div>
+
+        <div className="flex items-baseline justify-between gap-2 tabular-nums">
+          <span className="font-mono text-[32px] sm:text-[36px] leading-none font-semibold tracking-[-0.03em] text-[#17233B]">
+            {attendancePct}%
+          </span>
+          <span className="text-xs font-mono text-[#68738A]">
+            Target 90%
+          </span>
+        </div>
+
+        <div className="space-y-2">
+          <div className="relative w-full h-2 bg-[#EFEFE9] rounded-full overflow-hidden">
             <div
               className="h-full bg-[#168568] rounded-full transition-all duration-200"
               style={{ width: `${Math.min(100, Number(attendancePct))}%` }}
             />
             <span
-              className="absolute top-0 bottom-0 w-px bg-[#17233B]/30"
+              className="absolute top-0 bottom-0 w-px bg-[#17233B]/35"
               style={{ left: '90%' }}
               title="90% cohort target"
               aria-hidden="true"
             />
           </div>
-        }
-        footer={`${daysPresent} / ${daysScheduled} days present · ${attendanceSession.workMode}`}
-        onClick={() => onNavigate('attendance')}
-      />
+          <p className="font-support text-xs text-[#68738A] tabular-nums">
+            {daysPresent} / {daysScheduled} days present · {attendanceSession.workMode}
+          </p>
+        </div>
+      </button>
 
-      {/* 3. Tasks Completed — split composition indicator */}
-      <KpiCard
-        label="Tasks Completed"
-        value={totalCompleted}
-        subValue={`/ ${totalAssigned} tasks`}
-        icon={<CheckCircle2 className="w-4 h-4 text-[#3157C8]" />}
-        iconWrapperClass="bg-[#3157C8]/[0.08] border border-[#3157C8]/20"
-        status={
-          <span className="text-xs font-mono font-semibold text-[#17233B] tabular-nums">
-            {completionPct}%
-          </span>
-        }
-        indicator={
-          <div className="w-full h-2 bg-[#E8E8E5] rounded-full overflow-hidden flex">
-            <div
-              className="h-full bg-[#3157C8] transition-all duration-200"
-              style={{ width: `${acceptedPortion}%` }}
-              title="Accepted tasks"
-            />
-            {pendingPortion > 0 && (
+      {/* 3. Compact Supporting Metrics Stack (3 cols): Tasks Completed + Performance */}
+      <div className="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 divide-y sm:divide-y-0 sm:divide-x lg:divide-x-0 lg:divide-y divide-[#EFEFE9]">
+        {/* Tasks Completed */}
+        <button
+          type="button"
+          onClick={() => onNavigate('weekly-tasks')}
+          className="p-4 sm:p-5 text-left flex flex-col justify-between gap-2.5 hover:bg-[#FAF9F6] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3157C8]"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-[#68738A]">Tasks Completed</span>
+            <span className="text-xs font-mono font-semibold text-[#3157C8] tabular-nums">
+              {completionPct}%
+            </span>
+          </div>
+
+          <div className="flex items-baseline gap-1.5 tabular-nums">
+            <span className="font-mono text-2xl leading-none font-semibold text-[#17233B]">
+              {totalCompleted}
+            </span>
+            <span className="text-xs font-mono text-[#68738A]">/ {totalAssigned}</span>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="w-full h-1.5 bg-[#EFEFE9] rounded-full overflow-hidden flex">
               <div
-                className="h-full bg-[#8B78D8] transition-all duration-200"
-                style={{ width: `${pendingPortion}%` }}
-                title="Completed awaiting review"
+                className="h-full bg-[#3157C8] transition-all duration-200"
+                style={{ width: `${acceptedPortion}%` }}
+                title="Accepted tasks"
               />
-            )}
+              {pendingPortion > 0 && (
+                <div
+                  className="h-full bg-[#8B78D8] transition-all duration-200"
+                  style={{ width: `${pendingPortion}%` }}
+                  title="Completed awaiting review"
+                />
+              )}
+            </div>
+            <p className="font-support text-[11px] text-[#68738A] tabular-nums truncate">
+              {activeAccepted} accepted
+              {activePendingReview > 0 ? ` · ${activePendingReview} in review` : ''} ·{' '}
+              {activeTaskList.length - activeCompleted} open
+            </p>
           </div>
-        }
-        footer={`${activeAccepted} accepted${activePendingReview > 0 ? ` · ${activePendingReview} in review` : ''} · ${activeTaskList.length - activeCompleted} open`}
-        onClick={() => onNavigate('weekly-tasks')}
-      />
+        </button>
 
-      {/* 4. Performance Score — featured luxury benchmark card */}
-      <KpiCard
-        variant="featured"
-        label="Performance Score"
-        value={compositeScore}
-        subValue="/ 100"
-        icon={<Award className="w-4 h-4 text-[#8B78D8]" />}
-        iconWrapperClass="bg-[#8B78D8]/[0.12] border border-[#8B78D8]/25"
-        status={
-          <span className="text-xs font-mono font-semibold text-[#168568] tabular-nums">
-            {deltaLabel}
-          </span>
-        }
-        indicator={
-          <div className="relative w-full h-2 bg-[#F5F4F0] rounded-full overflow-hidden border border-[#E8E8E5]">
-            <div
-              className="h-full bg-[#8B78D8] rounded-full transition-all duration-200"
-              style={{ width: `${Math.min(100, Number(compositeScore))}%` }}
-            />
-            <span
-              className="absolute top-0 bottom-0 w-px bg-[#17233B]/30"
-              style={{ left: '85%' }}
-              title="85 pt distinction benchmark"
-              aria-hidden="true"
-            />
+        {/* Performance Score */}
+        <button
+          type="button"
+          onClick={() => onNavigate('performance')}
+          className="p-4 sm:p-5 text-left flex flex-col justify-between gap-2.5 hover:bg-[#FAF9F6] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3157C8]"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-[#68738A]">Performance Score</span>
+            <span className="text-xs font-mono font-semibold text-[#168568] tabular-nums">
+              {deltaLabel}
+            </span>
           </div>
-        }
-        footer="Week 5 evaluation · Mentor verified"
-        onClick={() => onNavigate('performance')}
-      />
+
+          <div className="flex items-baseline gap-1.5 tabular-nums">
+            <span className="font-mono text-2xl leading-none font-semibold text-[#17233B]">
+              {compositeScore}
+            </span>
+            <span className="text-xs font-mono text-[#68738A]">/ 100</span>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="relative w-full h-1.5 bg-[#EFEFE9] rounded-full overflow-hidden">
+              <div
+                className="h-full bg-[#8B78D8] rounded-full transition-all duration-200"
+                style={{ width: `${Math.min(100, Number(compositeScore))}%` }}
+              />
+              <span
+                className="absolute top-0 bottom-0 w-px bg-[#17233B]/35"
+                style={{ left: '85%' }}
+                title="85 pt distinction benchmark"
+                aria-hidden="true"
+              />
+            </div>
+            <p className="font-support text-[11px] text-[#68738A] truncate">
+              Week 5 evaluation · Mentor verified
+            </p>
+          </div>
+        </button>
+      </div>
     </section>
   );
 };
