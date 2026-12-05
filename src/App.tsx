@@ -31,6 +31,8 @@ import { ProfileView } from './components/views/ProfileView';
 import { SettingsView } from './components/views/SettingsView';
 import { SubmissionsView } from './components/views/SubmissionsView';
 import { WeeklyTasksView } from './components/views/WeeklyTasksView';
+import { LoginView } from './components/auth/LoginView';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { PortalStateProvider, usePortalState } from './context/PortalStateContext';
 import { AdminSectionId, WorkspaceMode } from './types/admin';
 import { PortalSectionId } from './types/portal';
@@ -66,16 +68,28 @@ const ADMIN_ID_TO_HASH: Record<AdminSectionId, string> = Object.entries(
   return acc;
 }, {} as Record<AdminSectionId, string>);
 
-function parseLocationRoute(): {
+function parseLocationRoute(userRole?: 'intern' | 'admin'): {
   mode: WorkspaceMode;
   internSection: PortalSectionId;
   adminSection: AdminSectionId;
 } {
   if (typeof window === 'undefined') {
-    return { mode: 'intern', internSection: 'dashboard', adminSection: 'admin-dashboard' };
+    return {
+      mode: userRole === 'admin' ? 'admin' : 'intern',
+      internSection: 'dashboard',
+      adminSection: 'admin-dashboard',
+    };
   }
   const raw = window.location.hash.replace(/^#\/?/, '');
-  if (raw.startsWith('admin')) {
+  if (userRole === 'intern') {
+    const internId = raw as PortalSectionId;
+    return {
+      mode: 'intern',
+      internSection: VALID_INTERN_IDS.has(internId) ? internId : 'dashboard',
+      adminSection: 'admin-dashboard',
+    };
+  }
+  if (raw.startsWith('admin') || (userRole === 'admin' && !raw)) {
     const mapped = ADMIN_HASH_TO_ID[raw];
     return {
       mode: 'admin',
@@ -92,7 +106,9 @@ function parseLocationRoute(): {
 }
 
 function PortalShell() {
-  const initialRoute = parseLocationRoute();
+  const { user, logout } = useAuth();
+  const userRole = user?.role ?? 'intern';
+  const initialRoute = parseLocationRoute(userRole);
 
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>(initialRoute.mode);
   const [activeInternSection, setActiveInternSection] = useState<PortalSectionId>(
@@ -133,8 +149,24 @@ function PortalShell() {
   } = usePortalState();
 
   useEffect(() => {
+    const parsed = parseLocationRoute(userRole);
+    setWorkspaceMode(parsed.mode);
+    if (parsed.mode === 'admin') {
+      setActiveAdminSection(parsed.adminSection);
+      if (!window.location.hash || !window.location.hash.startsWith('#/admin')) {
+        window.location.hash = `#/${ADMIN_ID_TO_HASH[parsed.adminSection] ?? 'admin/dashboard'}`;
+      }
+    } else {
+      setActiveInternSection(parsed.internSection);
+      if (userRole === 'intern' && window.location.hash.startsWith('#/admin')) {
+        window.location.hash = `#/${parsed.internSection}`;
+      }
+    }
+  }, [userRole]);
+
+  useEffect(() => {
     const handleHashChange = () => {
-      const parsed = parseLocationRoute();
+      const parsed = parseLocationRoute(userRole);
       setWorkspaceMode(parsed.mode);
       if (parsed.mode === 'admin') {
         setActiveAdminSection(parsed.adminSection);
@@ -144,10 +176,13 @@ function PortalShell() {
     };
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
-  }, []);
+  }, [userRole]);
 
   const handleSwitchWorkspace = useCallback(
     (mode: WorkspaceMode) => {
+      if (userRole !== 'admin' && mode === 'admin') {
+        return;
+      }
       setWorkspaceMode(mode);
       if (mode === 'admin') {
         const hashPath = ADMIN_ID_TO_HASH[activeAdminSection] ?? 'admin/dashboard';
@@ -157,7 +192,7 @@ function PortalShell() {
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [activeAdminSection, activeInternSection]
+    [activeAdminSection, activeInternSection, userRole]
   );
 
   const handleSelectInternSection = useCallback((section: PortalSectionId) => {
@@ -169,15 +204,21 @@ function PortalShell() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const handleSelectAdminSection = useCallback((section: AdminSectionId) => {
-    setWorkspaceMode('admin');
-    setActiveAdminSection(section);
-    const targetHash = `#/${ADMIN_ID_TO_HASH[section] ?? 'admin/dashboard'}`;
-    if (window.location.hash !== targetHash) {
-      window.location.hash = targetHash;
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  const handleSelectAdminSection = useCallback(
+    (section: AdminSectionId) => {
+      if (userRole !== 'admin') {
+        return;
+      }
+      setWorkspaceMode('admin');
+      setActiveAdminSection(section);
+      const targetHash = `#/${ADMIN_ID_TO_HASH[section] ?? 'admin/dashboard'}`;
+      if (window.location.hash !== targetHash) {
+        window.location.hash = targetHash;
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [userRole]
+  );
 
   const handleMarkAllReadWithToast = useCallback(() => {
     markAllNotificationsRead();
@@ -369,6 +410,8 @@ function PortalShell() {
 
   return (
     <PortalLayout
+      authUser={user}
+      onLogout={logout}
       workspaceMode={workspaceMode}
       onSwitchWorkspace={handleSwitchWorkspace}
       activeInternSection={activeInternSection}
@@ -382,15 +425,44 @@ function PortalShell() {
       pendingAdminCount={pendingAdminReportsCount}
       pendingWeeklyCount={pendingAdminWeeklyCount}
     >
-      {workspaceMode === 'admin' ? renderAdminSection() : renderInternSection()}
+      {workspaceMode === 'admin' && userRole === 'admin'
+        ? renderAdminSection()
+        : renderInternSection()}
     </PortalLayout>
+  );
+}
+
+function AuthenticatedAppGate() {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#F5F4F0] flex items-center justify-center px-4">
+        <div className="text-center space-y-3">
+          <div className="w-8 h-8 rounded-full border-2 border-[#101C36] border-t-transparent animate-spin mx-auto" />
+          <p className="text-sm font-medium text-[#17233B]">
+            Verifying VIRELEO session...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <LoginView />;
+  }
+
+  return (
+    <PortalStateProvider>
+      <PortalShell />
+    </PortalStateProvider>
   );
 }
 
 export default function App() {
   return (
-    <PortalStateProvider>
-      <PortalShell />
-    </PortalStateProvider>
+    <AuthProvider>
+      <AuthenticatedAppGate />
+    </AuthProvider>
   );
 }

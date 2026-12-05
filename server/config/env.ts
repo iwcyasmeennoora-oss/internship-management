@@ -4,18 +4,49 @@ import { z } from 'zod';
 // Load local .env if present (no-op in environments injecting process.env directly)
 dotenv.config();
 
+const emptyToUndefined = (val: unknown) =>
+  typeof val === 'string' && val.trim() === '' ? undefined : val;
+
 const EnvSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  NODE_ENV: z.preprocess(
+    emptyToUndefined,
+    z.enum(['development', 'test', 'production']).default('development')
+  ),
+  PORT: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().int().min(1).max(65535).default(3000)
+  ),
+  SERVER_PORT: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().int().min(1).max(65535).optional()
+  ),
   APP_URL: z.string().trim().optional().default(''),
   CORS_ORIGINS: z.string().trim().optional().default(''),
   DATABASE_URL: z.string().trim().optional().default(''),
-  DATABASE_SSL: z.enum(['true', 'false']).optional().default('true'),
+  DATABASE_SSL: z.preprocess(
+    emptyToUndefined,
+    z.enum(['true', 'false']).optional().default('true')
+  ),
+  DATABASE_SSL_REJECT_UNAUTHORIZED: z.preprocess(
+    emptyToUndefined,
+    z.enum(['true', 'false']).optional()
+  ),
+  DATABASE_CA_CERT: z.string().trim().optional().default(''),
+  REQUIRE_DB_ON_STARTUP: z.preprocess(
+    emptyToUndefined,
+    z.enum(['true', 'false']).optional().default('false')
+  ),
   SUPABASE_URL: z.string().trim().optional().default(''),
   SUPABASE_ANON_KEY: z.string().trim().optional().default(''),
   SUPABASE_SERVICE_ROLE_KEY: z.string().trim().optional().default(''),
-  COOKIE_SAME_SITE: z.enum(['lax', 'strict', 'none']).optional().default('lax'),
-  ENABLE_PARTITIONED_COOKIES: z.enum(['true', 'false']).optional().default('false'),
+  COOKIE_SAME_SITE: z.preprocess(
+    emptyToUndefined,
+    z.enum(['lax', 'strict', 'none']).optional().default('lax')
+  ),
+  ENABLE_PARTITIONED_COOKIES: z.preprocess(
+    emptyToUndefined,
+    z.enum(['true', 'false']).optional().default('false')
+  ),
   BOOTSTRAP_ADMIN_SECRET: z.string().trim().optional().default(''),
 });
 
@@ -28,6 +59,9 @@ if (!parsed.success) {
 }
 
 const raw = parsed.data;
+const effectivePort =
+  raw.SERVER_PORT ??
+  (raw.NODE_ENV === 'production' && raw.PORT !== 8080 ? raw.PORT : 3000);
 
 function parseAllowedOrigins(): string[] {
   const candidates = new Set<string>();
@@ -51,8 +85,8 @@ function parseAllowedOrigins(): string[] {
   }
 
   if (raw.NODE_ENV !== 'production') {
-    candidates.add(`http://localhost:${raw.PORT}`);
-    candidates.add(`http://127.0.0.1:${raw.PORT}`);
+    candidates.add(`http://localhost:${effectivePort}`);
+    candidates.add(`http://127.0.0.1:${effectivePort}`);
   }
 
   return Array.from(candidates);
@@ -68,13 +102,21 @@ function isValidHttpUrl(value: string): boolean {
   }
 }
 
+const normalizedCaCert = raw.DATABASE_CA_CERT
+  ? raw.DATABASE_CA_CERT.replace(/\\n/g, '\n')
+  : '';
+
 export const env = {
   nodeEnv: raw.NODE_ENV,
   isProduction: raw.NODE_ENV === 'production',
-  port: raw.PORT,
+  port: effectivePort,
   allowedOrigins: parseAllowedOrigins(),
   databaseUrl: raw.DATABASE_URL,
   databaseSsl: raw.DATABASE_SSL === 'true',
+  databaseCaCert: normalizedCaCert,
+  databaseSslRejectUnauthorized:
+    raw.DATABASE_SSL_REJECT_UNAUTHORIZED !== 'false',
+  requireDbOnStartup: raw.REQUIRE_DB_ON_STARTUP === 'true',
   supabaseUrl: isValidHttpUrl(raw.SUPABASE_URL) ? raw.SUPABASE_URL : '',
   supabaseAnonKey: raw.SUPABASE_ANON_KEY,
   supabaseServiceRoleKey: raw.SUPABASE_SERVICE_ROLE_KEY,

@@ -2,14 +2,52 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express, { type NextFunction, type Request, type Response } from 'express';
-import { env } from './server/config/env.ts';
+import { env, isDatabaseConfigured } from './server/config/env.ts';
+import { closeDbPool, verifyDatabaseRuntimeSecurity } from './server/db/pool.ts';
 import { parseCookiesMiddleware } from './server/middleware/cookies.ts';
+import { adminUsersRouter } from './server/routes/adminUsers.routes.ts';
+import { authRouter } from './server/routes/auth.routes.ts';
 import { healthRouter } from './server/routes/health.routes.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export async function createServer() {
+export interface CreateServerOptions {
+  skipDatabaseStartupCheck?: boolean;
+}
+
+export async function createServer(options: CreateServerOptions = {}) {
+  if (!options.skipDatabaseStartupCheck) {
+    if (isDatabaseConfigured()) {
+      try {
+        const result = await verifyDatabaseRuntimeSecurity();
+        console.log(
+          `[db] Verified restricted runtime role "${result.sessionUser}" (RLS target "${result.applicationRole}" on "${result.databaseName}").`
+        );
+      } catch (err) {
+        await closeDbPool().catch(() => undefined);
+        const safeMessage =
+          err instanceof Error
+            ? err.message
+            : 'Database startup verification failed.';
+        if (env.requireDbOnStartup) {
+          throw new Error(safeMessage);
+        }
+        console.error(
+          `[db] ${safeMessage} Backend database queries remain disabled until fixed.`
+        );
+      }
+    } else if (env.requireDbOnStartup) {
+      throw new Error(
+        'DATABASE_URL is required when REQUIRE_DB_ON_STARTUP=true.'
+      );
+    } else {
+      console.warn(
+        '[db] DATABASE_URL is not configured; backend database connectivity remains disabled until configured.'
+      );
+    }
+  }
+
   const app = express();
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
@@ -71,8 +109,10 @@ export async function createServer() {
   app.use(express.json({ limit: '100kb' }));
   app.use(parseCookiesMiddleware);
 
-  // API routes (Phase 2A infrastructure; Phase 2B will mount /api/auth and /api/admin)
+  // API routes
   app.use('/api', healthRouter);
+  app.use('/api/auth', authRouter);
+  app.use('/api/admin', adminUsersRouter);
 
   // Unknown /api/* routes return JSON 404 rather than falling through to SPA HTML
   app.use('/api', (_req: Request, res: Response) => {
@@ -112,21 +152,43 @@ export async function createServer() {
   return app;
 }
 
-const isDirectEntry =
-  process.argv[1] &&
-  path.resolve(process.argv[1]) === path.resolve(__filename);
+const isDirectEntry = (() => {
+  if (!process.argv[1]) return false;
+  try {
+    return (
+      fs.realpathSync(path.resolve(process.argv[1])) ===
+      fs.realpathSync(path.resolve(__filename))
+    );
+  } catch {
+    return path.resolve(process.argv[1]) === path.resolve(__filename);
+  }
+})();
 
 if (isDirectEntry) {
   createServer()
     .then((app) => {
-      app.listen(env.port, '0.0.0.0', () => {
+      const server = app.listen(env.port, '0.0.0.0', () => {
         console.log(
           `VIRELEO server listening on http://0.0.0.0:${env.port} (${env.nodeEnv})`
         );
       });
+
+      const shutdown = () => {
+        server.close(() => {
+          closeDbPool()
+            .catch(() => undefined)
+            .finally(() => process.exit(0));
+        });
+      };
+
+      process.on('SIGTERM', shutdown);
+      process.on('SIGINT', shutdown);
     })
     .catch((err) => {
-      console.error('[server] Failed to start:', err);
+      console.error(
+        '[server] Failed to start:',
+        err instanceof Error ? err.message : err
+      );
       process.exit(1);
     });
 }

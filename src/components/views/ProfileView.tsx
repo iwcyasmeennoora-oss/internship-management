@@ -10,6 +10,7 @@ import {
   RotateCcw,
   ShieldCheck,
 } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { usePortalState } from '../../context/PortalStateContext';
 import { authService } from '../../services/authService';
 import { InternProfile } from '../../types/portal';
@@ -40,6 +41,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onResetProfile,
   onNavigateDashboard,
 }) => {
+  const { changePassword } = useAuth();
   const { isAccountDeactivated, showToast, requestConfirm } = usePortalState();
 
   const accountStatusTone =
@@ -58,10 +60,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [personalSavedNotice, setPersonalSavedNotice] = useState<string | null>(null);
 
-  // Password Change Demo UI State (no backend auth, never stored in localStorage)
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
   const [passwordMessage, setPasswordMessage] = useState<{
     tone: 'error' | 'success';
     text: string;
@@ -133,8 +135,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     });
   };
 
-  const handlePasswordSubmit = (e: React.FormEvent) => {
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isUpdatingPassword) return;
+
     const result = authService.validatePasswordChange(
       currentPassword,
       newPassword,
@@ -146,13 +150,26 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       showToast('error', msg);
       return;
     }
+
+    setIsUpdatingPassword(true);
+    setPasswordMessage(null);
+    const response = await changePassword(currentPassword, newPassword);
+    setIsUpdatingPassword(false);
+
+    if (!response.ok) {
+      const msg = response.error ?? 'Unable to update password.';
+      setPasswordMessage({ tone: 'error', text: msg });
+      showToast('error', msg);
+      return;
+    }
+
     setCurrentPassword('');
     setNewPassword('');
     setConfirmPassword('');
     const successText =
-      'Password strength & confirmation validated (Frontend demonstration only — no password stored or sent to a server).';
+      response.message ?? 'Password updated and prior sessions revoked.';
     setPasswordMessage({ tone: 'success', text: successText });
-    showToast('success', 'Password validation passed (Frontend demo only).');
+    showToast('success', successText);
   };
 
   return (
@@ -479,10 +496,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#EFEFE9]">
               <div>
                 <h3 className="font-display text-base font-semibold text-[#17233B]">
-                  Password Change Interface
+                  Change Account Password
                 </h3>
                 <p className="font-support text-xs text-[#68738A] mt-0.5">
-                  Frontend validation preview (no credentials stored)
+                  Re-authenticates current password and revokes prior sessions
                 </p>
               </div>
               <ShieldCheck className="w-4 h-4 text-[#8B78D8] shrink-0" aria-hidden="true" />
@@ -496,6 +513,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <input
                   id="pw-current"
                   type="password"
+                  autoComplete="current-password"
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="Enter current password"
@@ -510,6 +528,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <input
                   id="pw-new"
                   type="password"
+                  autoComplete="new-password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Min 8 chars, 1 uppercase, 1 number"
@@ -524,6 +543,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <input
                   id="pw-confirm"
                   type="password"
+                  autoComplete="new-password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter new password"
@@ -545,10 +565,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
               <button
                 type="submit"
-                disabled={isAccountDeactivated}
+                disabled={isAccountDeactivated || isUpdatingPassword}
                 className="w-full py-2 px-4 rounded-lg bg-[#101C36] hover:bg-[#19284C] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium transition-colors cursor-pointer"
               >
-                Validate Password Change (Demo)
+                {isUpdatingPassword ? 'Updating Password...' : 'Update Password'}
               </button>
             </form>
           </section>

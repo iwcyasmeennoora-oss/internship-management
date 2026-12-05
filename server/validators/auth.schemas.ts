@@ -46,7 +46,7 @@ export const bootstrapAdminSchema = z.object({
 export const createInternAccountSchema = z.object({
   email: emailSchema,
   fullName: z.string().trim().min(2).max(120),
-  internCode: z.string().trim().min(2).max(32),
+  internCode: z.string().trim().min(2).max(32).optional(),
   departmentId: z.string().uuid(),
   cohortId: z.string().uuid(),
   supervisorAdminId: z.string().uuid().nullable().optional(),

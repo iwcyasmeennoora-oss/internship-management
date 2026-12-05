@@ -2,11 +2,14 @@ import React, { useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { usePortalState } from '../../context/PortalStateContext';
 import { AdminSectionId, WorkspaceMode } from '../../types/admin';
+import type { AuthUser } from '../../types/auth';
 import { InternProfile, PortalNotificationItem, PortalSectionId } from '../../types/portal';
 import { Sidebar } from './Sidebar';
 import { TopNav } from './TopNav';
 
 interface PortalLayoutProps {
+  authUser: AuthUser | null;
+  onLogout: () => void;
   workspaceMode: WorkspaceMode;
   onSwitchWorkspace: (mode: WorkspaceMode) => void;
   activeInternSection: PortalSectionId;
@@ -23,6 +26,8 @@ interface PortalLayoutProps {
 }
 
 export const PortalLayout: React.FC<PortalLayoutProps> = ({
+  authUser,
+  onLogout,
   workspaceMode,
   onSwitchWorkspace,
   activeInternSection,
@@ -46,6 +51,8 @@ export const PortalLayout: React.FC<PortalLayoutProps> = ({
   return (
     <div className="min-h-screen flex bg-[#F5F4F0] text-[#17233B]">
       <Sidebar
+        authUser={authUser}
+        onLogout={onLogout}
         workspaceMode={workspaceMode}
         onSwitchWorkspace={onSwitchWorkspace}
         activeInternSection={activeInternSection}
@@ -62,6 +69,8 @@ export const PortalLayout: React.FC<PortalLayoutProps> = ({
 
       <div className="flex-1 flex flex-col min-w-0">
         <TopNav
+          authUser={authUser}
+          onLogout={onLogout}
           workspaceMode={workspaceMode}
           onSwitchWorkspace={onSwitchWorkspace}
           activeInternSection={activeInternSection}
@@ -86,19 +95,21 @@ export const PortalLayout: React.FC<PortalLayoutProps> = ({
               <div className="flex items-start gap-2.5">
                 <AlertTriangle className="w-4 h-4 text-[#C44F55] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <span className="font-semibold text-[#17233B]">Account Deactivated by Admin (Demo Mode):</span>{' '}
+                  <span className="font-semibold text-[#17233B]">Account Deactivated:</span>{' '}
                   <span className="font-support">
-                    Profile updates, clock-in/out, daily report submission, weekly pack actions, and document acknowledgements are disabled. Server-side session revocation and RBAC enforcement are required before production.
+                    Profile updates, clock-in/out, daily report submission, weekly pack actions, and document acknowledgements are disabled.
                   </span>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => onSwitchWorkspace('admin')}
-                className="self-start sm:self-center shrink-0 px-3.5 py-1.5 rounded-lg bg-[#C44F55] hover:bg-[#AD4147] text-white text-xs font-medium cursor-pointer whitespace-nowrap transition-colors"
-              >
-                Open Admin Portal
-              </button>
+              {authUser?.role === 'admin' && (
+                <button
+                  type="button"
+                  onClick={() => onSwitchWorkspace('admin')}
+                  className="self-start sm:self-center shrink-0 px-3.5 py-1.5 rounded-lg bg-[#C44F55] hover:bg-[#AD4147] text-white text-xs font-medium cursor-pointer whitespace-nowrap transition-colors"
+                >
+                  Open Admin Portal
+                </button>
+              )}
             </div>
           )}
           {children}

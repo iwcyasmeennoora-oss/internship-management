@@ -1,12 +1,15 @@
 import React, { useEffect } from 'react';
-import { Shield, User, X } from 'lucide-react';
+import { LogOut, Shield, User, X } from 'lucide-react';
 import { AdminSectionId, WorkspaceMode } from '../../types/admin';
+import type { AuthUser } from '../../types/auth';
 import { PortalSectionId } from '../../types/portal';
 import { BrandMark } from '../common/BrandMark';
 import { ADMIN_NAV_ITEMS } from './adminNavigationConfig';
 import { PORTAL_NAV_ITEMS } from './navigationConfig';
 
 interface SidebarProps {
+  authUser: AuthUser | null;
+  onLogout: () => void;
   workspaceMode: WorkspaceMode;
   onSwitchWorkspace: (mode: WorkspaceMode) => void;
   activeInternSection: PortalSectionId;
@@ -22,6 +25,8 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
+  authUser,
+  onLogout,
   workspaceMode,
   onSwitchWorkspace,
   activeInternSection,
@@ -35,6 +40,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   pendingAdminCount,
   pendingWeeklyCount = 0,
 }) => {
+  const isAdminUser = authUser?.role === 'admin';
   useEffect(() => {
     if (!mobileOpen) return;
     const previousOverflow = document.body.style.overflow;
@@ -62,6 +68,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
 
   const renderWorkspaceSwitcher = (isCollapsed: boolean) => {
+    if (!isAdminUser) {
+      if (isCollapsed) return null;
+      return (
+        <div className="px-3.5 pt-3 pb-2.5 border-b border-white/[0.08]">
+          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#0A1326] border border-white/[0.08] text-xs font-medium text-[#D6DEEC]">
+            <User className="w-3.5 h-3.5 text-[#7EA2FF] shrink-0" aria-hidden="true" />
+            <span className="truncate">Intern Workspace</span>
+          </div>
+        </div>
+      );
+    }
+
     if (isCollapsed) {
       return (
         <div className="px-2.5 pt-3 pb-2.5 border-b border-white/[0.08]">
@@ -70,8 +88,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick={() => onSwitchWorkspace(workspaceMode === 'intern' ? 'admin' : 'intern')}
             title={
               workspaceMode === 'intern'
-                ? 'Demo Preview: Switch to Admin Portal (No Auth)'
-                : 'Demo Preview: Switch to Intern Portal'
+                ? 'Switch to Admin Operations Console'
+                : 'Preview Intern Workspace'
             }
             className="w-full py-2 flex items-center justify-center rounded-lg bg-white/[0.07] border border-white/[0.12] text-white hover:bg-white/[0.12] transition-colors cursor-pointer"
           >
@@ -89,7 +107,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="px-3.5 pt-3.5 pb-3 border-b border-white/[0.08]">
         <div
           role="tablist"
-          aria-label="Demo workspace switcher (no authentication or RBAC)"
+          aria-label="Admin workspace view switcher"
           className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-[#0A1326] border border-white/[0.08]"
         >
           <button
@@ -138,7 +156,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
         </div>
         <p className="mt-2 text-[10.5px] tracking-wide text-[#8C99B0] text-center">
-          Demo Switcher · Client Preview
+          Admin Role · View Switcher
         </p>
       </div>
     );
@@ -263,17 +281,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
 
   const renderFooterCard = () => (
-    <div className="p-3.5 border-t border-white/[0.08]">
+    <div className="p-3.5 border-t border-white/[0.08] space-y-2.5">
       <div className="rounded-xl bg-white/[0.05] px-3.5 py-2.5 border border-white/[0.08]">
         <p className="text-xs font-semibold text-white truncate">
-          {workspaceMode === 'admin' ? 'Admin Workspace' : 'Fall 2026 Cohort'}
+          {authUser?.fullName ??
+            (workspaceMode === 'admin' ? 'Admin Workspace' : 'Intern Workspace')}
         </p>
-        <p className="text-[11px] text-[#9AA6BE] mt-0.5 tabular-nums truncate">
+        <p className="text-[11px] text-[#9AA6BE] mt-0.5 truncate">
           {workspaceMode === 'admin'
-            ? 'Program Operations · Preview'
-            : 'Week 06 of 12 · Sample View'}
+            ? authUser?.adminProfile?.title ?? 'Program Operations'
+            : authUser?.internProfile?.roleTitle ?? 'VIRELEO Cohort'}
         </p>
       </div>
+      <button
+        type="button"
+        onClick={() => {
+          onCloseMobile();
+          onLogout();
+        }}
+        className="w-full py-2 px-3 rounded-lg border border-white/[0.12] bg-white/[0.04] hover:bg-white/[0.10] text-xs font-medium text-[#D6DEEC] hover:text-white inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+      >
+        <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+        <span>Sign Out</span>
+      </button>
     </div>
   );
 

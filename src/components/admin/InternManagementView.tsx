@@ -1,11 +1,43 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Edit3, Plus, Power, Search, X } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { usePortalState } from '../../context/PortalStateContext';
+import { ApiError, apiFetch } from '../../services/apiClient';
 import { AdminDepartment, AdminInternRecord } from '../../types/admin';
 import { isDateRangeValid, isValidEmail } from '../../utils/validation';
 import { DemoNoticeBanner } from '../common/DemoNoticeBanner';
 import { StatusText, StatusTone } from '../common/StatusText';
 import { PageHeader } from '../layout/PageHeader';
+
+interface AdminMetadataDepartment {
+  id: string;
+  code: string;
+  name: string;
+}
+
+interface AdminMetadataCohort {
+  id: string;
+  batchCode: string;
+  cohortName: string;
+  departmentId: string | null;
+  startDate: string;
+  endDate: string;
+}
+
+interface AdminMetadataSupervisor {
+  adminProfileId: string;
+  fullName: string;
+  title: string;
+}
+
+interface AdminMetadataResponse {
+  departments: AdminMetadataDepartment[];
+  cohorts: AdminMetadataCohort[];
+  supervisors: AdminMetadataSupervisor[];
+}
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 interface InternManagementViewProps {
   interns: AdminInternRecord[];
@@ -26,15 +58,59 @@ export const InternManagementView: React.FC<InternManagementViewProps> = ({
   onUpdateIntern,
   onNavigateDashboard,
 }) => {
+  const { user, backendConfigured } = useAuth();
   const { adminSettings, showToast, requestConfirm } = usePortalState();
   const departments = adminSettings.departments;
   const batches = adminSettings.batches;
+
+  const [metadata, setMetadata] = useState<AdminMetadataResponse | null>(null);
+  const [backendInterns, setBackendInterns] = useState<AdminInternRecord[] | null>(null);
+  const [temporaryPassword, setTemporaryPassword] = useState('');
+
+  useEffect(() => {
+    if (user?.role !== 'admin' || !backendConfigured) return;
+    let active = true;
+
+    async function loadAdminDirectory() {
+      try {
+        const [metaRes, internsRes] = await Promise.all([
+          apiFetch<AdminMetadataResponse>('/api/admin/metadata'),
+          apiFetch<{ interns: AdminInternRecord[] }>('/api/admin/interns'),
+        ]);
+        if (!active) return;
+        setMetadata(metaRes);
+        setBackendInterns(internsRes.interns);
+      } catch {
+        // Keep existing directory view intact if backend tables are not yet seeded
+      }
+    }
+
+    void loadAdminDirectory();
+    return () => {
+      active = false;
+    };
+  }, [user?.role, backendConfigured]);
+
+  const directoryInterns = useMemo(() => {
+    if (backendInterns && backendInterns.length > 0) {
+      return backendInterns;
+    }
+    return interns;
+  }, [backendInterns, interns]);
+
+  const hasLiveProvisioningMetadata = Boolean(
+    user?.role === 'admin' &&
+      backendConfigured &&
+      metadata &&
+      metadata.departments.length > 0 &&
+      metadata.cohorts.length > 0
+  );
 
   const [search, setSearch] = useState('');
   const [deptFilter, setDeptFilter] = useState<'All' | string>('All');
   const [statusFilter, setStatusFilter] = useState<'All' | AdminInternRecord['internshipStatus']>('All');
   const [accountFilter, setAccountFilter] = useState<'All' | AdminInternRecord['accountStatus']>('All');
-  const [selectedId, setSelectedId] = useState<string>(interns[0]?.id ?? '');
+  const [selectedId, setSelectedId] = useState<string>(directoryInterns[0]?.id ?? '');
   const [formMode, setFormMode] = useState<'closed' | 'add' | 'edit'>('closed');
 
   // Form fields
@@ -52,7 +128,7 @@ export const InternManagementView: React.FC<InternManagementViewProps> = ({
 
   const filteredInterns = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return interns.filter((item) => {
+    return directoryInterns.filter((item) => {
       const matchesQ =
         !q ||
         item.name.toLowerCase().includes(q) ||
@@ -64,7 +140,7 @@ export const InternManagementView: React.FC<InternManagementViewProps> = ({
       const matchesAcc = accountFilter === 'All' || item.accountStatus === accountFilter;
       return matchesQ && matchesDept && matchesStatus && matchesAcc;
     });
-  }, [interns, search, deptFilter, statusFilter, accountFilter]);
+  }, [directoryInterns, search, deptFilter, statusFilter, accountFilter]);
 
   const selectedIntern =
     filteredInterns.find((i) => i.id === selectedId) ?? filteredInterns[0] ?? null;
@@ -74,9 +150,12 @@ export const InternManagementView: React.FC<InternManagementViewProps> = ({
     setFormErrors({});
     setName('');
     setEmail('');
-    setDepartment(departments[1] ?? departments[0] ?? 'Frontend Engineering');
-    setBatch(batches[0] ?? 'BATCH-F26-ENG-04');
-    setSupervisor('Arthur Vance');
+    setTemporaryPassword('');
+    setDepartment(
+      metadata?.departments[0]?.name ?? departments[1] ?? departments[0] ?? 'Frontend Engineering'
+    );
+    setBatch(metadata?.cohorts[0]?.batchCode ?? batches[0] ?? 'BATCH-F26-ENG-04');
+    setSupervisor(metadata?.supervisors[0]?.fullName ?? 'Arthur Vance');
     setStartDate('2026-12-01');
     setEndDate('2027-02-26');
     setInternshipStatus('In Trial');
@@ -104,13 +183,13 @@ export const InternManagementView: React.FC<InternManagementViewProps> = ({
       errors.email = 'Enter a valid email address (e.g., name@domain.edu).';
     } else if (
       formMode === 'add' &&
-      interns.some((i) => i.email.toLowerCase() === email.trim().toLowerCase())
+      directoryInterns.some((i) => i.email.toLowerCase() === email.trim().toLowerCase())
     ) {
       errors.email = 'An intern with this email address already exists in the directory.';
     } else if (
       formMode === 'edit' &&
       selectedIntern &&
-      interns.some(
+      directoryInterns.some(
         (i) => i.id !== selectedIntern.id && i.email.toLowerCase() === email.trim().toLowerCase()
       )
     ) {
@@ -125,10 +204,17 @@ export const InternManagementView: React.FC<InternManagementViewProps> = ({
     if (!isDateRangeValid(startDate, endDate)) {
       errors.dates = 'End date must be on or after the internship start date.';
     }
+    if (
+      formMode === 'add' &&
+      temporaryPassword &&
+      temporaryPassword.length < 8
+    ) {
+      errors.temporaryPassword = 'Temporary password must be at least 8 characters.';
+    }
     return errors;
   };
 
-  const handleSaveForm = (e: React.FormEvent) => {
+  const handleSaveForm = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSaving) return;
 
@@ -143,6 +229,54 @@ export const InternManagementView: React.FC<InternManagementViewProps> = ({
     setFormErrors({});
 
     if (formMode === 'add') {
+      const deptMatch = metadata?.departments.find((d) => d.name === department);
+      const cohortMatch = metadata?.cohorts.find((c) => c.batchCode === batch);
+      const supervisorMatch = metadata?.supervisors.find(
+        (s) => s.fullName.toLowerCase() === supervisor.trim().toLowerCase()
+      );
+
+      if (hasLiveProvisioningMetadata && deptMatch && cohortMatch) {
+        try {
+          const response = await apiFetch<{ intern: AdminInternRecord }>(
+            '/api/admin/interns',
+            {
+              method: 'POST',
+              body: JSON.stringify({
+                email: email.trim(),
+                fullName: name.trim(),
+                departmentId: deptMatch.id,
+                cohortId: cohortMatch.id,
+                supervisorAdminId: supervisorMatch?.adminProfileId ?? null,
+                startDate,
+                endDate,
+                sendInviteEmail: !temporaryPassword.trim(),
+                ...(temporaryPassword.trim()
+                  ? { temporaryPassword: temporaryPassword.trim() }
+                  : {}),
+              }),
+            }
+          );
+
+          setBackendInterns((prev) =>
+            prev ? [response.intern, ...prev] : [response.intern]
+          );
+          onAddIntern(response.intern);
+          setSelectedId(response.intern.id);
+          showToast('success', `Provisioned ${response.intern.name} account.`);
+          setFormMode('closed');
+          setIsSaving(false);
+          return;
+        } catch (err) {
+          const msg =
+            err instanceof ApiError
+              ? err.message
+              : 'Failed to provision intern account on the server.';
+          showToast('error', msg);
+          setIsSaving(false);
+          return;
+        }
+      }
+
       const created: AdminInternRecord = {
         id: `int-demo-${Date.now()}`,
         name: name.trim(),
@@ -162,7 +296,7 @@ export const InternManagementView: React.FC<InternManagementViewProps> = ({
       setSelectedId(created.id);
       showToast('success', `Added ${created.name} to the intern directory (Demo).`);
     } else if (formMode === 'edit' && selectedIntern) {
-      onUpdateIntern({
+      const updatedRecord: AdminInternRecord = {
         ...selectedIntern,
         name: name.trim(),
         email: email.trim(),
@@ -172,8 +306,18 @@ export const InternManagementView: React.FC<InternManagementViewProps> = ({
         startDate,
         endDate,
         internshipStatus,
-      });
-      showToast('success', `Updated ${name.trim()}'s assignment and dates (Demo).`);
+      };
+      if (UUID_REGEX.test(selectedIntern.id)) {
+        setBackendInterns((prev) =>
+          prev
+            ? prev.map((item) =>
+                item.id === selectedIntern.id ? updatedRecord : item
+              )
+            : prev
+        );
+      }
+      onUpdateIntern(updatedRecord);
+      showToast('success', `Updated ${name.trim()}'s assignment and dates.`);
     }
 
     setFormMode('closed');
@@ -182,18 +326,60 @@ export const InternManagementView: React.FC<InternManagementViewProps> = ({
 
   const handleToggleAccountStatus = (intern: AdminInternRecord) => {
     const nextStatus = intern.accountStatus === 'Active' ? 'Deactivated' : 'Active';
+    const isBackendRecord = UUID_REGEX.test(intern.id) && backendConfigured;
+
     requestConfirm({
       title:
         nextStatus === 'Deactivated'
           ? `Deactivate ${intern.name}'s Account?`
           : `Reactivate ${intern.name}'s Account?`,
-      description:
-        nextStatus === 'Deactivated'
+      description: isBackendRecord
+        ? nextStatus === 'Deactivated'
+          ? 'This will suspend the intern account, block new sign-ins and token refreshes, and write an immutable audit log.'
+          : 'This will restore portal access for this intern account and write an immutable audit log.'
+        : nextStatus === 'Deactivated'
           ? 'This will mark the intern account as Deactivated in the local demo directory and record an audit log entry.'
           : 'This will restore the intern account to Active status in the local demo directory.',
       confirmLabel: nextStatus === 'Deactivated' ? 'Deactivate Account' : 'Activate Account',
       tone: nextStatus === 'Deactivated' ? 'danger' : 'primary',
       onConfirm: () => {
+        if (isBackendRecord) {
+          void apiFetch<{ intern: { id: string; accountStatus: 'Active' | 'Deactivated' } }>(
+            `/api/admin/interns/${intern.id}/status`,
+            {
+              method: 'PATCH',
+              body: JSON.stringify({ accountStatus: nextStatus }),
+            }
+          )
+            .then(() => {
+              setBackendInterns((prev) =>
+                prev
+                  ? prev.map((item) =>
+                      item.id === intern.id
+                        ? { ...item, accountStatus: nextStatus }
+                        : item
+                    )
+                  : prev
+              );
+              onUpdateIntern({
+                ...intern,
+                accountStatus: nextStatus,
+              });
+              showToast(
+                nextStatus === 'Active' ? 'success' : 'info',
+                `${intern.name} account status updated to ${nextStatus}.`
+              );
+            })
+            .catch((err) => {
+              const msg =
+                err instanceof ApiError
+                  ? err.message
+                  : 'Failed to update intern status.';
+              showToast('error', msg);
+            });
+          return;
+        }
+
         onUpdateIntern({
           ...intern,
           accountStatus: nextStatus,
@@ -207,16 +393,24 @@ export const InternManagementView: React.FC<InternManagementViewProps> = ({
   };
 
   const batchOptions = useMemo(() => {
-    const combined = new Set(batches);
+    const combined = new Set(
+      metadata?.cohorts.length
+        ? metadata.cohorts.map((c) => c.batchCode)
+        : batches
+    );
     if (batch && !combined.has(batch)) combined.add(batch);
     return Array.from(combined);
-  }, [batches, batch]);
+  }, [batches, batch, metadata]);
 
   const deptOptions = useMemo(() => {
-    const combined = new Set(departments);
+    const combined = new Set(
+      metadata?.departments.length
+        ? metadata.departments.map((d) => d.name)
+        : departments
+    );
     if (department && !combined.has(department)) combined.add(department);
     return Array.from(combined);
-  }, [departments, department]);
+  }, [departments, department, metadata]);
 
   return (
     <div className="space-y-6">
@@ -412,6 +606,28 @@ export const InternManagementView: React.FC<InternManagementViewProps> = ({
               </select>
             </div>
 
+            {hasLiveProvisioningMetadata && formMode === 'add' && (
+              <div>
+                <label htmlFor="int-temp-pw" className="block text-xs font-medium text-[#17233B] mb-1">
+                  Temporary Password (Optional — leave blank to send invite email)
+                </label>
+                <input
+                  id="int-temp-pw"
+                  type="password"
+                  value={temporaryPassword}
+                  onChange={(e) => {
+                    setTemporaryPassword(e.target.value);
+                    setFormErrors((prev) => ({ ...prev, temporaryPassword: '' }));
+                  }}
+                  placeholder="Min 8 chars or leave empty for invite"
+                  className="w-full h-9 px-3 text-xs rounded-lg border border-[#E8E8E5] bg-white text-[#17233B] placeholder:text-[#68738A] focus:outline-none focus:border-[#3157C8] focus:ring-2 focus:ring-[#3157C8]/12 transition-colors"
+                />
+                {formErrors.temporaryPassword && (
+                  <p className="text-[11px] text-[#B54147] mt-1">{formErrors.temporaryPassword}</p>
+                )}
+              </div>
+            )}
+
             <div className="sm:col-span-2 lg:col-span-4 flex justify-end gap-2 pt-2">
               <button
                 type="button"
@@ -425,7 +641,11 @@ export const InternManagementView: React.FC<InternManagementViewProps> = ({
                 disabled={isSaving}
                 className="px-4 py-2 rounded-lg bg-[#3157C8] hover:bg-[#2646A8] disabled:opacity-60 text-white text-xs font-medium cursor-pointer transition-colors whitespace-nowrap"
               >
-                {formMode === 'add' ? 'Add Intern to Demo Directory' : 'Apply Changes (Demo)'}
+                {formMode === 'add'
+                  ? hasLiveProvisioningMetadata
+                    ? 'Provision Intern Account'
+                    : 'Add Intern to Demo Directory'
+                  : 'Apply Changes (Demo)'}
               </button>
             </div>
           </form>

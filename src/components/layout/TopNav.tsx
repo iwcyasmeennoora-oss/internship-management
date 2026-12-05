@@ -6,6 +6,7 @@ import {
   Check,
   ChevronDown,
   FileCheck2,
+  LogOut,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -17,12 +18,15 @@ import {
 } from 'lucide-react';
 import { usePortalState } from '../../context/PortalStateContext';
 import { AdminSectionId, WorkspaceMode } from '../../types/admin';
+import type { AuthUser } from '../../types/auth';
 import { InternProfile, PortalNotificationItem, PortalSectionId } from '../../types/portal';
 import { UserAvatar } from '../common/UserAvatar';
 import { ADMIN_NAV_ITEMS, getAdminNavItemById } from './adminNavigationConfig';
 import { getNavItemById, PORTAL_NAV_ITEMS } from './navigationConfig';
 
 interface TopNavProps {
+  authUser: AuthUser | null;
+  onLogout: () => void;
   workspaceMode: WorkspaceMode;
   onSwitchWorkspace: (mode: WorkspaceMode) => void;
   activeInternSection: PortalSectionId;
@@ -48,6 +52,8 @@ interface SearchResultEntry {
 }
 
 export const TopNav: React.FC<TopNavProps> = ({
+  authUser,
+  onLogout,
   workspaceMode,
   onSwitchWorkspace,
   activeInternSection,
@@ -513,7 +519,8 @@ export const TopNav: React.FC<TopNavProps> = ({
           >
             {workspaceMode === 'admin' ? (
               <UserAvatar
-                name="Elena Rostova"
+                src={authUser?.avatarUrl ?? undefined}
+                name={authUser?.fullName ?? 'VIRELEO Admin'}
                 sizeClass="w-7 h-7"
                 roundedClass="rounded-md"
                 fallbackBgClass="bg-[#8B78D8]"
@@ -521,8 +528,8 @@ export const TopNav: React.FC<TopNavProps> = ({
               />
             ) : (
               <UserAvatar
-                src={internProfile.avatarUrl}
-                name={internProfile.fullName}
+                src={authUser?.avatarUrl ?? internProfile.avatarUrl}
+                name={authUser?.fullName ?? internProfile.fullName}
                 sizeClass="w-7 h-7"
                 roundedClass="rounded-md"
                 fallbackBgClass="bg-[#101C36]"
@@ -531,12 +538,13 @@ export const TopNav: React.FC<TopNavProps> = ({
             )}
             <div className="hidden md:block text-left leading-tight">
               <div className="text-xs font-semibold text-[#17233B] whitespace-nowrap">
-                {workspaceMode === 'admin' ? 'Elena Rostova' : internProfile.fullName}
+                {authUser?.fullName ?? internProfile.fullName}
               </div>
               <div className="text-[11px] text-[#68738A] whitespace-nowrap tabular-nums">
                 {workspaceMode === 'admin'
-                  ? 'Program Admin · Demo'
-                  : `Intern · Wk ${internProfile.currentWeek}`}
+                  ? authUser?.adminProfile?.title ?? 'Program Admin'
+                  : authUser?.internProfile?.roleTitle ??
+                    `Intern · Wk ${internProfile.currentWeek}`}
               </div>
             </div>
             <ChevronDown className="w-3.5 h-3.5 text-[#68738A] hidden sm:block shrink-0" />
@@ -545,13 +553,14 @@ export const TopNav: React.FC<TopNavProps> = ({
           {profileOpen && (
             <div className="fixed right-3 top-[68px] sm:top-auto sm:absolute sm:right-0 sm:mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-white rounded-xl border border-[#E8E8E5] shadow-[0_16px_36px_-8px_rgba(16,28,54,0.14)] py-2 z-50">
               <div className="px-4 py-2.5 border-b border-[#EFEFE9]">
-                <p className="text-sm font-semibold text-[#17233B]">
-                  {workspaceMode === 'admin' ? 'Elena Rostova' : internProfile.fullName}
+                <p className="text-sm font-semibold text-[#17233B] truncate">
+                  {authUser?.fullName ?? internProfile.fullName}
                 </p>
-                <p className="font-support text-xs text-[#68738A] mt-0.5">
-                  {workspaceMode === 'admin'
-                    ? 'Program Operations Lead (Demo)'
-                    : internProfile.roleTitle}
+                <p className="font-support text-xs text-[#68738A] mt-0.5 truncate">
+                  {authUser?.email ??
+                    (workspaceMode === 'admin'
+                      ? 'Program Administrator'
+                      : internProfile.roleTitle)}
                 </p>
               </div>
 
@@ -640,20 +649,30 @@ export const TopNav: React.FC<TopNavProps> = ({
                 </div>
               )}
 
-              <div className="px-3 py-2 border-t border-[#EFEFE9]">
+              <div className="px-3 py-2 border-t border-[#EFEFE9] space-y-1.5">
+                {authUser?.role === 'admin' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSwitchWorkspace(workspaceMode === 'intern' ? 'admin' : 'intern');
+                      setProfileOpen(false);
+                    }}
+                    className="w-full py-1.5 px-3 rounded-lg bg-[#F5F4F0] hover:bg-[#EAE8E1] text-xs font-semibold text-[#17233B] transition-colors cursor-pointer text-center"
+                  >
+                    {workspaceMode === 'intern' ? 'Return to Admin Portal' : 'Preview Intern Portal'}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
-                    onSwitchWorkspace(workspaceMode === 'intern' ? 'admin' : 'intern');
                     setProfileOpen(false);
+                    onLogout();
                   }}
-                  className="w-full py-1.5 px-3 rounded-lg bg-[#F5F4F0] hover:bg-[#EAE8E1] text-xs font-semibold text-[#17233B] transition-colors cursor-pointer text-center"
+                  className="w-full py-1.5 px-3 rounded-lg border border-[#E8E8E5] hover:bg-[#FAF9F6] text-xs font-semibold text-[#9B373D] transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
                 >
-                  Demo Preview: {workspaceMode === 'intern' ? 'Admin Portal' : 'Intern Portal'}
+                  <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Sign Out</span>
                 </button>
-                <p className="mt-1.5 text-[10px] text-[#68738A] text-center">
-                  Client-side switcher only (No RBAC)
-                </p>
               </div>
             </div>
           )}
